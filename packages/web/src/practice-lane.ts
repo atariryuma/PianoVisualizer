@@ -144,6 +144,12 @@ export interface PracticeLaneDeps {
   laneLookaheadMs: number;
   /** PERF_PROFILE.shadowBlur — low-tier iPads skip the tile glow. */
   useShadow: boolean;
+  /** Live render-quality hints, read every frame. `useShadow` above is the
+   *  value at construction; the adaptive quality level changes mid-session, and
+   *  a lane that kept its 25 shadowed tiles after the governor stepped down was
+   *  the one consumer the step never reached. Omitted = the static values. */
+  getUseShadow?: () => boolean;
+  getFlatFills?: () => boolean;
   countInMs: number;
   /** Judgement windows in force, read fresh each frame — the drawn bands are
    *  the game's promise about when a press counts, and they move with both the
@@ -236,6 +242,7 @@ export function createPracticeLane(deps: PracticeLaneDeps): PracticeLane {
     midiToPitchName: deps.midiToPitchName,
     noteRestingColor,
     useShadow: deps.useShadow,
+    flatFills: false,
     beatGrid: null as ReadonlyArray<{ timeMs: number; accent: boolean }> | null,
     sectionCombo: 0,
     judge: null as JudgeTally | null,
@@ -365,6 +372,8 @@ export function createPracticeLane(deps: PracticeLaneDeps): PracticeLane {
     laneOpts.judge = isRhythm ? deps.practice.judge : null;
     // 判定帯 = 現在有効な窓。マイク→MIDI のホットプラグでも設定変更でも追従。
     laneOpts.judgeProfile = deps.getJudgeProfile();
+    if (deps.getUseShadow) laneOpts.useShadow = deps.getUseShadow();
+    if (deps.getFlatFills) laneOpts.flatFills = deps.getFlatFills();
     // 誤差バーは rhythm のみ（guided はタイミングを採点しないので分布が無い）。
     laneOpts.errorRing = isRhythm ? deps.practice.judgeErrors : null;
 

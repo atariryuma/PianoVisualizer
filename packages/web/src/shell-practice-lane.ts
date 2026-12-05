@@ -16,6 +16,7 @@ import type { InitialPracticeState } from './practice-state-init';
 import type { InitialGameState } from './game-state-init';
 import type { PianoConfig } from './piano-config';
 import * as PracticeLane from './practice-lane';
+import * as RenderQuality from './render-quality';
 
 export interface ShellPracticeLaneDeps {
   ctx: CanvasRenderingContext2D;
@@ -98,6 +99,10 @@ export function createShellPracticeLane(deps: ShellPracticeLaneDeps): ShellPract
     // Low-tier iPads (PERF_PROFILE.shadowBlur=false) skip the tile glow —
     // up to 25 shadowed roundRects/frame forced software rasterization.
     useShadow: deps.config.SHADOW_BLUR_ENABLED,
+    // …and both follow the adaptive quality level while a session runs
+    // (particle-effects rewrites SHADOW_BLUR_ENABLED on every level change).
+    getUseShadow: () => deps.config.SHADOW_BLUR_ENABLED,
+    getFlatFills: () => RenderQuality.getQualitySpec().flatFills,
     drawPracticeLane: deps.drawPracticeLane,
     laneLabelL: t('laneLeft'),
     laneLabelR: t('laneRight'),

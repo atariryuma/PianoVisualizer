@@ -86,6 +86,59 @@ describe('drawPracticeLane', () => {
     expect(stub.countCalls('fillRect')).toBeGreaterThanOrEqual(4);
   });
 
+  describe('flatFills (the cheap path for a device with no GPU)', () => {
+    const bigFills = (s: ReturnType<typeof makeCanvasStub>) => {
+      // fillStyle writes and fillRect calls, in order, paired up.
+      const out: { style: unknown; rect: number[] }[] = [];
+      let style: unknown = null;
+      for (const c of s.calls) {
+        if (c.method === 'set fillStyle' || c.method === 'fillStyle') style = c.args[0];
+        if (c.method === 'fillRect') out.push({ style, rect: c.args as number[] });
+      }
+      return out;
+    };
+
+    it('paints the lane backgrounds as solid bands that tile the same area exactly', () => {
+      const plain = makeCanvasStub();
+      drawPracticeLane(plain.ctx, baseView(), baseTiming(), baseOpts());
+      const [lh, rh] = plain.calls.filter((c) => c.method === 'fillRect').map((c) => c.args) as [
+        number[],
+        number[],
+      ];
+
+      drawPracticeLane(stub.ctx, baseView(), baseTiming(), baseOpts({ flatFills: true }));
+      const rects = stub.calls
+        .filter((c) => c.method === 'fillRect')
+        .map((c) => c.args as number[]);
+      const left = rects.filter((r) => r[0] === lh[0] && r[2] === lh[2]).slice(0, 24);
+      const right = rects.filter((r) => r[0] === rh[0] && r[2] === rh[2]).slice(0, 24);
+      expect(left).toHaveLength(24);
+      expect(right).toHaveLength(24);
+      // No gap and no overlap: each band starts where the previous one ended.
+      expect(left[0][1]).toBe(lh[1]);
+      for (let i = 1; i < left.length; i++) {
+        expect(left[i][1]).toBeCloseTo(left[i - 1][1] + left[i - 1][3]);
+      }
+      const last = left[left.length - 1];
+      expect(last[1] + last[3]).toBeCloseTo(lh[1] + lh[3]);
+    });
+
+    it('never fills a large area with a gradient', () => {
+      drawPracticeLane(stub.ctx, baseView(), baseTiming(), baseOpts({ flatFills: true }));
+      for (const f of bigFills(stub)) {
+        if (f.rect[2] * f.rect[3] > 50_000) expect(typeof f.style).toBe('string');
+      }
+    });
+
+    it('uses the gradient end colours at the two ends', () => {
+      drawPracticeLane(stub.ctx, baseView(), baseTiming(), baseOpts({ flatFills: true }));
+      const styles = bigFills(stub).map((f) => String(f.style));
+      // First LH band sits just inside rgba(40, 60, 130, 0.25).
+      expect(styles.some((c) => /^rgba\(40, 60, 130, 0\.25\d*\)$/.test(c))).toBe(true);
+      expect(styles.some((c) => /^rgba\(60, 80, 150, 0\.54\d*\)$/.test(c))).toBe(true);
+    });
+  });
+
   it('renders both localized hand labels', () => {
     drawPracticeLane(
       stub.ctx,
