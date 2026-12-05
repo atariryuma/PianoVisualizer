@@ -25,11 +25,11 @@ Three real instances existed:
 
 Guards now in place, in order of preference:
 
-1. **[`dom-wiring.test.ts`](../../packages/web/tests/dom-wiring.test.ts)** — a
-   source-level audit: for every `createXxx` call site that builds a DOM bag,
-   every field the target module declares AND reads must be provided. It found
-   all three above, and it is itself guarded (it asserts it matched ≥5 call
-   sites, so a refactor can't make it pass by matching nothing).
+1. **[`dom-wiring.test.ts`](../../packages/web/tests/contracts/dom-wiring.test.ts)**
+   — a source-level audit: for every `createXxx` call site that builds a DOM
+   bag, every field the target module declares AND reads must be provided. It
+   found all three above, and it is itself guarded (it asserts it matched ≥5
+   call sites, so a refactor can't make it pass by matching nothing).
 2. **Spread the bag** — `dom: { ...DOM, ...renamedOnly }`. Identity-named
    controls then wire themselves forever; only genuinely renamed entries are
    listed. `shell-settings.ts` does this now.

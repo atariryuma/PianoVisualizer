@@ -11,7 +11,7 @@ description:
 `detectPerfTier()` picks `low` / `mid` / `high`; `PERF_PROFILES` maps the tier
 to particle caps, shadowBlur, ambient density and background stars. Both live in
 **one** place: `packages/core/src/render/perf-tier.ts`. The shell applies the
-profile in `packages/web/src/shell-viewport.ts`.
+profile in `packages/web/src/shell/shell-viewport.ts`.
 
 ## 1. Measure before changing anything
 

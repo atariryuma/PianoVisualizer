@@ -64,8 +64,8 @@ git grep -nE "geolocation|Notification\.requestPermission|navigator\.contacts|Ap
 
 ## 5. Score licenses
 
-`pnpm --filter @piano/web exec vitest run tests/bundled-library.test.ts` passes,
-and every bundled file has a row in `docs/LICENSES/README.md`.
+`pnpm --filter @piano/web exec vitest run tests/library/bundled-library.test.ts`
+passes, and every bundled file has a row in `docs/LICENSES/README.md`.
 
 ## 6. Banned-list
 

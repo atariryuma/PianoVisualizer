@@ -39,7 +39,7 @@ Google references:
 
 ## Build and publication
 
-The public client IDs are configured in `packages/web/src/cloud-config.ts`:
+The public client IDs are configured in `packages/web/src/sync/cloud-config.ts`:
 
 - iOS:
   `163258338551-1ovvhhidc7d0i7h7heecr1c9q43m9e0k.apps.googleusercontent.com`

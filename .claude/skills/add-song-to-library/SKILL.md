@@ -42,4 +42,5 @@ Never leave working notes (for example an `INCOMING.md`) under
 `packages/web/public/` — everything there ships inside the app.
 
 The two title-screen songs (Für Elise, Turkish March) are a separate, fixed set
-in `packages/web/src/built-in-songs.ts`; add new pieces to the library instead.
+in `packages/web/src/score/built-in-songs.ts`; add new pieces to the library
+instead.

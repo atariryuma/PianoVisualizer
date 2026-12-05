@@ -55,8 +55,8 @@ Android is not generated yet (`pnpm cap:android` fails until `cap add android`).
 | Rules and architecture      | `CLAUDE.md`, then `docs/architecture/`                      |
 | Pure logic (no DOM)         | `packages/core/src/` + `packages/core/tests/`               |
 | Browser shell               | `packages/web/src/` + `packages/web/tests/`                 |
-| Composition point           | `packages/web/src/shell-bootstrap.ts`                       |
-| Tunables                    | `packages/web/src/piano-config.ts`                          |
+| Composition point           | `packages/web/src/shell/shell-bootstrap.ts`                 |
+| Tunables                    | `packages/web/src/shell/piano-config.ts`                    |
 | UI strings (en / jp / de)   | `packages/core/src/i18n/strings.ts`                         |
 | Bundled score library       | `scripts/gen-library-scores.mjs` → `public/assets/library/` |
 | Native MIDI + Google bridge | `packages/plugins/capacitor-piano-midi/`                    |

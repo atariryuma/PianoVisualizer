@@ -10,8 +10,8 @@
 **One property decides whether a note is required: `print-object`. Never the
 engraving size.** `osmd-init.ts` renders with `drawHiddenNotes:false`, so what
 the learner sees is exactly the set of notes with `PrintObject !== false` — and
-[`note-extractor.ts`](../../packages/web/src/note-extractor.ts) must ask for
-that same set. Grace notes are the single deliberate exception (below).
+[`note-extractor.ts`](../../packages/web/src/score/note-extractor.ts) must ask
+for that same set. Grace notes are the single deliberate exception (below).
 
 It used to skip on OSMD's `IsCueNote` instead, and had no `PrintObject` check at
 all, which broke the invariant in **both** directions:
@@ -76,7 +76,7 @@ on load, so the first-run welcome had been re-appearing every session.)
 ## Score-follow controller (OSMD cursor)
 
 OSMD's built-in `followCursor` is **OFF**;
-[`packages/web/src/osmd-cursor.ts`](../../packages/web/src/osmd-cursor.ts)
+[`packages/web/src/score/osmd-cursor.ts`](../../packages/web/src/score/osmd-cursor.ts)
 drives the fixed `#osmdContainer` scrollTop directly. The controller (`v10`,
 2026-05-12) uses a small **"reveal active region"** policy — scroll only when
 the active note region leaves a safe reading band, with guards to avoid the
@@ -157,7 +157,7 @@ recur.
 
 ## Tab visibility + clock freeze
 
-[`packages/web/src/practice-visibility.ts`](../../packages/web/src/practice-visibility.ts)
+[`packages/web/src/practice/practice-visibility.ts`](../../packages/web/src/practice/practice-visibility.ts)
 freezes the practice clock and pauses `Tone.Transport` on
 `visibilitychange→hidden`, then rebases `startAudioTime` on
 `visibilitychange→visible` so the cursor doesn't jump forward when the tab
@@ -174,7 +174,7 @@ part" and "backing parts" at extraction time — the SmartMusic My
 Part/Accompaniment model, deliberately without a mixer UI (kid-simple):
 
 - **Part classification**: `pickPracticeStaffPlan`
-  ([note-extractor.ts](../../packages/web/src/note-extractor.ts)) reads
+  ([note-extractor.ts](../../packages/web/src/score/note-extractor.ts)) reads
   `osmd.Sheet.Instruments` and scores each part (2 staves +4, keyboard-ish name
   +2, GM program 1–8 +2). Best keyboard-ish part = practice part (hand from
   staff order **within** that part); all other parts = backing. No keyboard-ish
