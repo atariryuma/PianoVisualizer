@@ -1,8 +1,10 @@
 // Web shell entry — Phase 0e (legacy-app.js retired).
 //
 // Three jobs:
-//   1. Pin vendor libs (Tone / OSMD / JSZip / @piano/core) to globalThis
-//      so they're inspectable from the browser console + dev-mode self-test.
+//   1. Pin Tone + @piano/core to globalThis so they're inspectable from the
+//      browser console + dev-mode self-test. OSMD and JSZip are NOT imported
+//      here: they load on first use (vendor-lazy.ts pins them when they do),
+//      which keeps ~1.3 MB of script off the boot path.
 //   2. Drop stale Workbox caches left behind by the retired pre-Vite SW.
 //   3. Boot the app via ShellBootstrap.boot().
 //
@@ -13,13 +15,14 @@
 // that boilerplate is gone.
 
 import * as Tone from 'tone';
-import * as opensheetmusicdisplay from 'opensheetmusicdisplay';
-import JSZipImpl from 'jszip';
+import type * as opensheetmusicdisplay from 'opensheetmusicdisplay';
+import type JSZipImpl from 'jszip';
 import * as PianoCore from '@piano/core';
 import * as ShellBootstrap from './shell-bootstrap';
 import { installNativeMidiPolyfill } from './native-midi-polyfill';
 import { installNoZoomGuards } from './no-zoom-guard';
 import { installTouchFeedback } from './touch-feedback';
+import { warmVendorChunksWhenIdle } from './vendor-lazy';
 
 // 「勝手に拡大しない」JS ガード（iOS Safari のピンチ抑止）は web ビルド限定。
 // ネイティブ（Capacitor WKWebView）は viewport の user-scalable=no / maximum-scale=1
@@ -50,8 +53,9 @@ declare global {
 
   interface Window {
     Tone: typeof Tone;
-    opensheetmusicdisplay: typeof opensheetmusicdisplay;
-    JSZip: typeof JSZipImpl;
+    /** Set by vendor-lazy.ts once the chunk has loaded. */
+    opensheetmusicdisplay?: typeof opensheetmusicdisplay;
+    JSZip?: typeof JSZipImpl;
     PianoCore: typeof PianoCore;
     /** Cleared by `recoverAudioContext` debounce. */
     _audioDeviceChangeTimer?: ReturnType<typeof setTimeout>;
@@ -94,8 +98,6 @@ declare global {
 
 // Vendor globals — kept on globalThis as a console-debug surface.
 (globalThis as unknown as Window).Tone = Tone;
-(globalThis as unknown as Window).opensheetmusicdisplay = opensheetmusicdisplay;
-(globalThis as unknown as Window).JSZip = JSZipImpl;
 (globalThis as unknown as Window).PianoCore = PianoCore;
 
 // Phase 0b.3 follow-up: drop hand-rolled caches left behind by the
@@ -119,6 +121,7 @@ if (typeof caches !== 'undefined') {
 // 死画面になる。最低限の可視エラー + コンソール出力に degrade する。
 try {
   ShellBootstrap.boot();
+  warmVendorChunksWhenIdle();
 } catch (e) {
   console.error('[boot] fatal:', e);
   try {

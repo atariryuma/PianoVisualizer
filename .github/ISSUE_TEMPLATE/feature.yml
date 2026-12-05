@@ -22,7 +22,6 @@ body:
     attributes:
       label: Where would this live?
       options:
-        - "Legacy single-file (app.js)"
         - "packages/core"
         - "packages/web (PWA)"
         - "packages/mobile (Capacitor)"

@@ -22,6 +22,7 @@ import type * as RenderFrameModule from './render-frame';
 import type * as MicPipelineModule from './mic-pipeline';
 import type * as RenderMidModule from './render-mid';
 import type * as RenderLateModule from './render-late';
+import * as RenderQuality from './render-quality';
 
 export interface RenderLoopWireupDeps {
   // ── modules ──────────────────────────────────────────────────
@@ -133,6 +134,7 @@ export function wireRenderLoop(deps: RenderLoopWireupDeps): { tick: (timeMs: num
   return deps.renderLoop.createRenderLoop({
     state: deps.state,
     isTitleVisible: deps.isTitleVisible,
+    onFrameDt: RenderQuality.recordFrame,
     modules: {
       RenderFrame: deps.renderFrame,
       MicPipeline: deps.micPipeline,

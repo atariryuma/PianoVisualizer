@@ -22,7 +22,7 @@ body:
       label: Recommended playbook
       description: "From .claude/skills/"
       options:
-        - "extract-module"
+        - "dev-workflow"
         - "add-song-to-library"
         - "audit-compliance"
         - "performance-tune"
@@ -34,8 +34,8 @@ body:
       label: Plan
       description: "Step-by-step. Include file paths and acceptance criteria."
       placeholder: |
-        1. Read d:/PianoVisualizer/app.js lines X-Y
-        2. Move the function `foo()` to packages/core/src/audio/foo.ts
+        1. Read packages/web/src/foo.ts
+        2. Move the pure part of `foo()` to packages/core/src/audio/foo.ts
         3. Add Vitest tests covering cases A, B, C
         4. Verify `pnpm --filter @piano/core test` passes
         5. Open a PR with type "refactor(core)"
@@ -46,7 +46,7 @@ body:
     attributes:
       label: Out of scope
       description: "Things the agent should NOT touch in this task."
-      placeholder: "Don't refactor app.js. Don't add new features."
+      placeholder: "Don't refactor unrelated modules. Don't add new features."
   - type: textarea
     id: verify
     attributes:
@@ -54,4 +54,3 @@ body:
       placeholder: |
         - `pnpm verify` exits 0
         - The new module is exported from `@piano/core`
-        - No regressions in `app.js` (still parses with `node --check`)

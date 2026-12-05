@@ -95,7 +95,7 @@ function toInput(p: PluginMidiPort): PolyfillMidiInput {
 
 // iOS ネイティブで OS 標準ペアリング画面を開く関数。install 成功時のみ非 null。
 // シェル（settings-panel の BLE ボタン）はこれの有無で Web Bluetooth 経路と
-// 出し分ける。Android は scanBle/connectBle 経路（未配線 — NEXT.md 参照）。
+// 出し分ける。Android は scanBle/connectBle 経路（未配線 — ROADMAP.md 参照）。
 let nativeBlePairing: (() => Promise<void>) | null = null;
 
 /** ネイティブ（iOS）の OS 標準 Bluetooth-MIDI ペアリング画面を開けるか。 */

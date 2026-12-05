@@ -254,6 +254,15 @@ describe('Web Google authorization', () => {
     expect(fetchMock).toHaveBeenCalledOnce();
   });
 
+  it('skips the account chooser when the player is only signing in again', async () => {
+    const gis = google(grant);
+    const provider = createGoogleDriveProvider(createWebTransport('web-client'));
+    await provider.connect();
+    expect(gis.requestAccessToken).toHaveBeenLastCalledWith(undefined);
+    await provider.connect({ reconnect: true });
+    expect(gis.requestAccessToken).toHaveBeenLastCalledWith({ prompt: '' });
+  });
+
   it('requires interactive sign-in again when the token expires', async () => {
     google(grant);
     const clock = vi.spyOn(Date, 'now').mockReturnValue(1000);
@@ -349,5 +358,112 @@ describe('Web Google authorization', () => {
     await expect(provider.connect()).rejects.toThrow(message);
     await expect(provider.read()).rejects.toBeInstanceOf(CloudAuthError);
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
+/** A Drive that knows file names, for the song-library files. */
+class NamedDrive implements DriveTransport {
+  files = new Map<string, { name: string; body: string }>();
+  requests: DriveRequest[] = [];
+  next = 1;
+  pageSize = 100;
+  signIn = vi.fn(async () => undefined);
+  signOut = vi.fn(async () => undefined);
+
+  async request(r: DriveRequest): Promise<DriveResponse> {
+    this.requests.push(r);
+    const id = /files\/([^?]+)/.exec(r.path)?.[1];
+    if (r.method === 'GET' && !id) {
+      const all = [...this.files.entries()];
+      const start = Number(/pageToken=(\d+)/.exec(r.path)?.[1] ?? 0);
+      const page = all.slice(start, start + this.pageSize);
+      return {
+        status: 200,
+        body: JSON.stringify({
+          nextPageToken:
+            start + this.pageSize < all.length ? String(start + this.pageSize) : undefined,
+          files: page.map(([fid, f]) => ({
+            id: fid,
+            name: f.name,
+            md5Checksum: 'md5-' + f.body.length + '-' + f.body.slice(0, 8),
+            modifiedTime: '2026-12-05T00:00:00.000Z',
+          })),
+        }),
+      };
+    }
+    if (r.method === 'POST') {
+      const newId = 'f' + this.next++;
+      const boundary = /boundary=(.+)$/.exec(r.contentType ?? '')![1];
+      const parts = (r.body ?? '').split('--' + boundary);
+      const meta = JSON.parse(parts[1].split('\r\n\r\n')[1]) as { name: string };
+      const body = parts[2].split('\r\n\r\n').slice(1).join('\r\n\r\n').replace(/\r\n$/, '');
+      this.files.set(newId, { name: meta.name, body });
+      return { status: 200, body: JSON.stringify({ id: newId }) };
+    }
+    if (!id || !this.files.has(id)) return { status: 404, body: '' };
+    if (r.method === 'GET') return { status: 200, body: this.files.get(id)!.body };
+    if (r.method === 'PATCH') {
+      this.files.get(id)!.body = r.body ?? '';
+      return { status: 200, body: '{}' };
+    }
+    this.files.delete(id);
+    return { status: 204, body: '' };
+  }
+}
+
+describe('named files beside the sync document (song library)', () => {
+  it('writes, lists, reads back and updates a file in place', async () => {
+    const drive = new NamedDrive();
+    const files = createGoogleDriveProvider(drive).files!;
+    expect(await files.list()).toEqual([]);
+    expect(await files.read('library.json')).toBeNull();
+
+    await files.write('library.json', '{"v":1}');
+    const xml = '<score-partwise>\r\n\r\n--piano_visualizer_file_boundary\r\n</score-partwise>';
+    await files.write('score-abc.musicxml', xml);
+    expect((await files.list()).map((f) => f.name).sort()).toEqual([
+      'library.json',
+      'score-abc.musicxml',
+    ]);
+    // Arbitrary score text survives the multipart upload intact.
+    expect(await files.read('score-abc.musicxml')).toBe(xml);
+
+    await files.write('library.json', '{"v":2}');
+    expect(drive.files.size).toBe(2);
+    expect(await files.read('library.json')).toBe('{"v":2}');
+    expect(drive.requests.every((r) => !r.path.includes('spaces=drive'))).toBe(true);
+  });
+
+  it('changes a file revision when its content changes, and only then', async () => {
+    const drive = new NamedDrive();
+    const files = createGoogleDriveProvider(drive).files!;
+    await files.write('library.json', '{"v":1}');
+    const first = (await files.list())[0].rev;
+    expect((await files.list())[0].rev).toBe(first);
+    await files.write('library.json', '{"v":2222}');
+    expect((await files.list())[0].rev).not.toBe(first);
+  });
+
+  it('follows pagination and reports a duplicated name once (the oldest)', async () => {
+    const drive = new NamedDrive();
+    drive.pageSize = 2;
+    drive.files.set('a', { name: 'library.json', body: 'old' });
+    drive.files.set('b', { name: 'score-1.musicxml', body: 'x' });
+    drive.files.set('c', { name: 'library.json', body: 'newer duplicate' });
+    const files = createGoogleDriveProvider(drive).files!;
+    const listing = await files.list();
+    expect(listing.map((f) => f.name)).toEqual(['library.json', 'score-1.musicxml']);
+    expect(await files.read('library.json')).toBe('old');
+    await files.remove('library.json');
+    expect([...drive.files.keys()]).toEqual(['b']);
+  });
+
+  it('"delete cloud copy" removes the uploaded scores too', async () => {
+    const drive = new NamedDrive();
+    const provider = createGoogleDriveProvider(drive);
+    await provider.write(DOC);
+    await provider.files!.write('score-abc.musicxml', '<x/>');
+    await provider.deleteRemote();
+    expect(drive.files.size).toBe(0);
   });
 });

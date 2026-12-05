@@ -1,13 +1,13 @@
 # @piano/web
 
-PWA shell for Piano Visualizer. Targets desktop browsers + Android Chrome (PWA
-install). iOS users get a working but mic-only experience here; the full MIDI
-experience lives in `@piano/mobile` (native CoreMIDI plugin).
+The app itself: a Vite PWA for desktop browsers and Android Chrome, and the same
+bundle that `@piano/mobile` wraps for iOS (where MIDI comes from the native
+CoreMIDI plugin). In iPad Safari, without the native app, it is microphone-only.
 
 ## Status
 
-**Production entry.** Phase 0e retired `legacy-app.js`; the app now boots from
-`src/main.ts` into `src/shell-bootstrap.ts`, which wires typed shell modules.
+**Production entry.** The app boots from `src/main.ts` into
+`src/shell-bootstrap.ts`, which wires typed shell modules.
 
 ## Build
 
@@ -17,8 +17,8 @@ pnpm --filter @piano/web build        # → packages/web/dist/
 pnpm --filter @piano/web preview
 ```
 
-The build output (`dist/`) is what Capacitor picks up via
-`packages/mobile/capacitor.config.ts → webDir`.
+The iOS app does not use this `dist/`: `pnpm build:mobile` compiles the same
+sources in `--mode mobile` into `packages/mobile/dist`.
 
 ## Runtime shape
 
@@ -33,6 +33,7 @@ The build output (`dist/`) is what Capacitor picks up via
 
 ## SW behavior
 
-- Web build: vite-plugin-pwa registers a SW with autoUpdate, jsdelivr.net cached
+- Web build: vite-plugin-pwa registers a service worker with autoUpdate that
+  precaches the app and scores
 - Mobile build (`vite build --mode mobile`): SW completely stripped (Capacitor
   WebView + SW lifecycle = bad combo per vite-pwa FAQ)

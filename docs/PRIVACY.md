@@ -1,6 +1,6 @@
 # Piano Visualizer — Privacy Policy
 
-**Effective: 2026-11-04** · **App version: 1.0**
+**Effective: 2026-12-05** · **App version: 1.0**
 
 This document is the privacy policy required by Apple App Store, Google Play,
 and the UK Children's Code for Piano Visualizer.
@@ -44,17 +44,22 @@ for this site. A cloud copy, if you made one, is separate: see below.
 
 ## Cloud sync (optional, off by default)
 
-If you press "Connect Google Drive" in settings, the app stores one file in the
-private app-data folder of **your own** Google Drive, so another device signed
-in to the same account can pick up your progress.
+If you press "Connect Google Drive" in settings, the app stores a few files in
+the private app-data folder of **your own** Google Drive, so another device
+signed in to the same account can pick up your progress and your added songs.
+After that it saves by itself; there is nothing to press.
 
 - **What is copied**: stars, best scores, attempt history, stamps, practice days
   and minutes, song IDs, and your settings for theme, language, note names, note
   speed, judgement strictness, and pianist card (nickname, avatar, goal). A
   random per-device identifier keeps practice minutes from being counted twice.
-- **What is never copied**: microphone audio, MIDI data, added score files, and
-  settings specific to one device (audio offset, volumes, input source).
-- **What we receive**: nothing. The file goes directly from your device to
+- **Songs you added**: the list of them (title, composer, section marks). A song
+  from the app's own library is copied as its name only, since every device
+  already has the notes. A score file **you** supplied (file or URL) is copied
+  as a file, so your other device can show it.
+- **What is never copied**: microphone audio, MIDI data, and settings specific
+  to one device (audio offset, volumes, input source).
+- **What we receive**: nothing. The files go directly from your device to
   Google, and we have no server. The app asks Google only for access to its own
   app-data folder. It does not ask for your name or email address, and it cannot
   see your other Drive files.

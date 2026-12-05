@@ -33,7 +33,7 @@ node_modules/
 coverage/
 
 # Capacitor — generated native artifacts (Pods/, build/, etc.).
-# The ios/ and android/ source trees themselves get checked in once Phase 1 stabilizes.
+# The ios/ source tree itself is checked in.
 packages/mobile/ios/App/Pods/
 packages/mobile/ios/App/build/
 packages/mobile/ios/App/build-sim/
@@ -64,14 +64,12 @@ packages/web/.last-bench-report.md
 .claude/scheduled_tasks.lock
 
 # Local agent tooling artifacts (skill mirrors / hooks generated per machine).
-# Not product code — `.codex/hooks.json` even references the retired app.js/sw.js
-# monolith. Kept local, never committed.
+# Not product code. Kept local, never committed.
 .agents/
 .codex/
 
-# Per-machine Claude Code permissions / secrets — checked-in template
-# is `.claude/settings.local.json.example`; copy + edit on each dev
-# machine. Project-shared baseline lives in `.claude/settings.json`.
+# Per-machine Claude Code permissions. The project-shared baseline is
+# `.claude/settings.json`.
 .claude/settings.local.json
 
 # Ad-hoc PowerShell helpers from agent diagnostics (server.log greps,

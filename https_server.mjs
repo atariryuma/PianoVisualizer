@@ -13,13 +13,7 @@ const serverRoot = path.resolve(rootArg || path.join(scriptDir, 'packages/web/di
 const certPath = path.join(scriptDir, 'cert.pfx');
 const certPass = process.env.PIANO_CERT_PASS || 'piano123';
 const logPath = path.join(scriptDir, 'server.log');
-const blockedFiles = new Set([
-  'cert.pfx',
-  'https_server.ps1',
-  'https_server.mjs',
-  'gen_cert.ps1',
-  'server.log',
-]);
+const blockedFiles = new Set(['cert.pfx', 'https_server.mjs', 'gen_cert.ps1', 'server.log']);
 
 const mimeMap = new Map([
   ['.html', 'text/html; charset=utf-8'],
@@ -104,7 +98,11 @@ async function handleRequest(req, res) {
     return;
   }
 
-  const candidate = resolveRequestPath(req.url);
+  // The mkcert root CA lives next to this script (gen_cert writes it there),
+  // not in the served dist/. It is public by design: an iPad fetches it once
+  // from https://<host>:8443/rootCA.cer to trust the dev certificate.
+  const isRootCa = (req.url || '').split('?')[0] === '/rootCA.cer';
+  const candidate = isRootCa ? path.join(scriptDir, 'rootCA.cer') : resolveRequestPath(req.url);
   if (!candidate) {
     sendText(res, 403, 'Forbidden');
     return;

@@ -29,6 +29,27 @@
 //
 // All math + parsing comes from @piano/core; this module only owns
 // the persistence orchestration + the in-memory registry mutation.
+//
+// SONG IDENTITY (2026-12-05). An id used to be `usr_<time>_<random>`, minted
+// per device — so the same score added on an iPad and in a browser was two
+// different songs, and cloud sync (which keys progress by id) could never join
+// them. Ids are now derived from WHAT the song is:
+//   - a bundled library score → `lib_<file stem>`
+//   - anything the player supplied → `usr_<first 16 hex of sha256(xml)>`
+// Same score, same id, on every device. Adding a score that is already here
+// returns the existing song instead of minting a twin. `canonicalizeIds()`
+// moves records (and their progress) from the old scheme, once.
+
+import {
+  bundledSongId,
+  contentSongId,
+  isBundledFileName,
+  isCanonicalSongId,
+  mergeSongProgress,
+  pickSongId,
+  rekeySongProgress,
+  type SongLibraryEntry,
+} from '@piano/core';
 
 export interface UserSongRecord {
   id: string;
@@ -40,6 +61,23 @@ export interface UserSongRecord {
   sectionDefs: unknown;
   addedAt: number;
   source?: string;
+  /** Clock for title / composer / sectionDefs edits; cloud sync keeps the later
+   *  one. Absent on records written before song sync (treated as `addedAt`). */
+  updatedAt?: number;
+  /** Set when the score is one the app bundles: another device then takes it
+   *  from its own bundle instead of downloading it. */
+  libraryFile?: string;
+  /** sha256 of the score text, for a score the player supplied. */
+  sha?: string;
+}
+
+export interface AddSongOpts {
+  filename?: string;
+  source?: string;
+  titleOverride?: string;
+  composerOverride?: string;
+  /** The bundled library file this score is, when it is one. */
+  libraryFile?: string;
 }
 
 export interface SongRegEntry {
@@ -88,7 +126,13 @@ export interface UserSongsStoreCoreFns {
 }
 
 export interface UserSongsStorePracticeRef {
-  progress?: { songs?: Record<string, unknown>; deletedSongs?: Record<string, number> };
+  progress?: {
+    songs?: Record<string, unknown>;
+    deletedSongs?: Record<string, number>;
+    lastSongId?: string;
+  } | null;
+  /** True during a practice section. */
+  enabled?: boolean;
 }
 
 export interface UserSongsStoreDeps {
@@ -127,31 +171,42 @@ export interface UserSongsStoreDeps {
   now: () => number;
   /** Production: `Math.random`. */
   random: () => number;
+  /** sha256 of a string as lowercase hex. Absent where SubtleCrypto is not
+   *  available (an insecure origin): ids then fall back to the per-device random
+   *  scheme and those songs simply do not sync. */
+  sha256Hex?: (text: string) => Promise<string>;
+  /** Which bundled library file has exactly this content: a name, or null for
+   *  "none of them". Throws when it cannot tell (catalog unreachable), and the
+   *  record is then left alone until the next start rather than misfiled. */
+  findBundledFile?: (rec: { title: string }, xmlText: string) => Promise<string | null>;
+  /** Called after the library changed on THIS device (add / rename / delete /
+   *  re-key), so cloud sync can pick it up. Not called for changes sync applied. */
+  onChanged?: () => void;
 }
 
 export interface UserSongsStore {
   register(record: UserSongRecord): Promise<SongRegEntry>;
   loadAll(): Promise<number>;
-  addFromBlob(
-    blob: Blob,
-    opts?: {
-      filename?: string;
-      source?: string;
-      titleOverride?: string;
-      composerOverride?: string;
-    }
-  ): Promise<UserSongRecord>;
-  addFromUrl(
-    url: string,
-    opts?: {
-      filename?: string;
-      source?: string;
-      titleOverride?: string;
-      composerOverride?: string;
-    }
-  ): Promise<UserSongRecord>;
+  addFromBlob(blob: Blob, opts?: AddSongOpts): Promise<UserSongRecord>;
+  addFromUrl(url: string, opts?: AddSongOpts): Promise<UserSongRecord>;
   rename(id: string, newTitle: string, newComposer: string): Promise<void>;
-  remove(id: string): Promise<void>;
+  /** `fromSync` removes this device's copy only: the deletion was decided on
+   *  another device and its tombstone is already in the merged progress. */
+  remove(id: string, opts?: { fromSync?: boolean }): Promise<void>;
+  /** Every stored record. */
+  list(): Promise<UserSongRecord[]>;
+  /** Apply a song that cloud sync brought from another device: create it from
+   *  `xmlText`, or update the title / composer / section marks of one already
+   *  here (pass null). Never reports back through `onChanged`. */
+  applyFromSync(entry: SongLibraryEntry, xmlText: string | null): Promise<void>;
+  /** Stamp a section-marks edit so the later edit wins across devices. */
+  touch(record: UserSongRecord): void;
+}
+
+/** Strip a byte-order mark: the same score must hash the same whether it was
+ *  read as a file (decoder drops the BOM) or unzipped (it does not). */
+export function normalizeScoreText(xml: string): string {
+  return xml.charCodeAt(0) === 0xfeff ? xml.slice(1) : xml;
 }
 
 const PLAIN_MIME = 'application/vnd.recordare.musicxml+xml';
@@ -227,9 +282,96 @@ export function createUserSongsStore(deps: UserSongsStoreDeps): UserSongsStore {
     return song;
   }
 
+  const isRetired = (id: string): boolean => {
+    const deleted = deps.getPractice().progress?.deletedSongs;
+    return !!deleted && Object.prototype.hasOwnProperty.call(deleted, id);
+  };
+
+  async function recordText(rec: UserSongRecord): Promise<string | null> {
+    try {
+      if (rec.xmlText) return rec.xmlText;
+      return rec.mimeType === PLAIN_MIME
+        ? await rec.mxlBlob.text()
+        : await deps.unzipMxlToXmlText(rec.mxlBlob);
+    } catch {
+      return null;
+    }
+  }
+
+  /**
+   * Move records from the per-device random ids to canonical ones, together with
+   * their progress. Runs on the stored records BEFORE they are registered, so a
+   * tile never appears under an id that is about to change.
+   *
+   * Order per record, chosen so a crash between steps is repaired by rerunning:
+   * write the record under its new id → move the progress (one synchronous
+   * step) → delete the old record. A record left under the old id simply goes
+   * through this again.
+   */
+  async function canonicalizeIds(all: UserSongRecord[]): Promise<UserSongRecord[]> {
+    const sha256Hex = deps.sha256Hex;
+    if (!sha256Hex || all.every((r) => isCanonicalSongId(r.id))) return all;
+    const byId = new Map(all.map((r) => [r.id, r]));
+    let changed = false;
+    for (const rec of all) {
+      if (isCanonicalSongId(rec.id)) continue;
+      const practice = deps.getPractice();
+      // Not loaded yet, or mid-section: leave everything for the next start.
+      if (!practice.progress || practice.enabled) break;
+      try {
+        const raw = await recordText(rec);
+        if (!raw) continue;
+        const xmlText = normalizeScoreText(raw);
+        const file =
+          deps.findBundledFile && (rec.source === 'library' || rec.source === 'import')
+            ? await deps.findBundledFile(rec, xmlText)
+            : null;
+        const sha = file ? undefined : await sha256Hex(xmlText);
+        const newId = pickSongId(file ? bundledSongId(file) : contentSongId(sha!), isRetired);
+        const oldId = rec.id;
+        if (!byId.has(newId)) {
+          const moved: UserSongRecord = {
+            ...rec,
+            id: newId,
+            xmlText,
+            updatedAt: rec.updatedAt ?? rec.addedAt,
+          };
+          if (file) moved.libraryFile = file;
+          else moved.sha = sha;
+          await deps.userDb.put(moved);
+          byId.set(newId, moved);
+        }
+        const progress = deps.getPractice().progress;
+        if (progress) {
+          const next = rekeySongProgress(
+            { ...progress, songs: progress.songs ?? {} },
+            oldId,
+            newId,
+            deps.now(),
+            (a, b) =>
+              // Plain objects: the join builds null-prototype maps.
+              JSON.parse(JSON.stringify(mergeSongProgress(a as never, b as never))) as unknown
+          );
+          progress.songs = next.songs;
+          progress.deletedSongs = next.deletedSongs;
+          if (next.lastSongId !== undefined) progress.lastSongId = next.lastSongId;
+          deps.savePracticeProgress();
+        }
+        await deps.userDb.delete(oldId);
+        byId.delete(oldId);
+        changed = true;
+        console.log('[UserSongs] re-keyed ' + oldId + ' → ' + newId);
+      } catch (e) {
+        console.warn('[UserSongs] re-key skipped for ' + rec.id + ':', (e as Error)?.message);
+      }
+    }
+    if (changed) deps.onChanged?.();
+    return Array.from(byId.values());
+  }
+
   async function loadAll(): Promise<number> {
     try {
-      const all = await deps.userDb.all();
+      const all = await canonicalizeIds(await deps.userDb.all());
       for (const rec of all) await register(rec);
       return all.length;
     } catch (e) {
@@ -267,25 +409,37 @@ export function createUserSongsStore(deps: UserSongsStoreDeps): UserSongsStore {
     return false;
   }
 
-  async function addFromBlob(
-    blob: Blob,
-    opts: {
-      filename?: string;
-      source?: string;
-      titleOverride?: string;
-      composerOverride?: string;
-    } = {}
-  ): Promise<UserSongRecord> {
+  async function addFromBlob(blob: Blob, opts: AddSongOpts = {}): Promise<UserSongRecord> {
     // ファイル選択経路（user-songs-ui.ts → addFromBlob）は addFromUrl の
     // ような事前チェックが無く無防備なので、URL 経路と同じサイズ上限を課す。
     if (blob.size > deps.maxBytes) {
       throw new Error('File too large (' + Math.round(blob.size / 1024 / 1024) + ' MB; max 20 MB)');
     }
     const isMxl = await detectIsMxl(blob, opts);
-    const xmlText = isMxl ? await deps.unzipMxlToXmlText(blob) : await blob.text();
+    const xmlText = normalizeScoreText(
+      isMxl ? await deps.unzipMxlToXmlText(blob) : await blob.text()
+    );
     const meta = deps.fns.parseMusicXmlMetadata(xmlText);
     if (meta.measureCount < 1) throw new Error('Score has no measures');
-    const id = 'usr_' + deps.now().toString(36) + '_' + deps.random().toString(36).slice(2, 7);
+    // Identity from content (see the header). A deleted id is retired for good,
+    // so a re-add takes the next generation (`~2`), the same on every device.
+    const libraryFile =
+      opts.libraryFile && isBundledFileName(opts.libraryFile) ? opts.libraryFile : undefined;
+    let sha: string | undefined;
+    let id: string;
+    if (libraryFile) {
+      id = pickSongId(bundledSongId(libraryFile), isRetired);
+    } else if (deps.sha256Hex) {
+      sha = await deps.sha256Hex(xmlText);
+      id = pickSongId(contentSongId(sha), isRetired);
+    } else {
+      id = 'usr_' + deps.now().toString(36) + '_' + deps.random().toString(36).slice(2, 7);
+    }
+    if (deps.songs[id]?._isUser) {
+      // Already in the library: that IS this song. No twin, progress intact.
+      const existing = (await deps.userDb.all()).find((r) => r.id === id);
+      if (existing) return existing;
+    }
     const sectionDefs = deps.fns.autoSectionDefs(xmlText, meta.measureCount);
     const record: UserSongRecord = {
       id,
@@ -299,22 +453,18 @@ export function createUserSongsStore(deps: UserSongsStoreDeps): UserSongsStore {
       mimeType: isMxl ? ZIP_MIME : PLAIN_MIME,
       sectionDefs,
       addedAt: deps.now(),
+      updatedAt: deps.now(),
       source: opts.source || 'upload',
     };
+    if (libraryFile) record.libraryFile = libraryFile;
+    if (sha) record.sha = sha;
     await deps.userDb.put(record);
     await register(record);
+    deps.onChanged?.();
     return record;
   }
 
-  async function addFromUrl(
-    url: string,
-    opts: {
-      filename?: string;
-      source?: string;
-      titleOverride?: string;
-      composerOverride?: string;
-    } = {}
-  ): Promise<UserSongRecord> {
+  async function addFromUrl(url: string, opts: AddSongOpts = {}): Promise<UserSongRecord> {
     const ctrl = new deps.AbortController();
     const timer = deps.setTimeout(() => ctrl.abort(), deps.urlTimeoutMs);
     let res: Response;
@@ -372,15 +522,60 @@ export function createUserSongsStore(deps: UserSongsStoreDeps): UserSongsStore {
     if (!rec) throw new Error('Song not found: ' + id);
     rec.title = newTitle;
     rec.composer = newComposer;
+    rec.updatedAt = deps.now();
     await deps.userDb.put(rec);
     const song = deps.songs[id];
     if (song) {
       song._userTitle = newTitle;
       song._userComposer = newComposer;
     }
+    deps.onChanged?.();
   }
 
-  async function remove(id: string): Promise<void> {
+  async function applyFromSync(entry: SongLibraryEntry, xmlText: string | null): Promise<void> {
+    const existing = (await deps.userDb.all()).find((r) => r.id === entry.id);
+    if (existing) {
+      existing.title = entry.title || existing.title;
+      existing.composer = entry.composer;
+      if (entry.sectionDefs) existing.sectionDefs = entry.sectionDefs;
+      existing.updatedAt = entry.updatedAt;
+      await deps.userDb.put(existing);
+      const song = deps.songs[entry.id];
+      if (song) {
+        song._userTitle = existing.title || entry.id;
+        song._userComposer = existing.composer || '';
+        if (JSON.stringify(song.sectionDefs) !== JSON.stringify(existing.sectionDefs)) {
+          // Same reset the section editor does: the next select re-derives them.
+          song.sectionDefs = existing.sectionDefs;
+          song._loaded = false;
+          song.sections = [];
+        }
+      }
+      return;
+    }
+    if (xmlText === null) throw new Error('No score content for ' + entry.id);
+    const text = normalizeScoreText(xmlText);
+    const meta = deps.fns.parseMusicXmlMetadata(text);
+    if (meta.measureCount < 1) throw new Error('Score has no measures');
+    const record: UserSongRecord = {
+      id: entry.id,
+      title: entry.title || meta.title || entry.id,
+      composer: entry.composer || '',
+      mxlBlob: new Blob([text], { type: PLAIN_MIME }),
+      xmlText: text,
+      mimeType: PLAIN_MIME,
+      sectionDefs: entry.sectionDefs ?? deps.fns.autoSectionDefs(text, meta.measureCount),
+      addedAt: entry.addedAt || deps.now(),
+      updatedAt: entry.updatedAt,
+      source: 'sync',
+    };
+    if (entry.origin.kind === 'bundled') record.libraryFile = entry.origin.file;
+    else record.sha = entry.origin.sha;
+    await deps.userDb.put(record);
+    await register(record);
+  }
+
+  async function remove(id: string, opts: { fromSync?: boolean } = {}): Promise<void> {
     await deps.userDb.delete(id);
     const song = deps.songs[id];
     if (song) {
@@ -391,13 +586,30 @@ export function createUserSongsStore(deps: UserSongsStoreDeps): UserSongsStore {
     // Also drop any per-song progress (otherwise the localStorage
     // row leaks forever), and record the deletion even when this device has no
     // row: another device may have one, and cloud sync would bring it back.
+    // A deletion that arrived through sync is already recorded in the merged
+    // progress; stamping it again here would read as a fresh local change.
+    if (opts.fromSync) return;
     const progress = deps.getPractice().progress;
     if (progress) {
       if (progress.songs) delete progress.songs[id];
       (progress.deletedSongs ??= {})[id] = deps.now();
       deps.savePracticeProgress();
     }
+    deps.onChanged?.();
   }
 
-  return { register, loadAll, addFromBlob, addFromUrl, rename, remove };
+  return {
+    register,
+    loadAll,
+    addFromBlob,
+    addFromUrl,
+    rename,
+    remove,
+    list: () => deps.userDb.all(),
+    applyFromSync,
+    touch(record) {
+      record.updatedAt = deps.now();
+      deps.onChanged?.();
+    },
+  };
 }

@@ -256,6 +256,9 @@ export interface CanvasResizeDeps {
     innerHeight: number;
     devicePixelRatio?: number;
   };
+  /** Upper bound on the backing-store scale, from the adaptive quality level
+   *  (render-quality.ts). Omitted = uncapped, the full devicePixelRatio. */
+  getDprCap?: () => number;
   /** Optional getComputedStyle override — tests can fake a
    *  CSSStyleDeclaration with safe-area-* values. */
   getComputedStyle?: (el: Element) => CSSStyleDeclaration;
@@ -318,7 +321,9 @@ export function createCanvasResize(deps: CanvasResizeDeps): CanvasResize {
   let prevDpr = 0;
   function resize(): ViewportDimensions {
     const win = deps.win ?? window;
-    const dpr = win.devicePixelRatio || 1;
+    // Drawing is in CSS pixels under setTransform(dpr), so a lower scale changes
+    // sharpness only: no coordinate anywhere else needs to know.
+    const dpr = Math.min(win.devicePixelRatio || 1, deps.getDprCap?.() ?? Infinity);
     const beforeW = prevW;
     const beforeH = prevH;
     // 同値リサイズの早期 return — iPad の URL バー伸縮やソフトキーボードで
@@ -335,8 +340,8 @@ export function createCanvasResize(deps: CanvasResizeDeps): CanvasResize {
     prevDpr = dpr;
     dim.W = win.innerWidth;
     dim.H = win.innerHeight;
-    deps.canvas.width = dim.W * dpr;
-    deps.canvas.height = dim.H * dpr;
+    deps.canvas.width = Math.round(dim.W * dpr);
+    deps.canvas.height = Math.round(dim.H * dpr);
     deps.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     // Cached so the per-frame draw can skip getComputedStyle / Math.min/max.

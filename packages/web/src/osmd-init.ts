@@ -54,6 +54,9 @@ export interface OsmdInitDeps {
   /** The OSMD module surface — pass `opensheetmusicdisplay` (the
    *  npm package) directly in production, or a mock in tests. */
   opensheetmusicdisplay: typeof OSMD | undefined;
+  /** Production: load the OSMD chunk on first use (code-split, see
+   *  vendor-lazy.ts). Used when `opensheetmusicdisplay` is not handed in. */
+  loadLib?: () => Promise<typeof OSMD>;
   /** Returns the current song record being loaded. Reads at call
    *  time so a rapid selectSong() during boot resolves to the
    *  right URL pair. */
@@ -90,7 +93,7 @@ export function createOsmdInit(deps: OsmdInitDeps): OsmdInit {
   let loadedUrl: string | null = null;
 
   async function init(): Promise<OsmdInstance> {
-    if (!deps.opensheetmusicdisplay) {
+    if (!deps.opensheetmusicdisplay && !deps.loadLib) {
       throw new Error('OSMD library not loaded');
     }
 
@@ -109,7 +112,7 @@ export function createOsmdInit(deps: OsmdInitDeps): OsmdInit {
     if (inflight) return inflight;
 
     inflight = (async () => {
-      const lib = deps.opensheetmusicdisplay!;
+      const lib = deps.opensheetmusicdisplay ?? (await deps.loadLib!());
 
       // First-time setup: create the OSMD instance + apply the
       // engraving-rules quirk fixes. Reused across song switches.

@@ -157,6 +157,11 @@ export interface RenderLoopDeps {
    *  マイク処理・状態更新・rAF は止めない（intro-hint のマイク反応と
    *  ▶ 復帰の即時性を保つ）。省略時は常に描画（従来挙動）。 */
   isTitleVisible?: () => boolean;
+  /** Raw wall-clock ms since the previous DRAWN frame, for the adaptive
+   *  quality governor. Not called for title-screen frames (nothing is drawn, so
+   *  they say nothing about render cost) and not the prelude's dt, which is
+   *  clamped to 50 ms and would hide exactly the frames this needs to see. */
+  onFrameDt?: (dtMs: number) => void;
 }
 
 export interface RenderLoop {
@@ -215,14 +220,26 @@ export function createRenderLoop(deps: RenderLoopDeps): RenderLoop {
     }
   }
 
+  let lastDrawnMs = -1;
+
   function tick(timeMs: number): void {
-    if (!deps.state.running) return;
+    if (!deps.state.running) {
+      lastDrawnMs = -1;
+      return;
+    }
     raf(tick);
 
     // [R2-5] タイトル画面が前面のフレームは「描画フェーズのみ」スキップ
     // （電池・発熱対策）。オーディオ処理・状態更新・rAF は継続するので、
     // ▶ で戻った瞬間に正しい状態から描画が再開する。
     const titleVisible = deps.isTitleVisible ? deps.isTitleVisible() : false;
+    if (deps.onFrameDt) {
+      if (titleVisible) lastDrawnMs = -1;
+      else {
+        if (lastDrawnMs >= 0) deps.onFrameDt(timeMs - lastDrawnMs);
+        lastDrawnMs = timeMs;
+      }
+    }
 
     // 1. Frame prelude — atmosphere + glow + dt computation.
     //    skipDraw 時も dt 計算・平滑・減衰は続く（render-frame.ts 参照）。

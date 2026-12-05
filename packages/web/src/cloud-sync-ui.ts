@@ -1,6 +1,13 @@
 // Settings-panel section for cloud sync. Player-initiated only: there is no
 // first-run prompt and nothing here nags.
 //
+// Plus one chip on the title screen, shown ONLY to a player who already
+// connected. Sync is automatic, so its state has to be visible somewhere other
+// than three taps deep in settings — above all on the web, where every reload
+// drops the sign-in (the token is memory-only by design) and sync silently
+// stopped until the player happened to open settings. The chip says so and is
+// the sign-in button.
+//
 // Delete uses two taps, not confirm(): constrained WKWebViews return false from
 // confirm() without showing anything (see user-songs-ui.ts wireTwoTapDelete).
 
@@ -15,6 +22,8 @@ export interface CloudSyncUiDom {
   cloudDisconnectBtn: HTMLElement | null;
   cloudDeleteBtn: HTMLElement | null;
   cloudStatus: HTMLElement | null;
+  /** Title-screen chip. Hidden unless connected. */
+  titleCloudChip: HTMLElement | null;
 }
 
 export interface CloudSyncUiDeps {
@@ -82,6 +91,23 @@ export function createCloudSyncUi(deps: CloudSyncUiDeps): CloudSyncUi {
       dom.cloudConnectBtn.textContent = needsSignIn ? t('cloudReconnect') : t('cloudConnectGoogle');
     }
     if (!armed && dom.cloudDeleteBtn) dom.cloudDeleteBtn.textContent = '🗑 ' + t('cloudDelete');
+    if (dom.titleCloudChip) {
+      const chip = dom.titleCloudChip;
+      chip.hidden = !connected;
+      const key =
+        status.state === 'needs-auth'
+          ? 'cloudChipSignIn'
+          : status.state === 'syncing'
+            ? 'cloudChipSyncing'
+            : status.state === 'idle'
+              ? 'cloudChipSynced'
+              : status.state === 'needs-update'
+                ? 'cloudChipUpdate'
+                : 'cloudChipRetry';
+      chip.textContent = (status.state === 'idle' ? '☁️✓ ' : '☁️ ') + t(key);
+      chip.title = statusText(status);
+      chip.classList.toggle('attention', needsSignIn);
+    }
     if (dom.cloudStatus) {
       dom.cloudStatus.textContent = message ?? statusText(status);
       const failed =
@@ -110,6 +136,17 @@ export function createCloudSyncUi(deps: CloudSyncUiDeps): CloudSyncUi {
     void run(dom.cloudConnectBtn, 'cloudConnectFailed', async () => {
       if (await sync.connect('google')) deps.reload();
     });
+  });
+  dom.titleCloudChip?.addEventListener('click', () => {
+    // Must stay a direct tap handler: the web sign-in opens a popup, and a
+    // browser only allows that from a user gesture.
+    if (sync.getStatus().state === 'needs-auth') {
+      void run(dom.titleCloudChip, 'cloudConnectFailed', async () => {
+        if (await sync.connect('google')) deps.reload();
+      });
+    } else {
+      void run(dom.titleCloudChip, 'cloudStatusError', () => sync.syncNow());
+    }
   });
   dom.cloudSyncNowBtn?.addEventListener('click', () => {
     void run(dom.cloudSyncNowBtn, 'cloudStatusError', () => sync.syncNow());

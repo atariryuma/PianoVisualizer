@@ -13,7 +13,6 @@
       "Bash(pnpm typecheck:*)",
       "Bash(pnpm build:*)",
       "Bash(pnpm dev:*)",
-      "Bash(pnpm legacy\\:check:*)",
       "Bash(pnpm --filter:*)",
       "Bash(pnpm cap\\:sync:*)",
       "Bash(pnpm exec:*)",
@@ -97,20 +96,6 @@
       "Read(./cert.cer)",
       "Read(./.env)",
       "Read(./.env.*)"
-    ]
-  },
-  "hooks": {
-    "_comment": "Run `node --check` on app.js / sw.js after any edit so syntax breakage surfaces immediately.",
-    "PostToolUse": [
-      {
-        "matcher": "Edit|Write|MultiEdit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node --check app.js 2>&1 | head -20 ; node --check sw.js 2>&1 | head -20"
-          }
-        ]
-      }
     ]
   }
 }

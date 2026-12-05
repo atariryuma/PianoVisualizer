@@ -10,7 +10,7 @@
 #
 # Output (both gitignored):
 #   cert.pfx     — server leaf + key, password from $Password / $env:PIANO_CERT_PASS
-#                  (default "piano123" — matches https_server.ps1's default)
+#                  (default "piano123" — matches https_server.mjs's default)
 #   rootCA.cer   — mkcert root CA in DER (public, fetchable from the dev server
 #                  for iPad/Android install — see CLAUDE.md)
 #
@@ -24,7 +24,7 @@
 [Diagnostics.CodeAnalysis.SuppressMessage(
     'PSAvoidUsingPlainTextForPassword',
     'Password',
-    Justification = 'Dev-only PFX password (default "piano123"). https_server.ps1 reads the same value as plain text from $env:PIANO_CERT_PASS, so SecureString here would just be re-exposed there. Not a production credential.'
+    Justification = 'Dev-only PFX password (default "piano123"). https_server.mjs reads the same value as plain text from $env:PIANO_CERT_PASS, so SecureString here would just be re-exposed there. Not a production credential.'
 )]
 param(
     [string[]]$IPs = @(),
@@ -93,7 +93,7 @@ if ($LASTEXITCODE -ne 0) { throw "mkcert -install failed (exit $LASTEXITCODE)" }
 
 # ── 5) Generate the server leaf cert (PKCS#12) ─────────────────────────────
 # mkcert -pkcs12 hardcodes the password to "changeit"; we re-export below so
-# https_server.ps1 keeps reading "piano123" / $env:PIANO_CERT_PASS unchanged.
+# https_server.mjs keeps reading "piano123" / $env:PIANO_CERT_PASS unchanged.
 $pfxPath = Join-Path $PSScriptRoot "cert.pfx"
 Write-Host "Generating server leaf certificate..." -ForegroundColor Cyan
 & mkcert -pkcs12 -p12-file $pfxPath @sanList
@@ -118,7 +118,7 @@ finally {
 }
 
 # ── 7) Copy the mkcert root CA into the repo as rootCA.cer (DER) ───────────
-# Served by https_server.ps1 (rootCA.cer is intentionally NOT in $blockedFiles)
+# Served by https_server.mjs (rootCA.cer is intentionally NOT in $blockedFiles)
 # so iPad / Android can fetch it once. The root never changes for the lifetime
 # of the dev machine, so subsequent regenerations don't require re-installing
 # trust on each device.
@@ -158,7 +158,7 @@ Write-Host "  $pfxPath        (server, password: $Password)"
 Write-Host "  $rootCADst      (iPad / Android trust install — public, safe to share)"
 Write-Host ""
 Write-Host "Next steps:" -ForegroundColor Yellow
-Write-Host "  1. powershell -File https_server.ps1     # restart server with new cert"
+Write-Host "  1. node https_server.mjs                # restart server with new cert"
 Write-Host "  2. Same PC, any browser: open https://localhost:8443/  (mkcert root already trusted)"
 foreach ($ip in $IPs) {
     Write-Host "  3. iPad Safari -> https://${ip}:8443/rootCA.cer    (one-time per iPad)"

@@ -16,7 +16,7 @@
 //
 // LEGAL: only put files here that are CC0 / public-domain AND whose composer
 // died > 70 years ago. This catalog is redistributed by the app — a mislabeled
-// file is your liability. See docs/LIBRARY-FETCH-BRIEF.md.
+// file is your liability. See docs/LIBRARY-CURATION.md.
 
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';

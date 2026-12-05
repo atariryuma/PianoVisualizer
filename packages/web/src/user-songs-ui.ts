@@ -126,6 +126,7 @@ export interface UserSongsUiDeps {
       source?: string;
       titleOverride?: string;
       composerOverride?: string;
+      libraryFile?: string;
     }
   ): Promise<{ id: string }>;
   renameUserSong(id: string, newTitle: string, newComposer: string): Promise<void>;
@@ -387,6 +388,10 @@ export function createUserSongsUi(deps: UserSongsUiDeps): UserSongsUi {
           const lang = deps.getLang();
           const rec = await deps.addUserSongFromUrl(item.url, {
             source: 'library',
+            // A bundled score keeps one identity on every device (`lib_<file>`),
+            // and adding one that is already here just opens it. Only for our
+            // own bundle: a remote-catalog entry is identified by its content.
+            libraryFile: item.url === 'assets/library/' + item.filename ? item.filename : undefined,
             titleOverride: lang === 'jp' && item.titleJp ? item.titleJp : item.label,
             composerOverride: lang === 'jp' && item.composerJp ? item.composerJp : undefined,
           });
@@ -573,6 +578,10 @@ export function createUserSongsUi(deps: UserSongsUiDeps): UserSongsUi {
       addedAt: number;
       source: string | undefined;
       mxlDataUrl: string;
+      /** Identity + edit clock, so an imported song still syncs. */
+      libraryFile?: string;
+      sha?: string;
+      updatedAt?: number;
     }
     const out: { version: number; exportedAt: string; songs: ExportSong[] } = {
       version: 1,
@@ -589,6 +598,9 @@ export function createUserSongsUi(deps: UserSongsUiDeps): UserSongsUi {
         addedAt: rec.addedAt,
         source: rec.source,
         mxlDataUrl: await blobToDataUrl(rec.mxlBlob),
+        libraryFile: rec.libraryFile,
+        sha: rec.sha,
+        updatedAt: rec.updatedAt,
       });
     }
     const json = JSON.stringify(out);
@@ -662,6 +674,12 @@ export function createUserSongsUi(deps: UserSongsUiDeps): UserSongsUi {
           addedAt: Number(raw.addedAt ?? Date.now()),
           source: 'import',
         };
+        // Only when the id was kept: these describe THAT identity.
+        if (id === raw.id) {
+          if (typeof raw.libraryFile === 'string') rec.libraryFile = raw.libraryFile;
+          if (typeof raw.sha === 'string') rec.sha = raw.sha;
+          if (typeof raw.updatedAt === 'number') rec.updatedAt = raw.updatedAt;
+        }
         await deps.userDbPut(rec);
         await deps.registerUserSong(rec);
         addedIds.push(id);

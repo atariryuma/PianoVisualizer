@@ -46,6 +46,9 @@
       <!-- J6: "▶ Continue" back into the last practiced song. Built in JS from
            progress.lastSongId; hidden until there's a last song. -->
       <div id="titleContinue" class="title-continue" hidden></div>
+      <!-- Cloud-sync state, for a player who connected (hidden otherwise). Also the
+           one-tap "sign in again" on the web. Text set by cloud-sync-ui.ts. -->
+      <button id="titleCloudChip" class="title-cloud-chip" type="button" hidden></button>
       <div id="modeButtons">
         <button id="startBtn" class="mode-btn">
           <span class="mode-btn-label">🎨 <span data-i18n="freePlay">Free Play</span></span>
@@ -423,9 +426,9 @@
           </div>
           <div class="settings-help" id="cloudStatus" aria-live="polite"></div>
           <div class="settings-help" data-i18n="cloudHelp">
-            Stars, stamps and settings are saved in your own Google Drive. Added scores are not
-            synced. If another device is still connected, deleting the cloud copy is undone by its
-            next sync.
+            Stars, stamps, settings and the songs you added are saved in your own Google Drive,
+            automatically. If another device is still connected, deleting the cloud copy is undone
+            by its next sync.
           </div>
           <!-- About / privacy reassurance — static, no external link (a link
                would need a parental gate under App Store Kids rules; the full

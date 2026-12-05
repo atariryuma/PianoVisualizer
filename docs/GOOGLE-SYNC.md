@@ -75,11 +75,44 @@ currently only builds; it does not deploy.
 6. Verify cancellation and denied Drive permission show a connection failure
    without replacing data. Browser popup blockers may need to allow this site.
 
-Score files are not synced. Built-in song IDs match across platforms; for custom
-scores, use the existing library export/import to preserve their identities.
 Merge rules, deletion tombstones, per-device minutes ledger, validation of
 newer/corrupt documents, and deferral during practice are shared by both
 platforms and must not be bypassed.
+
+## Added songs (2026-12-05)
+
+Songs the player added sync too. Files in the app-data folder:
+
+| file                            | holds                                              |
+| ------------------------------- | -------------------------------------------------- |
+| `piano-visualizer-sync.json`    | progress, minutes ledger, synced prefs             |
+| `piano-visualizer-library.json` | the song index: id, title, composer, section marks |
+| `score-<sha256>.musicxml`       | one score the player supplied (never rewritten)    |
+
+- **Identity comes from content, not from the device.** A bundled library score
+  is `lib_<file stem>`; a supplied score is `usr_<16 hex of sha256(xml)>`. The
+  same score added on two devices is one song, so its progress joins. Records
+  from the old per-device `usr_<time>_<random>` scheme are re-keyed once at
+  start-up, with their progress (`user-songs-store.ts` `canonicalizeIds`).
+- **A bundled score is not uploaded.** The index names the file and each device
+  takes it from its own bundle. Only supplied scores are uploaded, once.
+- **To verify with two devices**: add a library song on iOS, wait a few seconds,
+  bring the web app to the foreground (or wait up to a minute) and the tile is
+  there; clear a section on one and the stars appear on the other. Then add a
+  `.musicxml` file of your own on one device and check it opens on the other.
+- An old build ignores the two new files and keeps syncing progress. It does not
+  show songs added elsewhere until it is updated.
+
+## When it syncs
+
+Automatically: ~3 s after a save (a finished section, a setting, a song
+added/renamed/deleted), on foreground/background, when the network returns, and
+on a 60 s poll while open. The poll is one listing request and downloads nothing
+unless a file's checksum changed. "Sync now" still exists but is never needed.
+
+The web keeps its token in memory, so a reload needs one tap: the ☁️ chip on the
+title screen (shown only when connected) turns into "tap to sign in". For a
+returning player Google skips the account chooser.
 
 Disconnect retains the cloud file. Revoking Google authorization can require
 other clients in the same project to sign in again. Delete cloud copy affects
