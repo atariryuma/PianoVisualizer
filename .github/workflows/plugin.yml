@@ -59,12 +59,10 @@ jobs:
 
   ios-build:
     name: iOS plugin syntax-only
-    runs-on: macos-14
+    runs-on: macos-latest
     needs: ts-build
     steps:
       - uses: actions/checkout@v4
-      - name: Select Xcode 15.4
-        run: sudo xcode-select -s /Applications/Xcode_15.4.app
       - name: Swift syntax check
         working-directory: packages/plugins/capacitor-piano-midi/ios/Plugin
         run: |

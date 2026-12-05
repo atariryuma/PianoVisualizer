@@ -4,7 +4,7 @@
 // Scope:
 //   • Add-song modal lifecycle (open / close / backdrop click)
 //   • Three tabs: 📚 Library / 📁 File / 🔗 URL
-//   • Library tab — search + click-to-fetch from MuseTrainer (jsDelivr)
+//   • Library tab — search + one-tap add from the bundled catalog
 //   • File tab — pick + PD attestation gate + add-from-blob
 //   • URL tab — paste + fetch
 //   • My library — rename ✎ / edit-sections ✂ / delete ✕ rows

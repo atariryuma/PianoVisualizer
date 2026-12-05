@@ -95,15 +95,6 @@ importers:
       capacitor-piano-midi:
         specifier: workspace:*
         version: link:../plugins/capacitor-piano-midi
-      jszip:
-        specifier: ^3.10.1
-        version: 3.10.1
-      opensheetmusicdisplay:
-        specifier: ^1.9.0
-        version: 1.9.8
-      tone:
-        specifier: ^14.9.17
-        version: 14.9.17
     devDependencies:
       '@capacitor/assets':
         specifier: ^3.0.5

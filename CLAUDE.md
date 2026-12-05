@@ -18,7 +18,7 @@ is trilingual (EN / 日本語 / Deutsch).
 NOT the strict "Kids" category.** Rationale: the Kids category's requirements
 (mandatory parental gates, no third-party analytics/ads, COPPA age-gating) are
 heavy, and this app collects essentially no data (on-device processing, no
-accounts, no third-party SDKs, only a SHA-pinned static library fetch), so a 4+
+accounts, no third-party SDKs, no runtime fetch of an external catalog), so a 4+
 Education listing keeps compliance light while broadening the audience — without
 giving up the kid-safe design. Keep the banned-list; keep "no ads / no tracking
 / audio stays on device" as the headline promise.
@@ -62,8 +62,8 @@ boots from [`packages/web/src/main.ts`](packages/web/src/main.ts) into
 
 **Engine + shell extraction status (2026-05-13)**: `@piano/core` holds the
 DOM-free engine, and `packages/web/src/shell-*.ts` holds the typed browser
-composition layer. `pnpm verify` currently covers lint, typecheck, ~1062 core
-tests, ~2054 web tests, and the Vite web build (counts as of 2026-07-26).
+composition layer. `pnpm verify` covers lint, typecheck, the core and web test
+suites, and the Vite web build.
 
 **Type-narrowing status (2026-05-12)**: `osmd-cursor.ts` and
 `shell-bootstrap.ts` are zero `any` references. Across
@@ -82,10 +82,9 @@ piano-visualizer/
 │   │   ├── public/         # manifest + icon + assets/
 │   │   └── src/
 │   │       ├── app.css     # Vite-managed stylesheet
-│   │       ├── main.ts     # Module entry — pins vendor globals, boots shell
+│   │       ├── main.ts     # Module entry — pins Tone + core globals, boots shell
 │   │       ├── shell-bootstrap.ts  # High-level typed composition point
-│   │       ├── shell-*.ts  # Browser shell factories
-│   │       └── adapters/   # WebMIDI / WebAudio adapters
+│   │       └── shell-*.ts  # Browser shell factories
 │   ├── mobile/             # Capacitor 6 wrapper (iOS + Android)
 │   └── plugins/
 │       └── capacitor-piano-midi/   # Native MIDI plugin (Swift + Kotlin)
@@ -119,7 +118,7 @@ control compiles, ships, passes unit tests, and is inert on the device.
 - **Don't mark a shipped control optional.** Use `x: HTMLElement | null`
   (required, nullable), not `x?:`.
 - **Remove `} as any)` rather than add to it.** It disables deps type-checking
-  and has hidden real bugs twice. About 28 remain as known debt.
+  and has hidden real bugs twice. About 29 remain as known debt.
 - Known gap: `DomBag` types every entry as `HTMLElement`; the deep fix (real
   element types, every call site `dom: DOM`) is a 29-call-site pass.
 
@@ -130,9 +129,10 @@ Background:
 
 Phase 0e retired `legacy-app.js` on 2026-05-09. The flow is:
 
-- `packages/web/src/main.ts` — module entry. Imports Tone / OSMD / JSZip /
-  `@piano/core` from npm, pins each to `globalThis` for diagnostics, clears
-  stale pre-Vite caches, then calls `ShellBootstrap.boot()`.
+- `packages/web/src/main.ts` — module entry. Imports Tone and `@piano/core`,
+  pins them to `globalThis` for diagnostics, clears stale pre-Vite caches, then
+  calls `ShellBootstrap.boot()`. OSMD and JSZip load later through
+  `vendor-lazy.ts` (see "Load + render budget").
 - `packages/web/src/shell-bootstrap.ts` — the high-level composition point for
   state, DOM bags, shell factories, modal routing, dev-mode hooks, and start
   buttons.

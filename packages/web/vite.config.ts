@@ -138,16 +138,6 @@ export default defineConfig(({ mode }) => ({
               skipWaiting: true,
               clientsClaim: true,
               cleanupOutdatedCaches: true,
-              runtimeCaching: [
-                {
-                  urlPattern: /^https:\/\/cdn\.jsdelivr\.net\/.*$/,
-                  handler: 'CacheFirst',
-                  options: {
-                    cacheName: 'jsdelivr-cache',
-                    expiration: { maxAgeSeconds: 30 * 24 * 60 * 60 },
-                  },
-                },
-              ],
             },
           }),
         ]),
