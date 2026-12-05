@@ -19,11 +19,18 @@
 // broke, so a literal is what fails here.
 
 import { describe, it, expect } from 'vitest';
-import { readSrc, stripBlockComments, balancedBody } from '../support/source';
+import {
+  cssParts,
+  listSrc,
+  readCss,
+  readSrc,
+  stripBlockComments,
+  balancedBody,
+} from '../support/source';
 
 /** CSS with every comment stripped, so a `{` or `top:` inside prose can't be
  *  mistaken for a declaration. A regex over raw CSS kept doing exactly that. */
-const bare = stripBlockComments(readSrc('app.css'));
+const bare = stripBlockComments(readCss());
 
 /** Declarations of the first rule whose selector LIST contains `selector`.
  *  Brace-matched rather than regex-delimited (the same reason
@@ -50,6 +57,24 @@ function topOf(selector: string): string {
   expect(m, selector + ' declares no top').not.toBeNull();
   return (m as RegExpExecArray)[2].trim();
 }
+
+describe('stylesheet parts', () => {
+  it('app.css is only the import list, and imports every part exactly once', () => {
+    // A rule written straight into app.css would sit before or after ALL the
+    // parts, which is never where it belongs; a part nobody imports ships
+    // nothing and fails silently.
+    const own = stripBlockComments(readSrc('app.css')).replace(/^@import '[^']+';$/gm, '');
+    expect(own.trim()).toBe('');
+    const onDisk = listSrc().filter((f) => f.startsWith('styles/') && f.endsWith('.css'));
+    expect([...cssParts()].sort()).toEqual(onDisk);
+    expect(new Set(cssParts()).size).toBe(cssParts().length);
+  });
+
+  it('touch.css is last, so the tap-target floor and reduced motion win', () => {
+    expect(cssParts().at(-1)).toBe('styles/touch.css');
+    expect(readSrc('styles/touch.css')).toContain('Minimum touch targets');
+  });
+});
 
 describe('top-right corner stack', () => {
   it('defines every row as a token derived from the row above', () => {

@@ -82,7 +82,8 @@ piano-visualizer/
 │   │   ├── public/         # manifest + icon + assets/
 │   │   ├── src/
 │   │   │   ├── main.ts     # Module entry — pins Tone + core globals, boots shell
-│   │   │   ├── app.css     # Vite-managed stylesheet
+│   │   │   ├── app.css     # Import list only: the parts, in cascade order
+│   │   │   ├── styles/     # The stylesheet's 12 parts (base … touch)
 │   │   │   ├── shell/      # Composition: shell-bootstrap, shell-*, config, DOM bag
 │   │   │   ├── audio/      # Mic lifecycle + pipeline, AGC, onset, calibration
 │   │   │   ├── midi/       # Web MIDI, BLE, dispatch, native polyfill
@@ -155,7 +156,10 @@ Phase 0e retired `legacy-app.js` on 2026-05-09. The flow is:
   `tests/contracts/`. Source-level audits find files by bare name through
   `tests/support/source.ts` (`readSrc('shell-audio.ts')`), so moving a module
   does not silently retire its contract; keep file names unique across folders.
-- `packages/web/src/app.css` — Vite-managed stylesheet.
+- `packages/web/src/app.css` — the import list for `src/styles/*.css`, in
+  cascade order (Vite inlines them into one file). **Order is behaviour**: add a
+  rule to the part it belongs to, never to `app.css` itself, and keep
+  `touch.css` last (`corner-stack.test.ts` pins both).
 - `packages/web/public/` — static assets (`manifest.json`, `icon.svg`,
   `assets/*.{mxl,xml}`) copied through unchanged at build time.
 - `pnpm build:web` → `packages/web/dist/` is the deployable output.
@@ -164,7 +168,8 @@ When making changes, decide:
 
 - Hot bug fix or new feature on existing behavior → edit the focused module in
   its `packages/web/src/<area>/` folder, `shell/shell-bootstrap.ts` if it is
-  composition only, and `packages/web/src/app.css` for styling.
+  composition only, and the matching part in `packages/web/src/styles/` for
+  styling.
 - New abstraction or platform-specific code → edit `packages/*` and document the
   web/mobile call sites that need it.
 
@@ -523,7 +528,7 @@ Background and the three ways the sliders broke:
 - **The top-right corner stack is derived** from `--stack-row1..4`; no literal
   `top` in those four rules (`corner-stack.test.ts`).
 - **44 CSS px is the tap-target floor**, enforced by the "Minimum touch targets"
-  block at the END of `app.css`.
+  block in `styles/touch.css`, the last part `app.css` imports.
 - **The practice top bar wraps, never clips.**
 - Press feedback: `installTouchFeedback()` is one empty **passive** `touchstart`
   listener. Never add a non-passive document-level touch or gesture listener in

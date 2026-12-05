@@ -1,0 +1,211 @@
+/* Practice HUD overlay */
+#practiceHud {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+  z-index: 8; /* above #hud (z=4) so practice bar is never blocked */
+  display: none;
+}
+
+#practiceHud.visible {
+  display: block;
+}
+
+/* ── Practice-mode HUD exclusivity ────────────────────────────────
+   While the practice HUD is up, the free-play floating HUD retires.
+   Practice brings its own chrome (top bar with progress + MIDI/MIC
+   pill, hit chips, section banner), and every one of these floaters
+   otherwise lands ON the score panel / falling-note lane / keyboard:
+   qualityScore+playTime+questDisplay in the top band under ⚙🏠,
+   stageLabel/noteDisplay/midiBadge in the lane+keyboard band, and
+   flowGauge half-hidden behind the OSMD panel's left edge.
+   `:has()` keeps this in lockstep with #practiceHud.visible with no JS
+   to drift; engines without :has (iOS ≤15.3) just keep the old
+   floating behavior — no worse than before. */
+body:has(#practiceHud.visible) #qualityScore,
+body:has(#practiceHud.visible) #sessionStatus,
+body:has(#practiceHud.visible) #stageLabel,
+body:has(#practiceHud.visible) #noteDisplay,
+body:has(#practiceHud.visible) #playTime,
+body:has(#practiceHud.visible) #questDisplay,
+body:has(#practiceHud.visible) #flowGauge,
+body:has(#practiceHud.visible) #midiBadge {
+  display: none;
+}
+/* Encouragement stays (kid delight on streaks) but drops below the
+   practice top bar instead of rendering underneath it (top:20 sits
+   inside the bar's band on every device). */
+body:has(#practiceHud.visible) #encouragement {
+  top: calc(var(--top-cluster-bottom) + 10px);
+}
+
+#practiceTopBar {
+  position: absolute;
+  top: max(10px, calc(var(--safe-top) + 10px));
+  /* Centred with auto margins, NOT `left: 50%` + translateX(-50%). An absolutely
+     positioned box with `left: 50%` is shrink-to-fit inside the remaining half
+     of its container, so the pill wrapped at 50% of the screen whatever
+     max-width said: on an iPad mini (1133 px) the ✕ dropped to a second row
+     with half the screen still free. */
+  left: 0;
+  right: 0;
+  margin-inline: auto;
+  width: fit-content;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-size: 0.9rem;
+  color: #fff;
+  background: linear-gradient(135deg, rgba(80, 60, 130, 0.9), rgba(140, 70, 110, 0.9));
+  border: 1px solid rgba(255, 220, 230, 0.35);
+  padding: 8px 16px;
+  border-radius: 22px;
+  pointer-events: auto;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+  max-width: 92vw;
+  flex-wrap: wrap;
+  justify-content: center;
+  /* Clip the section-progress gauge (#ptbProgressFill) to the pill shape. */
+  overflow: hidden;
+}
+
+/* Section progress gauge (B1) — a thin fill along the pill's bottom edge.
+   Width is driven by the practice tick (resolved / target notes). */
+#ptbProgressFill {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 3px;
+  width: 0%;
+  background: linear-gradient(90deg, rgba(255, 215, 107, 0.9), rgba(255, 158, 207, 0.9));
+  border-radius: 0 2px 2px 0;
+  pointer-events: none;
+  transition: width 0.18s linear;
+}
+
+#practiceTopBar .ptb-section {
+  color: #ffe4a8;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  /* Ellipsis at every width (not just ≤520px): a long user-song section
+     name could push the pill to its 92vw cap, sliding it under the
+     fixed ⚙/🏠 cluster on landscape phones. */
+  max-width: 40vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#practiceTopBar .ptb-tempo {
+  color: rgba(180, 220, 255, 0.8);
+}
+
+#practiceTopBar .ptb-progress {
+  color: rgba(255, 220, 230, 0.85);
+}
+
+/* The input pill is a READ-OUT, not a button — so it needs no 44 px tap target,
+   but it sits in a row of 44 px controls and the floor rules only match
+   `#practiceTopBar button`. Left to its text-derived height it was ~24 px,
+   visibly short beside the 📜 / ⏸ / ↻ / ✕ icons. Match the row. */
+#practiceTopBar .ptb-input {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-min);
+  font-size: 1rem;
+  padding: 2px 8px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  cursor: default;
+  transition:
+    background 0.25s,
+    border-color 0.25s;
+}
+
+#practiceTopBar .ptb-input.midi {
+  background: rgba(120, 220, 140, 0.35);
+  border-color: rgba(160, 255, 180, 0.8);
+  box-shadow: 0 0 12px rgba(120, 220, 140, 0.4);
+}
+
+#practiceTopBar button {
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: #fff;
+  font-size: 0.8rem;
+  padding: 0 12px;
+  border-radius: 14px;
+  cursor: pointer;
+  /* 44 px floor. These were `padding: 3px 10px` on a 0.75rem font → ~24 px
+     tall, and the ≤520px override took them to ~15 px. Mid-practice these
+     are the ONLY controls on screen (pause / restart / quit / score), so a
+     missed tap here is the most visible instance of "reacts badly".
+     `flex-shrink: 0` keeps them at full size when the pill runs out of
+     room — before, flex shrank them and `overflow: hidden` on the pill
+     then clipped the trailing ✕ clean off the screen. */
+  min-height: var(--tap-min);
+  min-width: var(--tap-min);
+  flex-shrink: 0;
+}
+
+#practiceTopBar button:active {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+/* Icon-only buttons (📜 score toggle, ⏸ pause, ↻ restart, ✕ quit) — emoji
+       sized so they read at a glance on every layout, in a square 44×44 tap
+       region (iOS HIG minimum). Title attr carries the localized label for
+       hover / long-press. */
+#practiceTopBar .ptb-icon-btn {
+  font-size: 1.1rem;
+  line-height: 1;
+  padding: 0;
+  width: var(--tap-min);
+  min-width: var(--tap-min);
+  height: var(--tap-min);
+  text-align: center;
+}
+
+/* Narrow-viewport overrides — phone widths (≤520 px) regardless of
+       orientation. Four 44 px buttons + the section/tempo/progress read-outs
+       cannot share one 360 px row, so the READ-OUTS shrink and the row is
+       allowed to WRAP; the buttons keep their full tap size.
+       This used to be `flex-wrap: nowrap` + `overflow: hidden`, which made
+       the pill silently amputate whichever controls didn't fit (on a portrait
+       phone that was the ↻ and ✕) — they were invisible AND untappable.
+       Wrapping is safe now: the topBar bottom is measured at runtime and
+       flows into --top-cluster-bottom, which OSMD reads, so a two-row pill
+       pushes the score down instead of covering it.
+       NOTE: OSMD position no longer overridden here — see :root and the
+       body[data-layout="..."] selectors above. */
+@media (max-width: 520px) {
+  #practiceTopBar {
+    font-size: 0.72rem;
+    gap: 4px;
+    padding: 4px 8px;
+    flex-wrap: wrap;
+    max-width: 96vw;
+  }
+  /* Text read-outs absorb the width squeeze (min-width:0 lets them actually
+     shrink inside the flex row) so the controls never have to. */
+  #practiceTopBar .ptb-section {
+    max-width: 30vw;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  #practiceTopBar .ptb-input {
+    font-size: 0.72rem;
+    padding: 1px 5px;
+  }
+  #practiceTopBar button {
+    font-size: 0.75rem;
+    padding: 0 8px;
+    white-space: nowrap;
+  }
+}

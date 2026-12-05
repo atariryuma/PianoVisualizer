@@ -1,0 +1,214 @@
+/* ── Touch-action policy, tier 3: interactive controls ────────────────
+   The policy has three tiers and they only work together:
+
+     root (html, body)   pan-x pan-y   — scroll yes, zoom never
+     scroll containers   pan-y         — the panel that actually scrolls
+     THIS TIER           manipulation  — a control is not a pan surface
+
+   Tier 3 was missing, and that is what made controls inside a scrolling
+   panel feel sluggish: with only the inherited `pan-y`, every press on a
+   button is also a candidate pan gesture, so WebKit has to wait and see
+   whether the finger is starting a scroll before it can dispatch the tap.
+   `manipulation` says "this element is not something you scroll by" — the
+   press is a press immediately. (It also drops the double-tap-zoom wait,
+   which is why `manipulation` is the conventional value for controls.)
+
+   Range sliders and rhythmic tap pads get `none` instead: they consume the
+   drag/tap themselves, so allowing ANY pan on them means the panel scrolls
+   out from under the finger mid-gesture. */
+/* TIER 2 — the nested scrollers. Every one of these has `overflow-y: auto`
+   and needs panning re-declared explicitly, so that a future ancestor
+   tightening `touch-action` cannot make the panel unscrollable by touch;
+   `contain` stops the gesture leaking to the page once the panel hits its
+   end. The rationale used to be pasted, verbatim, at all six rule sites. */
+.settings-card,
+.summary-card,
+.song-card,
+.result-card,
+#osmdContainer,
+/* max-height + overflow-y are set inline in index.html for this one. */
+#addSongLibraryList {
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+}
+
+/* TIER 3 — controls. */
+button,
+input,
+select,
+textarea,
+label,
+[role='button'],
+[role='switch'],
+[role='radio'],
+[role='tab'],
+.theme-dot,
+.opt-toggle,
+.journal-tab,
+.add-song-tab,
+/* Non-semantic clickables — divs with a click listener. They have to be named
+   individually because there is no attribute to match on; the generic
+   selectors above already cover everything that is a real <button> or carries
+   an ARIA role (`.pianist-avatar-cell` is a <button role="radio">, so it was
+   listed here for nothing). Giving these three `role="button"` would fold them
+   into the list above AND buy screen-reader support — but a role without
+   tabindex + Enter/Space handling announces a button that the keyboard can't
+   reach, so that is a change with its own scope, not a drive-by. */
+.jr-book-clickable,
+.jr-cal-cell-clickable,
+#addSongLibraryList .lib-row {
+  touch-action: manipulation;
+}
+
+/* TIER 4 — elements whose gesture WE implement. `none` means "the browser
+   handles no panning or zooming here"; every touch is delivered to JS.
+
+   This tier is defined by WHO OWNS THE GESTURE, not by what kind of element it
+   is. `manipulation` still permits PANNING, so a JS-driven drag inside a
+   `pan-y` scroller can be ceded to the scroll mid-gesture — a tap works and a
+   drag does not. Anything whose drag is implemented in JS belongs here.
+   (Note: `touch-action` does NOT govern native form-control activation — the
+   Pointer Events spec is explicit — so putting `none` on a control whose drag
+   the BROWSER implements neither helps nor hurts it.) */
+#canvas,
+.slider-wrap,
+#calibrateBtn.is-tapping {
+  touch-action: none;
+}
+
+/* Rhythmic tap surfaces own the whole touch. The tap-along calibration turns
+   its button into a tap pad (one pointerdown per tap, see
+   latency-calibration.ts) and it lives inside the scrolling settings card, so
+   with panning allowed every tap nudged the panel and the target moved out
+   from under the finger. It also grows into a real pad while running: a
+   settings-button-sized target is the wrong shape for something the user is
+   asked to tap in time with a beat. */
+#calibrateBtn.is-tapping {
+  /* touch-action: none is declared with the rest of tier 4 above. */
+  min-height: 96px;
+  font-size: var(--fs-lg);
+  background: linear-gradient(135deg, rgba(255, 140, 200, 0.3), rgba(140, 100, 255, 0.3));
+  border-color: rgba(255, 200, 230, 0.6);
+}
+
+/* ── Minimum touch targets (2026-07-25) ───────────────────────────────
+   Most controls in this file were sized from their TEXT (`padding: 6px 12px`
+   on a 0.8rem font ≈ 25 px tall), so a tap centred on the label could land
+   outside the box and do nothing at all — the direct cause of "tap sometimes
+   doesn't respond". This block grows those boxes to `--tap-min` WITHOUT
+   changing their visual size. It sits at the end of the file (before the
+   reduced-motion override) so it wins over the text-derived paddings above at
+   equal specificity — keep it last.
+
+   It is not the only place the floor appears, and it should not claim to be:
+   the icon buttons whose 44 px IS their geometry (#settingsBtn, #homeBtn,
+   #practiceTopBar button, .ptb-icon-btn) declare it with their own design,
+   because splitting a round button's width/height/line-height away from its
+   border-radius would be worse than the repetition. They all read
+   `--tap-min`, so the FLOOR itself is defined exactly once.
+
+   A blanket `button, input { min-height: var(--tap-min) }` would remove the
+   enumeration entirely, and it is the right shape — but it silently reflows
+   every inline control in the file (row action buttons, `.jr-dot`, the toggle
+   pill), so it wants a device pass of its own rather than a drive-by.
+
+   Purely decorative / non-interactive elements are intentionally NOT listed. */
+.settings-close,
+.settings-btn,
+.settings-seg-btn,
+.journal-tab,
+.add-song-tab,
+.hand-btn,
+.tempo-btn,
+.song-actions button,
+.song-preflight-hint button,
+.result-actions button,
+.self-assess-btns button,
+.summary-actions button,
+.first-run-actions button,
+.pianist-card-edit,
+.pianist-card-cta,
+#addSongLibraryList .lib-row,
+#addSongMyList .my-row .my-remove,
+#addSongMyList .my-row .my-action-btn,
+.practice-song-tile-wrap > .my-remove {
+  min-height: var(--tap-min);
+}
+
+/* Square icon-only controls: the width floor matters as much as the height. */
+.settings-close,
+#addSongMyList .my-row .my-action-btn,
+#addSongMyList .my-row .my-remove,
+.practice-song-tile-wrap > .my-remove,
+.theme-dot,
+#synesthesiaToggle {
+  min-width: var(--tap-min);
+}
+
+/* The ✕ / ⚙ style round controls keep a circular look at the larger size. */
+.settings-close {
+  width: var(--tap-min);
+  height: var(--tap-min);
+}
+
+.theme-dot,
+#synesthesiaToggle {
+  width: var(--tap-min);
+  height: var(--tap-min);
+}
+
+/* Touch area bigger than the paint — ONE mechanism, one token.
+   Some controls must stay visually small: a 44 px-tall pill switch would look
+   clumsy beside its label, and a slider is a 6 px line plus a 28 px dot by
+   convention. A `::before` with no content extends the hit region without
+   taking layout space, so nothing moves.
+   The height is `max(floor, own height + bleed on each side)`, so an already-
+   tall control still gets its bleed and a small one is lifted to the floor —
+   the two cases that used to be two hand-written rules with two different
+   numbers, one of which (the slider's ±12 px) referenced `--tap-min` not at all.
+   `left/right: 0` keeps the expansion inside the control's own column so it
+   cannot steal taps from a label beside it. */
+.tap-bleed,
+.opt-toggle,
+.slider-wrap {
+  position: relative;
+}
+
+.tap-bleed::before,
+.opt-toggle::before,
+.slider-wrap::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: max(var(--tap-min), calc(100% + 2 * var(--tap-bleed, 0px)));
+  transform: translateY(-50%);
+}
+
+/* Segmented / tab controls center their label once the box is 44 px tall. */
+.settings-seg-btn,
+.journal-tab,
+.add-song-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ── Reduced motion (a11y, 2026-07-25) ────────────────────────────────
+   Kid audience may include vestibular / photosensitive users, and the app
+   is animation-heavy (banners, pulses, blooms, toasts). Previously only the
+   title glow honored prefers-reduced-motion. This blanket rule near-instants
+   every CSS animation + transition. The canvas visualizer (falling notes,
+   particles) is throttled separately in JS via matchMedia — see
+   perf-tier / effects (prefersReducedMotion). Keep this LAST so it wins. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -79,11 +79,11 @@ The app is finger-first on iPad, so three rules hold everywhere:
 - **44 CSS px is the tap-target floor** (iOS HIG). Controls used to be sized
   from their text — `#practiceTopBar .ptb-icon-btn` was ~24 px, and ~15 px under
   the ≤520 px media query; `#settingsBtn` / `#homeBtn` were 32 px. One block at
-  the END of `app.css` ("Minimum touch targets") holds every hand-operated
-  control to the floor, so it wins over the text-derived paddings above at equal
-  specificity. Small controls that must stay visually small (`.opt-toggle`) keep
-  their size and grow an invisible 44 px hit area via `::before` (`::after` is
-  the knob).
+  the end of the cascade — `styles/touch.css`, the last part `app.css` imports
+  ("Minimum touch targets") — holds every hand-operated control to the floor, so
+  it wins over the text-derived paddings above at equal specificity. Small
+  controls that must stay visually small (`.opt-toggle`) keep their size and
+  grow an invisible 44 px hit area via `::before` (`::after` is the knob).
 - **The practice top bar wraps, never clips.** It was `flex-wrap: nowrap` +
   `overflow: hidden` under 520 px, so the pill silently amputated whatever
   didn't fit (on a portrait phone: the ↻ and ✕) — invisible AND untappable. Now

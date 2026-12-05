@@ -32,7 +32,8 @@ sources in `--mode mobile` into `packages/mobile/dist`.
 - The rest of `src/` is one folder per area (`audio/`, `midi/`, `game/`,
   `practice/`, `score/`, `library/`, `sync/`, `render/`, `ui/`, `dev/`), and
   `tests/` mirrors it. The folder rules are in the root `CLAUDE.md`.
-- `src/app.css` is Vite-managed CSS. `public/manifest.json`, `public/icon.svg`,
+- `src/app.css` is the import list for the stylesheet's parts in `src/styles/`
+  (Vite inlines them into one file). `public/manifest.json`, `public/icon.svg`,
   and `public/assets/*` are copied as static assets.
 
 ## SW behavior
