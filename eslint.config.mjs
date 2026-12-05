@@ -1,6 +1,4 @@
-// Flat-config ESLint 9 setup. Targets the monorepo (packages/**) — explicitly
-// EXCLUDES the still-vanilla legacy-app.js (loaded by the Vite shell as a
-// side-effect import; awaiting Phase 0c TypeScript conversion).
+// Flat-config ESLint 9 setup for the whole monorepo.
 
 import js from '@eslint/js';
 import tseslint from 'typescript-eslint';
@@ -18,8 +16,6 @@ export default [
       '**/.turbo/**',
       'packages/mobile/ios/**',
       'packages/mobile/android/**',
-      // Legacy shell — Phase 0c will rewrite to TS and lift this exclusion.
-      'packages/web/src/legacy-app.js',
     ],
   },
   js.configs.recommended,

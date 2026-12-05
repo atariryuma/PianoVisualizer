@@ -6,7 +6,7 @@
 #
 # Output (both gitignored):
 #   cert.pfx     — server leaf + key, password $PIANO_CERT_PASS (default
-#                  "piano123" — matches https_server.{mjs,ps1}).
+#                  "piano123" — matches https_server.mjs).
 #   rootCA.cer   — mkcert root CA in DER (public, fetchable from the dev
 #                  server for iPad / Android install — see CLAUDE.md).
 #
@@ -82,7 +82,7 @@ mkcert -install
 
 # ── 5) Generate the server leaf cert (PKCS#12) ─────────────────────────────
 # mkcert -pkcs12 hardcodes the password to "changeit"; we re-export below
-# so https_server.{mjs,ps1} can keep reading "piano123" / $PIANO_CERT_PASS.
+# so https_server.mjs can keep reading "piano123" / $PIANO_CERT_PASS.
 pfx_path="$script_dir/cert.pfx"
 echo "Generating server leaf certificate..."
 mkcert -pkcs12 -p12-file "$pfx_path" "${san_list[@]}"

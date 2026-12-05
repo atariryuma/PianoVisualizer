@@ -8,7 +8,7 @@
 // Active only when:
 //   1. `localStorage.pianoViz_remoteLog === '1'` (explicit override), OR
 //   2. served via HTTPS from localhost / 127.0.0.1 / 192.168.x / 10.x
-//      (the bundled gen_cert.ps1 + https_server.ps1 LAN setup).
+//      (the bundled gen_cert + https_server.mjs LAN setup).
 //
 // On `file://` and production hosts (e.g. github.io) the logger is a
 // no-op so we don't waste bandwidth POSTing to a non-existent

@@ -7,100 +7,28 @@ description:
 
 # before-pr
 
-Run through this list IN ORDER. Stop and fix at the first failure.
-
-## 1. Local sweep
-
-```bash
-pnpm verify
-```
-
-Must exit 0. If it doesn't:
-
-- Lint errors → `pnpm lint:fix` and re-run
-- Type errors → fix the type, don't `// @ts-ignore`
-- Test failures → fix the test or the code, don't `.skip`
-- Build error → check Vite config / imports
-
-## 2. Legacy syntax
-
-```bash
-node --check app.js
-node --check sw.js
-```
-
-Both must pass. If you didn't touch `legacy-app.js`, this still must pass — git
-might have included an unrelated edit.
-
-## 3. Diff review
-
-```bash
-git diff main --stat
-git diff main
-```
-
-Look for:
-
-- [ ] Files you didn't intend to modify (especially `pnpm-lock.yaml`,
-      `package.json` in unrelated packages)
-- [ ] Whitespace-only changes (Prettier auto-formatted unrelated lines)
-- [ ] Debug `console.log` or `debugger` statements you forgot to remove
-- [ ] TODO comments that say "fix later" — file an issue instead
-- [ ] `any` types that could be tightened
-- [ ] Translation keys added in only one of `en` / `jp`
-
-## 4. Compliance scan
-
-If your change touches anything user-facing (UI, network, storage):
-
-- [ ] No new external link without parental gate
-- [ ] No new third-party network endpoint without `docs/PRIVACY.md` entry
-- [ ] No new permission without manifest entries (Info.plist / AndroidManifest)
-- [ ] No bundled music score without `docs/LICENSES/` entry
-- [ ] If you bumped `LIBRARY_PINNED_SHA`, you also vetted every new piece and
-      added entries to `docs/LICENSES/`
-
-## 5. Documentation
-
-- [ ] If you added a new public API in `packages/core`, exports updated in
-      `src/index.ts` AND mentioned in package README
-- [ ] If you touched legacy `legacy-app.js` behavior, `CLAUDE.md` updated
-- [ ] If you completed a NEXT.md item, it's marked `✅ DONE`
-- [ ] If your change closes an issue, the PR mentions `Closes #N`
-
-## 6. Test coverage
-
-- [ ] New module → at least one Vitest test
-- [ ] Bug fix → regression test that fails on `main`, passes on your branch
-- [ ] No reduction in coverage on extracted modules
-
-## 7. Commit hygiene
-
-```bash
-git log --oneline main..HEAD
-```
-
-- [ ] Each commit is a coherent, reviewable unit
-- [ ] No commits that just say "wip" or "fix" (squash if you have these)
-- [ ] Each subject follows Conventional Commits format
-- [ ] Co-Authored-By line present if AI-authored
-
-## 8. PR description
-
-Use `.github/PULL_REQUEST_TEMPLATE.md` (auto-loaded by `gh pr create`). Fill all
-sections, even with N/A. Empty checkboxes signal "didn't think about it" —
-that's worse than checking N/A.
-
-## 9. Push + draft
-
-```bash
-git push -u origin <branch>
-gh pr create --draft --fill
-# or with explicit body via heredoc — see extract-module playbook for example
-```
-
-**Always start as draft.** Mark ready-for-review only when human signs off.
-
-## 10. Notify
-
-Don't merge on your own. Wait for human review.
+1. **`pnpm verify` is green.** Paste the tail of the output in the PR if
+   anything was flaky. Never `it.skip` to get there.
+2. **Read your own diff** (`git diff main...HEAD`). Remove debug logging,
+   commented-out code and unrelated reformatting.
+3. **New control in `index.html`?** It needs all five places (see CLAUDE.md "DOM
+   wiring"); `dom-wiring.test.ts` must still pass.
+4. **New UI string?** All three languages (`en`, `jp`, `de`) in
+   `packages/core/src/i18n/strings.ts`. Momentary judgement words stay English.
+5. **New field in saved progress or prefs?** A merge rule in `progress-merge.ts`
+   (progress) or a decision about `SYNCED_PREF_KEYS` (prefs), plus the prefs
+   accept-list so it survives a reload.
+6. **Banned-list check** (CLAUDE.md "Gamification"): no timers, ranks, random
+   rewards, shame copy, endless bars, or perfection-gated rewards.
+7. **Privacy check:** no new network endpoint, SDK, analytics or permission. If
+   one is unavoidable, `docs/PRIVACY.md` and `public/privacy.html` change in the
+   same PR.
+8. **New bundled score?** It went through `scripts/gen-library-scores.mjs` and
+   `docs/LICENSES/README.md` (see the `add-song-to-library` skill).
+9. **Layout change?** Checked at iPad mini landscape size (about 1133×744), not
+   only on a large screen.
+10. **User-visible change?** The PR says whether an iOS rebuild
+    (`pnpm deploy:ios`) is needed for it to reach the device.
+11. **Docs:** a rule that future work must follow goes in `CLAUDE.md` (short);
+    the story of how it was found goes in `docs/architecture/`.
+12. Commits follow Conventional Commits; the PR uses the template.

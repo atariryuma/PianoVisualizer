@@ -8,130 +8,71 @@ description:
 
 # audit-compliance
 
-This is a **read-only** skill — no code changes. It produces a report on the
-current branch's compliance posture.
+Read-only: it produces a report, not code changes. The standard it checks
+against is [`docs/COMPLIANCE.md`](../../../docs/COMPLIANCE.md) and
+[`docs/PRIVACY.md`](../../../docs/PRIVACY.md). Release target: iOS, App Store 4+
+/ Education (not the Kids category).
 
-## Scan steps
-
-### 1. Network surface
-
-```bash
-grep -nE "fetch\(|XMLHttpRequest|navigator\.sendBeacon" app.js packages/**/*.{ts,js} \
-  | grep -v "// MIRROR" | grep -v test
-```
-
-Every match is an external network call. Each one must be:
-
-1. Documented in `docs/PRIVACY.md` "Network access" table
-2. To a CORS-enabled, HTTPS-only host
-3. Not sending any user-derived data
-
-`/log` POSTs are gated behind `REMOTE_LOG_ENABLED` — confirm:
+## 1. Network surface
 
 ```bash
-grep -nE "REMOTE_LOG_ENABLED|/log" app.js
+git grep -nE "fetch\(|XMLHttpRequest|sendBeacon|WebSocket\(|new EventSource" -- 'packages/*/src' 'packages/plugins/*/src' 'packages/plugins/*/ios'
 ```
 
-### 2. External links
+Every match must be one of the documented cases, and nothing else:
+
+- same-origin bundled assets (scores, library manifest);
+- a score URL the user typed in themselves (Add a song → URL);
+- Google sign-in and Drive, **only after the player connects cloud sync**
+  (`cloud-provider-google.ts`, `GoogleDriveBridge.swift`);
+- the LAN-only `remoteLog` POST, hard-disabled in the native build
+  (`__REMOTE_LOG_DISABLED__`).
+
+`REMOTE_CATALOG` in `bundled-library.ts` must still be `null` unless
+`docs/PRIVACY.md` says otherwise. Each real endpoint must appear in the Network
+section of `docs/PRIVACY.md` and of `packages/web/public/privacy.html`
+(`privacy-policy.test.ts` keeps those two in step).
+
+## 2. Third-party code
 
 ```bash
-grep -nE "window\.open|<a [^>]*href=" app.js packages/**/*.{ts,html}
+git grep -n '"dependencies"' -A 20 -- 'package.json' 'packages/*/package.json' 'packages/plugins/*/package.json'
 ```
 
-Every match must be:
+No analytics, ads, crash uploaders or social SDKs. The Google sign-in bridge is
+our own Swift, not Google's SDK.
 
-1. Behind a parental gate, OR
-2. Hidden in mobile builds (e.g., guarded by `!Capacitor.isNativePlatform()`)
-
-### 3. Permissions
-
-For each permission the app requests, verify:
-
-- [ ] Mic — `NSMicrophoneUsageDescription` in
-      `packages/mobile/ios/.../Info.plist`, `RECORD_AUDIO` in
-      `AndroidManifest.xml`
-- [ ] BLE — `NSBluetoothAlwaysUsageDescription`, `BLUETOOTH_SCAN/CONNECT`
-- [ ] Storage — usually doesn't require declaration, but check IDB usage docs
-- [ ] No surprises: nothing in the codebase uses `navigator.geolocation`,
-      `navigator.contacts`, `Notification.requestPermission()` etc.
+## 3. External links
 
 ```bash
-grep -nE "navigator\.(geolocation|contacts|clipboard|share|wakeLock|bluetooth)" \
-  app.js packages/**/*.{ts,js}
+git grep -nE "window\.open|target=\"_blank\"|<a [^>]*href=\"https?:" -- 'packages/web/index.html' 'packages/web/src'
 ```
 
-### 4. Third-party SDKs
+Each one needs a reason to exist and must not lead a child out of the app
+unprompted.
+
+## 4. Permissions
+
+`packages/mobile/ios/App/App/Info.plist` declares exactly what the app uses:
+microphone and Bluetooth, each with a plain-language reason. There must be
+**no** `UIBackgroundModes` (declared-but-unimplemented background audio is a
+review flag). No geolocation, contacts, notifications or tracking APIs anywhere:
 
 ```bash
-cat package.json packages/*/package.json packages/plugins/*/package.json \
-  | grep -A1 '"dependencies"' | grep -v devDep
+git grep -nE "geolocation|Notification\.requestPermission|navigator\.contacts|AppTrackingTransparency" -- packages
 ```
 
-For each entry, verify:
+## 5. Score licenses
 
-- [ ] No analytics SDK (Firebase Analytics, Segment, Amplitude, Mixpanel)
-- [ ] No advertising SDK (Google AdMob, AppLovin, Unity Ads, etc.)
-- [ ] No crash reporter that uploads (Sentry, Bugsnag, Crashlytics)
-- [ ] No social SDK (Facebook, Twitter, TikTok)
+`pnpm --filter @piano/web exec vitest run tests/bundled-library.test.ts` passes,
+and every bundled file has a row in `docs/LICENSES/README.md`.
 
-Currently approved deps: tone, opensheetmusicdisplay, jszip, capacitor\*,
-@capacitor-community/bluetooth-le.
+## 6. Banned-list
 
-### 5. MusicXML library pin
+Skim recent UI changes against CLAUDE.md "Gamification: banned-list".
 
-```bash
-grep -n "LIBRARY_PINNED_SHA" app.js
-```
+## 7. Report
 
-Verify the SHA matches a commit you've reviewed. Cross-reference
-`docs/LICENSES/README.md` — every piece in that commit must have PD evidence.
-
-### 6. Privacy nutrition label correctness
-
-Re-read `docs/PRIVACY.md`. Confirm:
-
-- [ ] All bullet items still true
-- [ ] No new third-party in the "Network access" table missing
-- [ ] "We do not collect..." list still complete
-
-### 7. App Store text
-
-Re-read `docs/COMPLIANCE.md` "What to write in App Review Notes". Confirm the
-SHA placeholder is filled in.
-
-### 8. Generate report
-
-Write findings to `docs/COMPLIANCE-REPORT-<YYYY-MM-DD>.md`:
-
-```markdown
-# Compliance audit report — YYYY-MM-DD
-
-## Summary
-
-- Network endpoints: N (all documented ✓)
-- External links: N (all behind parental gate ✓)
-- Third-party SDKs: N (all kid-safe ✓)
-- Permissions: mic ✓, BLE ✓
-- LIBRARY_PINNED_SHA: <sha> (verified against docs/LICENSES/)
-
-## Issues found
-
-- (none) OR
-- ⚠️ <category>: <description>. Fix recommendation: ...
-
-## Recommendation
-
-- ☑ Safe to submit
-- ☐ Block submission until issues resolved
-```
-
-Don't commit this report — it's a working document. If issues found, open issues
-for each, then delete the local report.
-
-## Common findings (be ready)
-
-- Forgotten `console.log('user data:', userObj)` — strip before release
-- New `<a href="https://...">` in settings panel for "report a bug" — needs
-  parental gate
-- `navigator.share()` polyfill imported but never used — remove
-- Test fixture URLs leaking into production code — guard with NODE_ENV
+Summarise in the conversation (or the PR): endpoints found and whether each is
+documented, dependencies, permissions, license test result, and a clear "safe to
+submit" or "blocked by …". Do not commit a report file.

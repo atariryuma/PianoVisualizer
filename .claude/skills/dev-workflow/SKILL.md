@@ -8,89 +8,66 @@ description:
 
 # dev-workflow
 
-## Daily commands
+Run everything from the repo root. Node and pnpm are pinned (`.nvmrc`,
+`package.json#packageManager`): `nvm use && corepack enable` on a fresh machine.
+
+## The one gate
 
 ```bash
-# Run the legacy single-file build on a LAN HTTPS server (production today)
-pnpm legacy:serve                                  # PowerShell, port 8443
-node --check app.js                                # quick syntax sanity
-
-# Run the new Vite shell (in development)
-pnpm dev                                           # http://localhost:5173 default
-pnpm --filter @piano/web dev                       # same
-
-# Build artifacts
-pnpm build:web                                     # → packages/web/dist/
-pnpm build:mobile                                  # → packages/mobile/dist/ + cap sync
-
-# The big sweep agents must run before claiming "done"
-pnpm verify                                        # lint + typecheck + test + build:web
-
-# Individual pieces
-pnpm lint                                          # eslint + prettier --check
-pnpm lint:fix                                      # auto-fix
-pnpm test                                          # all packages, all tests
-pnpm test:watch                                    # while iterating
-pnpm typecheck                                     # tsc --noEmit on every package
-pnpm legacy:check                                  # node --check app.js + sw.js
+pnpm verify        # lint + typecheck + all tests + web build. "Done" means this is green.
 ```
 
-## Per-package commands
+## Everyday commands
 
 ```bash
-pnpm --filter @piano/core test
-pnpm --filter @piano/core typecheck
-pnpm --filter @piano/web build
-pnpm --filter @piano/mobile build:web
-pnpm --filter capacitor-piano-midi build
+pnpm install
+pnpm --filter @piano/web dev                  # Vite dev server with HMR (port 8443)
+pnpm serve                                    # build:web + HTTPS static server (needs cert.pfx)
+pnpm lint          /  pnpm lint:fix           # eslint + prettier
+pnpm typecheck
+pnpm test                                     # every package
+pnpm --filter @piano/core test                # engine only
+pnpm --filter @piano/web exec vitest run tests/<name>.test.ts   # one file
+pnpm build:web                                # → packages/web/dist/
+pnpm --filter @piano/web bench                # headless frame-time benchmark
 ```
 
-## Capacitor
+## iOS (the primary target)
 
 ```bash
-pnpm cap:sync                                      # after a vite build, propagate to ios/android
-pnpm cap:open:ios                                  # open Xcode
-pnpm cap:open:android                              # open Android Studio
-pnpm cap:ios                                       # build + install on selected iOS device
-pnpm cap:android                                   # same on Android
-pnpm assets:generate                               # icon + splash from packages/mobile/assets/
+pnpm deploy:ios                 # build, sign, install and launch on the connected device
+pnpm deploy:ios --device <udid> # when several devices are paired
+pnpm deploy:ios --sim           # simulator
+pnpm cap:open:ios               # just open the Xcode project
 ```
 
-## When something is wrong
+`pnpm verify` ends at `packages/web/dist`; the device runs
+`packages/mobile/dist`. Merging to `main` only updates the web (GitHub Pages)
+build — the iPad does not change until `pnpm deploy:ios` runs. Say so when
+reporting a user-visible change.
 
-| Symptom                                  | Likely cause                       | Fix                                                     |
-| ---------------------------------------- | ---------------------------------- | ------------------------------------------------------- |
-| `pnpm install` fails                     | corrupt store                      | `rm -rf node_modules .pnpm-store && pnpm install`       |
-| ESLint complains about `legacy-app.js`   | should be ignored                  | check `.prettierignore` + `eslint.config.mjs` `ignores` |
-| Vitest can't resolve `@piano/core`       | workspace not installed            | `pnpm install` to refresh links                         |
-| `cap sync` says "missing native project" | `ios/` or `android/` not generated | `npx cap add ios` (Mac) or `npx cap add android`        |
-| Pre-commit hook hangs                    | husky not installed                | `pnpm prepare` (runs husky install)                     |
-| Mic permission failed locally            | non-HTTPS context                  | use `pnpm legacy:serve` (HTTPS) or `vite --https`       |
-| `node --check app.js` syntax error       | broken edit                        | `git diff app.js` to find it                            |
+Android is not generated yet (`pnpm cap:android` fails until `cap add android`).
 
-## Git workflow (recommended)
+## Where things are
 
-```bash
-git checkout -b agent/<short-task-slug>
-# ... work ...
-pnpm verify
-git add <specific files>                           # avoid `git add .`
-git commit -m "type(scope): subject"               # husky enforces format
-git push -u origin agent/<short-task-slug>
-gh pr create --draft --title "..." --body "..."
-```
+| Need                        | Place                                                       |
+| --------------------------- | ----------------------------------------------------------- |
+| Rules and architecture      | `CLAUDE.md`, then `docs/architecture/`                      |
+| Pure logic (no DOM)         | `packages/core/src/` + `packages/core/tests/`               |
+| Browser shell               | `packages/web/src/` + `packages/web/tests/`                 |
+| Composition point           | `packages/web/src/shell-bootstrap.ts`                       |
+| Tunables                    | `packages/web/src/piano-config.ts`                          |
+| UI strings (en / jp / de)   | `packages/core/src/i18n/strings.ts`                         |
+| Bundled score library       | `scripts/gen-library-scores.mjs` → `public/assets/library/` |
+| Native MIDI + Google bridge | `packages/plugins/capacitor-piano-midi/`                    |
 
-## Things NOT to run (without explicit human approval)
+## Troubleshooting
 
-- `git push --force` to anything but your own agent branch
-- `git reset --hard` outside an agent worktree
-- `pnpm install` with `--force` flag
-- Anything that writes to `~/.gnupg`, `~/.ssh`, keychain
-- Anything signing iOS / Android builds (cert handling = humans only)
-
-## Output expectations
-
-- Tests: pass. If skipped, document why in the test name.
-- TypeScript: 0 errors, 0 warnings on the strict baseline.
-- ESLint: 0 errors, ≤5 warnings (pre-existing OK; new code = 0).
-- Build: `dist/` exists, no chunk > 1.5MB except OSMD.
+| Symptom                                              | Cause / fix                                                             |
+| ---------------------------------------------------- | ----------------------------------------------------------------------- |
+| `Certificate file not found` on `pnpm serve`         | run `./gen_cert.sh` (Windows: `powershell -File gen_cert.ps1`)          |
+| `build:mobile` cannot resolve `capacitor-piano-midi` | its `dist/` is untracked; build from the root so turbo builds it first  |
+| iPad shows old behaviour after a fix                 | only the web build changed; run `pnpm deploy:ios`                       |
+| "No profiles for com.pianovisualizer.app"            | the free-team profile expired (7 days); `pnpm deploy:ios` re-creates it |
+| "developer disk image could not be mounted"          | the iPad is locked; unlock it and keep the screen on                    |
+| Web page shows old UI after a deploy                 | old service worker; reload twice or unregister it                       |

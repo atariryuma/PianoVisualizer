@@ -1,57 +1,57 @@
-# iOS ビルド手順（Mac 作業日ガイド）
+# iOS ビルドと実機への入れ方
 
-Windows 側の準備（2026-07-19 完了済み）:
+iOS アプリは `packages/web` を `--mode mobile`（Service
+Worker なし・リモートログなし）でビルドしたものを、Capacitor で包んだものです。アプリ専用のコードは
+`packages/mobile` にありません。
 
-- `packages/mobile/ios/` — ネイティブ Xcode プロジェクト生成済み（cap add ios）
-- `packages/mobile/dist/` — **web 本体そのもの**を
-  `--mode mobile`（SW 無効）でビルドしたもの。`pnpm --filter @piano/mobile build`
-  で再生成
-- アイコン/スプラッシュ — `assets/icon.png`(1024) から全 13 サイズ生成済み
-- Info.plist — マイク・Bluetooth の利用目的文、Background Audio 設定済み
-- **ネイティブ MIDI は Web MIDI polyfill 方式**
-  （`packages/web/src/native-midi-polyfill.ts`）:
-  capacitor-piano-midi（CoreMIDI + CoreBluetooth）を
+## 最初の 1 回
+
+1. `nvm use && corepack enable && pnpm install`
+2. CocoaPods が無ければ `brew install cocoapods`
+3. Xcode に Apple ID を入れる（Settings →
+   Accounts）。無料の個人チームで実機に入れられます。
+
+## 毎回
+
+```bash
+pnpm deploy:ios                  # ビルド → 署名 → インストール → 起動
+pnpm deploy:ios --device <udid>  # 端末が複数つながっているとき
+pnpm deploy:ios --sim            # シミュレータ（MIDI は使えない。画面の確認用）
+pnpm cap:open:ios                # Xcode を開くだけ
+```
+
+必ずリポジトリのルートから実行します。`pnpm verify` が作るのは
+`packages/web/dist` で、実機に入るのは `packages/mobile/dist`
+です。main にマージしただけでは iPad は変わりません。
+
+## つまずきやすいところ
+
+| 出る文面                                               | 本当の原因                                                          | 対処                                                                                 |
+| ------------------------------------------------------ | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `No profiles for 'com.pianovisualizer.app' were found` | 無料チームのプロファイルは 7 日で切れる（期限切れとは表示されない） | `pnpm deploy:ios` が作り直す。`cap run ios` は作り直さない                           |
+| `The developer disk image could not be mounted`        | iPad がロックされている                                             | ロックを外し、画面を点けたままにする                                                 |
+| `profile has not been explicitly trusted`              | iPad 側で開発元を信頼していない                                     | 設定 → 一般 → VPN とデバイス管理                                                     |
+| iOS 27 で起動直後に落ちる                              | UIScene のライフサイクルが無い                                      | `SceneDelegate.swift` と `Info.plist` で対応済み（`native-scene-lifecycle.test.ts`） |
+| `capacitor-piano-midi` が解決できない                  | プラグインの `dist/` は Git に無い                                  | ルートからビルドする（turbo が先にビルドする）                                       |
+
+## 実機で確かめてあること
+
+- マイク：`getUserMedia` が動き、演奏に反応する。
+- Bluetooth MIDI（Roland GO:PIANO88）：アプリの ⚙ → Bluetooth ボタン →
+  OS 標準のペアリング画面でつなぐ。**iOS の「設定 →
+  Bluetooth」からはペアリングしない。**
+- ネイティブの MIDI は `packages/web/src/native-midi-polyfill.ts` が
   `navigator.requestMIDIAccess`
-  として露出。シェルは無変更でデスクトップ Chrome と同じ経路で動く（単体テスト済み・実機未検証）
+  として見せるので、シェルはブラウザと同じ経路で動く。
+- 「ネットワーク Session
+  1」（RTP-MIDI の仮想ポート）はネイティブ側で除外している。
+- Google ドライブの同期：サインインと通信はネイティブ側（`GoogleDriveBridge.swift`）で行い、トークンは WebView に入らない。設定は
+  [GOOGLE-SYNC.md](GOOGLE-SYNC.md)。
 
-## Mac での手順（初回）
+まだ確かめていないこと：USB-MIDI（ケーブルが無い）、Android 一式。
 
-1. リポジトリ clone → `nvm use && corepack enable && pnpm install`
-2. `pnpm --filter @piano/mobile build`（dist 再生成 + cap sync）
-3. `cd packages/mobile/ios/App && pod install` （CocoaPods 未導入なら
-   `brew install cocoapods`。Windows では実行不可のため未実施 —
-   **Mac 側の最初の必須ステップ**）
-4. `pnpm --filter @piano/mobile open:ios` → Xcode が開く
-5. Signing & Capabilities → Team に自分の Apple
-   ID（無料アカウントで実機デバッグ可。App Store 提出時に Developer Program
-   $99/年）
-6. シミュレータで起動確認（iPhone / iPad 各サイズ。MIDI はシミュレータ不可 →
-   UI 崩れの確認用）
-7. 実機 iPad: マイク許可 → 演奏反応、GO:PIANO の BLE 接続（**iOS 設定の Bluetooth からペアリングしないこと**
-   — アプリ内接続）
-8. 動いたら TestFlight: Xcode → Product → Archive → Distribute
+## ストアに出すとき
 
-## 実機で最初に検証すること（Windows では検証不能だった 3 点）
-
-**2026-07-20 実機（iPad Pro 12.9" 第3世代 / iPadOS 26.5.2 /
-GO:PIANO88）で検証済み:**
-
-1. ~~capacitor-piano-midi の実機動作~~ ✅ **BLE 動作確認済み**。接続方式は
-   **アプリ内 ⚙ → Bluetooth ボタン → Apple の OS 標準ペアリング画面**
-   （CABTMIDICentralViewController）。ペア後は OS の MIDIBluetoothDriver が CoreMIDI ソースとして公開し、USB と同一経路で流れる。自前 CoreBluetooth パーサは MIDI
-   1.0 非準拠（Active Sensing で running
-   status 汚染 = スタックノート）のため削除。**USB はケーブル未所持のため未検証**。※「ネットワーク Session
-   1」（RTP-MIDI 仮想ポート）はネイティブ側で MIDINetworkSession 同一性判定により除外（表示名ロケール依存のため名前フィルタでは不可 — 実機で本物より先に attach される事故を確認済み）。
-2. ~~polyfill 経由でシェルの MIDI 経路~~
-   ✅ 鍵盤点灯まで確認。ネイティブ listInputs は `{devices:[…]}`
-   を返す（Capacitor は配列直返し不可）— polyfill 側はこの形状前提。
-3. ~~マイク~~ ✅ `getUserMedia`
-   動作・演奏反応確認済み（実機は capacitor://localhost で起動、マイクは通った）。
-
-**残タスク**:
-USB-MIDI 実機検証（要 USB-C ケーブル）／Android 実機一式（BLE は scanBle/connectBle 未配線 —
-iOS は OS 画面方式のため不要になった）。
-
-## 提出前チェック
-
-`docs/COMPLIANCE.md`（Kids カテゴリ / 4.7 / 5.2.3）を参照。
+有料の Apple Developer Program が要るのは TestFlight と App
+Store に出すときだけです。手順は [COMPLIANCE.md](COMPLIANCE.md) と
+[SUBMISSION.md](SUBMISSION.md)。

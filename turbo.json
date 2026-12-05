@@ -58,7 +58,29 @@
     },
     "test": {
       "dependsOn": ["^build"],
-      "inputs": ["src/**", "tests/**"],
+      // Several web tests are source-level audits that read files OUTSIDE
+      // src/ and tests/ (index.html, the bundled library, the privacy policy,
+      // the deploy script, the native project). With only src/** and tests/**
+      // here, changing one of those replayed a cached "pass".
+      "inputs": [
+        "src/**",
+        "tests/**",
+        "index.html",
+        "public/**",
+        "package.json",
+        "tsconfig.json",
+        "vitest.config.*",
+        "vite.config.*",
+        "$TURBO_ROOT$/package.json",
+        "$TURBO_ROOT$/scripts/**",
+        "$TURBO_ROOT$/docs/PRIVACY.md",
+        "$TURBO_ROOT$/packages/mobile/package.json",
+        "$TURBO_ROOT$/packages/mobile/ios/App/Podfile",
+        "$TURBO_ROOT$/packages/mobile/ios/App/App/Info.plist",
+        "$TURBO_ROOT$/packages/mobile/ios/App/App/*.swift",
+        "$TURBO_ROOT$/packages/mobile/ios/App/App.xcodeproj/project.pbxproj",
+        "$TURBO_ROOT$/packages/plugins/capacitor-piano-midi/CapacitorPianoMidi.podspec"
+      ],
       "outputs": []
     },
     "lint": {
