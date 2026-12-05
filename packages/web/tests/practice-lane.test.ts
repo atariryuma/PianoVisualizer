@@ -103,6 +103,34 @@ describe('createPracticeLane — enabled gate', () => {
   });
 });
 
+// ─── render-quality hints ────────────────────────────────────────────
+
+describe('createPracticeLane — follows the adaptive quality level live', () => {
+  const optsOf = (deps: PracticeLaneDeps): { useShadow: boolean; flatFills: boolean } =>
+    (deps.drawPracticeLane as ReturnType<typeof vi.fn>).mock.lastCall![3];
+
+  it('keeps the construction-time glow and the gradients when no getter is wired', () => {
+    const deps = makeDeps({ useShadow: true });
+    createPracticeLane(deps).draw(100);
+    expect(optsOf(deps)).toMatchObject({ useShadow: true, flatFills: false });
+  });
+
+  it('re-reads glow and flat fills every frame, so a mid-session step down reaches the lane', () => {
+    let light = false;
+    const deps = makeDeps({
+      useShadow: true,
+      getUseShadow: () => !light,
+      getFlatFills: () => light,
+    });
+    const lane = createPracticeLane(deps);
+    lane.draw(100);
+    expect(optsOf(deps)).toMatchObject({ useShadow: true, flatFills: false });
+    light = true;
+    lane.draw(116);
+    expect(optsOf(deps)).toMatchObject({ useShadow: false, flatFills: true });
+  });
+});
+
 // ─── cursor sync ─────────────────────────────────────────────────────
 
 describe('createPracticeLane — OSMD cursor sync', () => {

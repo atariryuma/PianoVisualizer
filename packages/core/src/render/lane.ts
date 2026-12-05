@@ -43,6 +43,56 @@ let _divGradCached: CanvasGradient | null = null;
 let _glossGradCtx: CanvasRenderingContext2D | null = null;
 let _glossGradCached: CanvasGradient | null = null;
 
+// The two lane backgrounds as stacked solid bands instead of gradients
+// (`flatFills`). A gradient fill makes a software rasterizer shade every pixel
+// individually, and the two lanes cover most of the screen: measured without a
+// GPU at 1920×1080 they were ~60 % of the practice frame, while solid fills of
+// the same area cost a tenth of that. 24 steps of 1.25 % alpha each are not
+// visible as steps. Same colours as the gradients above (canvas gradients
+// interpolate straight RGBA, so the band midpoints are exact samples).
+const LANE_BANDS = 24;
+function bandColors(
+  from: readonly [number, number, number, number],
+  to: readonly [number, number, number, number]
+): string[] {
+  const out: string[] = [];
+  for (let i = 0; i < LANE_BANDS; i++) {
+    const t = (i + 0.5) / LANE_BANDS;
+    const c = (k: 0 | 1 | 2) => Math.round(from[k] + (to[k] - from[k]) * t);
+    const a = (from[3] + (to[3] - from[3]) * t).toFixed(4);
+    out.push('rgba(' + c(0) + ', ' + c(1) + ', ' + c(2) + ', ' + a + ')');
+  }
+  return out;
+}
+const LH_BANDS = bandColors([40, 60, 130, 0.25], [60, 80, 150, 0.55]);
+const RH_BANDS = bandColors([110, 50, 110, 0.25], [140, 60, 130, 0.55]);
+
+function fillLaneBands(
+  ctx: CanvasRenderingContext2D,
+  padX: number,
+  midX: number,
+  halfW: number,
+  laneTop: number,
+  laneHeight: number
+): void {
+  // Band edges are snapped to device pixels: two translucent rects that share
+  // a fractional edge both cover that pixel row partially, which shows as a
+  // faint line. The backing store can be scaled below 1× (render-quality), so
+  // the snap has to happen in device space.
+  const scale = typeof ctx.getTransform === 'function' ? ctx.getTransform().d || 1 : 1;
+  let y = Math.round(laneTop * scale) / scale;
+  for (let i = 0; i < LANE_BANDS; i++) {
+    const next = Math.round((laneTop + (laneHeight * (i + 1)) / LANE_BANDS) * scale) / scale;
+    if (next > y) {
+      ctx.fillStyle = LH_BANDS[i];
+      ctx.fillRect(padX, y, halfW, next - y);
+      ctx.fillStyle = RH_BANDS[i];
+      ctx.fillRect(midX, y, halfW, next - y);
+    }
+    y = next;
+  }
+}
+
 /** How long the tile "hit bloom" flourish plays after a correct press (ms).
  *  Short + soft — a satisfying pop that fits the app's calm feel, not a loud
  *  explosion. */
@@ -208,6 +258,10 @@ export interface LaneDrawOptions {
    *  single biggest practice-mode frame cost on iPad 10. Default true so
    *  older callers keep the glow. */
   useShadow?: boolean;
+  /** Paint the lane backgrounds as solid bands instead of gradients — the
+   *  cheap path for a device that is missing its frame budget (wire from the
+   *  adaptive render quality). Default false: the gradients. */
+  flatFills?: boolean;
   /** Beat grid for the lane: horizontal barlines (accent=true) + fainter
    *  beat lines, sorted ascending by timeMs (same clock as the notes —
    *  count-in offset + tempo scale baked in). The rhythm-game genre
@@ -458,10 +512,14 @@ export function drawPracticeLane(
     _laneGradHeight = laneHeight;
     _laneGradHitLine = hitLineY;
   }
-  ctx.fillStyle = _lhGradCached!;
-  ctx.fillRect(padX, laneTop, halfW, laneHeight);
-  ctx.fillStyle = _rhGradCached!;
-  ctx.fillRect(midX, laneTop, halfW, laneHeight);
+  if (opts.flatFills) {
+    fillLaneBands(ctx, padX, midX, halfW, laneTop, laneHeight);
+  } else {
+    ctx.fillStyle = _lhGradCached!;
+    ctx.fillRect(padX, laneTop, halfW, laneHeight);
+    ctx.fillStyle = _rhGradCached!;
+    ctx.fillRect(midX, laneTop, halfW, laneHeight);
+  }
 
   // Outer outline: subtle, rounded.
   ctx.strokeStyle = 'rgba(255, 220, 230, 0.5)';

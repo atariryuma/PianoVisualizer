@@ -10,6 +10,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   QUALITY_LEVELS,
   QUALITY_STORAGE_KEY,
+  SOFTWARE_RENDERER_START_LEVEL,
+  detectSoftwareRenderer,
   getQualityLevel,
   getQualitySpec,
   onQualityChange,
@@ -39,7 +41,12 @@ beforeEach(() => {
 
 describe('render quality levels', () => {
   it('level 0 changes nothing: uncapped resolution, full particles, glow allowed', () => {
-    expect(QUALITY_LEVELS[0]).toEqual({ dprCap: Infinity, particleScale: 1, shadowBlur: true });
+    expect(QUALITY_LEVELS[0]).toEqual({
+      dprCap: Infinity,
+      particleScale: 1,
+      shadowBlur: true,
+      flatFills: false,
+    });
     expect(getQualityLevel()).toBe(0);
   });
 
@@ -50,8 +57,19 @@ describe('render quality levels', () => {
         QUALITY_LEVELS[i - 1].particleScale
       );
     }
-    // Never below 1 device pixel per CSS pixel: that would blur text for nothing.
-    expect(QUALITY_LEVELS[QUALITY_LEVELS.length - 1].dprCap).toBeGreaterThanOrEqual(1);
+    // Half resolution is the floor: below it note names stop being readable.
+    expect(QUALITY_LEVELS[QUALITY_LEVELS.length - 1].dprCap).toBe(0.5);
+  });
+
+  it('goes below native resolution only after everything else was shed', () => {
+    // A device at 1× gains nothing from levels 2-3, so the levels under 1× are
+    // what a PC without a GPU actually lands on; they must come last.
+    const firstSubNative = QUALITY_LEVELS.findIndex((q) => q.dprCap < 1);
+    expect(firstSubNative).toBe(4);
+    for (const q of QUALITY_LEVELS.slice(firstSubNative)) {
+      expect(q.shadowBlur).toBe(false);
+      expect(q.flatFills).toBe(true);
+    }
   });
 
   it('stays at level 0 and stores nothing while frames are on time', () => {
@@ -85,7 +103,76 @@ describe('render quality levels', () => {
   it('forgets the stored level when the slowness turns out to be a 30 fps cap', () => {
     feed(60, () => 33.3);
     expect(getQualityLevel()).toBe(0);
-    expect(localStorage.getItem(QUALITY_STORAGE_KEY)).toBeNull();
+    // Stored as a measured 0, so the next launch starts at full quality.
+    expect(localStorage.getItem(QUALITY_STORAGE_KEY)).toBe('0');
+  });
+});
+
+describe('a device with no GPU starts light on its first launch', () => {
+  function docWith(renderer: string | null): Document {
+    const gl =
+      renderer === null
+        ? null
+        : {
+            RENDERER: 1,
+            getExtension: (name: string) =>
+              name === 'WEBGL_debug_renderer_info' ? { UNMASKED_RENDERER_WEBGL: 2 } : null,
+            getParameter: (p: number) => (p === 2 ? renderer : 'WebKit WebGL'),
+          };
+    return {
+      createElement: () => ({ getContext: () => gl }),
+    } as unknown as Document;
+  }
+  const withWebGL = (fn: () => void): void => {
+    vi.stubGlobal('WebGLRenderingContext', class {});
+    try {
+      fn();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  };
+
+  it.each([
+    'llvmpipe (LLVM 15.0.7, 256 bits)',
+    'ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero)), SwiftShader driver)',
+    'Microsoft Basic Render Driver',
+    'softpipe',
+  ])('recognizes the CPU rasterizer %s', (name) => {
+    withWebGL(() => expect(detectSoftwareRenderer(docWith(name))).toBe(true));
+  });
+
+  it.each(['Apple GPU', 'ANGLE (Intel, Mesa Intel(R) HD Graphics 4000 (IVB GT2), OpenGL 4.2)'])(
+    'leaves a real GPU alone: %s',
+    (name) => {
+      withWebGL(() => expect(detectSoftwareRenderer(docWith(name))).toBe(false));
+    }
+  );
+
+  it('treats a refused WebGL context as no GPU', () => {
+    withWebGL(() => expect(detectSoftwareRenderer(docWith(null))).toBe(true));
+  });
+
+  it('answers no where the runtime has no WebGL to ask, or when asking throws', () => {
+    expect(detectSoftwareRenderer(docWith(null))).toBe(false);
+    withWebGL(() =>
+      expect(
+        detectSoftwareRenderer({
+          createElement: () => {
+            throw new Error('x');
+          },
+        } as unknown as Document)
+      ).toBe(false)
+    );
+  });
+
+  it('a stored level outranks the guess, including a measured 0', () => {
+    expect(SOFTWARE_RENDERER_START_LEVEL).toBe(3);
+    localStorage.setItem(QUALITY_STORAGE_KEY, '0');
+    resetRenderQualityForTests();
+    expect(getQualityLevel()).toBe(0);
+    localStorage.setItem(QUALITY_STORAGE_KEY, '5');
+    resetRenderQualityForTests();
+    expect(getQualitySpec().dprCap).toBe(0.5);
   });
 });
 
@@ -121,6 +208,14 @@ describe('canvas backing store follows the quality cap', () => {
     expect([canvas.width, canvas.height]).toEqual([1500, 900]);
     expect(ctx.setTransform).toHaveBeenLastCalledWith(1.5, 0, 0, 1.5, 0, 0);
     // Logical size is untouched: nothing else has to know about the cap.
+    expect([dim.W, dim.H]).toEqual([1000, 600]);
+  });
+
+  it('renders below native resolution when the cap is under 1 (old PC, no GPU)', () => {
+    const { canvas, ctx, cr } = fixture(() => 0.5);
+    const dim = cr.resize();
+    expect([canvas.width, canvas.height]).toEqual([500, 300]);
+    expect(ctx.setTransform).toHaveBeenLastCalledWith(0.5, 0, 0, 0.5, 0, 0);
     expect([dim.W, dim.H]).toEqual([1000, 600]);
   });
 

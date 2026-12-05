@@ -22,12 +22,27 @@ describe('drawCenterGlow', () => {
     stub = makeCanvasStub();
   });
 
-  it('paints a single radial gradient + full-canvas fillRect when above the energy floor', () => {
+  it('paints a single radial gradient, filling only the square the halo can reach', () => {
     drawCenterGlow(stub.ctx, defaults());
     expect(stub.countCalls('createRadialGradient')).toBe(1);
     expect(stub.countCalls('fillRect')).toBe(1);
     const rect = stub.calls.find((c) => c.method === 'fillRect')!;
-    expect(rect.args).toEqual([0, 0, 800, 600]);
+    // radius 370 around (400, 300), clipped to the 800×600 canvas.
+    expect(rect.args).toEqual([30, 0, 740, 600]);
+  });
+
+  it('never fills the whole canvas for a small halo (the software-raster cost)', () => {
+    drawCenterGlow(
+      stub.ctx,
+      defaults({ screenW: 1920, screenH: 1080, smoothEnergy: 0.05, flow: 0 })
+    );
+    const [x, y, w, h] = stub.calls.find((c) => c.method === 'fillRect')!.args as number[];
+    const r = 1920 * 0.3 * 0.05 + 100;
+    expect(x).toBeCloseTo(960 - r);
+    expect(y).toBeCloseTo(540 - r);
+    expect(w).toBeCloseTo(2 * r);
+    expect(h).toBeCloseTo(2 * r);
+    expect(w * h).toBeLessThan(1920 * 1080 * 0.05);
   });
 
   it('no-ops when both smoothEnergy and glowExtra are below their floors', () => {

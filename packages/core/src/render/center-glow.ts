@@ -39,5 +39,14 @@ export function drawCenterGlow(ctx: CanvasRenderingContext2D, opts: CenterGlowOp
   grad.addColorStop(0, opts.glowPrefix + glowAlpha + ')');
   grad.addColorStop(1, 'transparent');
   ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, W, H);
+  // Fill only the square the halo can reach. Beyond the outer radius the
+  // gradient is fully transparent, so the picture is identical — but a
+  // full-canvas fill made a software rasterizer (an old PC with no usable GPU)
+  // evaluate the gradient for every pixel of the screen on every frame. That
+  // one call was 80 % of the free-play frame at 1920×1080 without a GPU.
+  const x0 = Math.max(0, W / 2 - glowSize);
+  const y0 = Math.max(0, H / 2 - glowSize);
+  const x1 = Math.min(W, W / 2 + glowSize);
+  const y1 = Math.min(H, H / 2 + glowSize);
+  ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
 }

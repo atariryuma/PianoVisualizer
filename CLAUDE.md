@@ -356,9 +356,23 @@ static import in main / shell-bootstrap / shell-osmd / shell-user-library.
 from cores / memory / UA and is wrong on PCs in both directions.
 `quality-governor.ts` watches real frame times and `render-quality.ts` maps a
 level to cost: 0 = the tier's values (the only level a device holding its frame
-rate ever sees), 1 = no shadowBlur + particles x0.6, 2 = canvas backing store
-capped at 1.5x, 3 = capped at 1x + particles x0.35. Rules:
+rate ever sees), 1 = no shadowBlur + particles x0.6 + lane backgrounds as solid
+bands (`flatFills`), 2 = canvas backing store capped at 1.5x, 3 = capped at 1x +
+particles x0.35, 4 = 0.75x, 5 = 0.5x (drawn small, upscaled by the browser).
+Rules:
 
+- **Without a GPU the cost is pixels shaded, and a gradient fill is the worst
+  kind** (old PCs; Linux with a blocklisted driver). Measured at 1920x1080, no
+  GPU, 6x CPU throttle: practice 11 → 57 fps, free play 20 → 57 fps. Two fills
+  were almost all of it: the centre glow filled the whole canvas with a radial
+  gradient (now only the square the halo reaches — identical picture), and the
+  two lane backgrounds (bands at level ≥ 1). **Never `fillRect` a screen-sized
+  area with a gradient per frame**; bound it, band it, or cache it.
+- a first launch with a CPU rasterizer (`detectSoftwareRenderer`: llvmpipe /
+  SwiftShader / a refused WebGL context) starts at level 3; a stored level,
+  including a measured 0, outranks the guess;
+- the lane reads glow and `flatFills` live each frame (`getUseShadow` /
+  `getFlatFills`), not the value at construction;
 - judged per 1 s window on the SHARE of slow frames (>22 ms), so one long frame
   (score load, GC) never steps; down after 3 bad windows, up after 30 clean
   ones, and a failed step up is latched for the session;
