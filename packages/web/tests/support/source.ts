@@ -11,14 +11,36 @@
 // stopgaps for contracts with no runtime seam, and each should be deleted as
 // soon as the property becomes observable at runtime.
 
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
 const SRC = join(__dirname, '..', '..', 'src');
 
-/** Read a file from packages/web/src. */
+/** Every file under packages/web/src, as paths relative to it
+ *  (`shell/shell-audio.ts`, `main.ts`). */
+export function listSrc(): string[] {
+  return (readdirSync(SRC, { recursive: true }) as string[])
+    .map((f) => f.split('\\').join('/'))
+    .filter((f) => /\.(ts|css)$/.test(f))
+    .sort();
+}
+
+/** Where a source file lives, given its bare name. The audits name files by
+ *  what they are (`shell-audio.ts`), not by the folder they happen to sit in,
+ *  so moving a module between folders does not silently retire a contract. A
+ *  name that is missing or ambiguous throws. */
+export function srcPath(file: string): string {
+  if (file.includes('/')) return join(SRC, file);
+  const hits = listSrc().filter((f) => f === file || f.endsWith('/' + file));
+  if (hits.length !== 1) {
+    throw new Error(`expected exactly one src file named ${file}, found ${hits.length}`);
+  }
+  return join(SRC, hits[0]);
+}
+
+/** Read a file from packages/web/src, by bare name or by relative path. */
 export function readSrc(file: string): string {
-  return readFileSync(join(SRC, file), 'utf8');
+  return readFileSync(srcPath(file), 'utf8');
 }
 
 /** Read a file from packages/web (e.g. `index.html`). */

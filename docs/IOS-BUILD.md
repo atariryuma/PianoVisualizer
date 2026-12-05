@@ -40,7 +40,7 @@ pnpm cap:open:ios                # Xcode を開くだけ
 - Bluetooth MIDI（Roland GO:PIANO88）：アプリの ⚙ → Bluetooth ボタン →
   OS 標準のペアリング画面でつなぐ。**iOS の「設定 →
   Bluetooth」からはペアリングしない。**
-- ネイティブの MIDI は `packages/web/src/native-midi-polyfill.ts` が
+- ネイティブの MIDI は `packages/web/src/midi/native-midi-polyfill.ts` が
   `navigator.requestMIDIAccess`
   として見せるので、シェルはブラウザと同じ経路で動く。
 - 「ネットワーク Session

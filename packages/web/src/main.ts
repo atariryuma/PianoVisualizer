@@ -18,11 +18,11 @@ import * as Tone from 'tone';
 import type * as opensheetmusicdisplay from 'opensheetmusicdisplay';
 import type JSZipImpl from 'jszip';
 import * as PianoCore from '@piano/core';
-import * as ShellBootstrap from './shell-bootstrap';
-import { installNativeMidiPolyfill } from './native-midi-polyfill';
-import { installNoZoomGuards } from './no-zoom-guard';
-import { installTouchFeedback } from './touch-feedback';
-import { warmVendorChunksWhenIdle } from './vendor-lazy';
+import * as ShellBootstrap from './shell/shell-bootstrap';
+import { installNativeMidiPolyfill } from './midi/native-midi-polyfill';
+import { installNoZoomGuards } from './ui/no-zoom-guard';
+import { installTouchFeedback } from './ui/touch-feedback';
+import { warmVendorChunksWhenIdle } from './shell/vendor-lazy';
 
 // 「勝手に拡大しない」JS ガード（iOS Safari のピンチ抑止）は web ビルド限定。
 // ネイティブ（Capacitor WKWebView）は viewport の user-scalable=no / maximum-scale=1

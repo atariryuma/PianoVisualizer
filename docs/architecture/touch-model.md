@@ -74,8 +74,8 @@ The app is finger-first on iPad, so three rules hold everywhere:
   `--stack-row1..4` in `:root`, each derived from the row above plus that row's
   own height (row 2 = row 1 + `--tap-min` + gap), so a control changing size
   moves the stack instead of overlapping it.
-  [`corner-stack.test.ts`](../../packages/web/tests/corner-stack.test.ts) fails
-  on any literal `top` in those four rules.
+  [`corner-stack.test.ts`](../../packages/web/tests/contracts/corner-stack.test.ts)
+  fails on any literal `top` in those four rules.
 - **44 CSS px is the tap-target floor** (iOS HIG). Controls used to be sized
   from their text — `#practiceTopBar .ptb-icon-btn` was ~24 px, and ~15 px under
   the ≤520 px media query; `#settingsBtn` / `#homeBtn` were 32 px. One block at
@@ -92,7 +92,7 @@ The app is finger-first on iPad, so three rules hold everywhere:
   measured at runtime into `--top-cluster-bottom`, which OSMD reads.
 
 Press feedback lives in
-[`touch-feedback.ts`](../../packages/web/src/touch-feedback.ts):
+[`touch-feedback.ts`](../../packages/web/src/ui/touch-feedback.ts):
 
 - `installTouchFeedback()` — one empty **passive** `touchstart` listener on the
   document. WebKit only applies `:active` to elements with a touch handler in

@@ -58,20 +58,20 @@ looks reasonable:
 The repo is a pnpm workspace; **`packages/web` is the production entry**. Phase
 0e retired both the repo-root 3-file shell and `legacy-app.js`. The browser app
 boots from [`packages/web/src/main.ts`](packages/web/src/main.ts) into
-[`packages/web/src/shell-bootstrap.ts`](packages/web/src/shell-bootstrap.ts).
+[`packages/web/src/shell/shell-bootstrap.ts`](packages/web/src/shell/shell-bootstrap.ts).
 
 **Engine + shell extraction status (2026-05-13)**: `@piano/core` holds the
-DOM-free engine, and `packages/web/src/shell-*.ts` holds the typed browser
+DOM-free engine, and `packages/web/src/shell/shell-*.ts` holds the typed browser
 composition layer. `pnpm verify` covers lint, typecheck, the core and web test
 suites, and the Vite web build.
 
 **Type-narrowing status (2026-05-12)**: `osmd-cursor.ts` and
 `shell-bootstrap.ts` are zero `any` references. Across
-`packages/web/src/shell-*.ts` the count is 235 (down from 331 — ~29% reduction).
-The remaining `any`s are mostly factory result pass-throughs (`Tone: any`,
-`osmdAdapter: any`, `audioScheduler: any`) and the `} as any);` escape hatches
-at ~25 createXxx() call sites; tightening those requires coordinated edits
-across each upstream factory's deps interface.
+`packages/web/src/shell/shell-*.ts` the count is 235 (down from 331 — ~29%
+reduction). The remaining `any`s are mostly factory result pass-throughs
+(`Tone: any`, `osmdAdapter: any`, `audioScheduler: any`) and the `} as any);`
+escape hatches at ~25 createXxx() call sites; tightening those requires
+coordinated edits across each upstream factory's deps interface.
 
 ```text
 piano-visualizer/
@@ -80,11 +80,21 @@ piano-visualizer/
 │   ├── web/                # ★ Vite PWA shell — production entry
 │   │   ├── index.html      # Web app shell
 │   │   ├── public/         # manifest + icon + assets/
-│   │   └── src/
-│   │       ├── app.css     # Vite-managed stylesheet
-│   │       ├── main.ts     # Module entry — pins Tone + core globals, boots shell
-│   │       ├── shell-bootstrap.ts  # High-level typed composition point
-│   │       └── shell-*.ts  # Browser shell factories
+│   │   ├── src/
+│   │   │   ├── main.ts     # Module entry — pins Tone + core globals, boots shell
+│   │   │   ├── app.css     # Vite-managed stylesheet
+│   │   │   ├── shell/      # Composition: shell-bootstrap, shell-*, config, DOM bag
+│   │   │   ├── audio/      # Mic lifecycle + pipeline, AGC, onset, calibration
+│   │   │   ├── midi/       # Web MIDI, BLE, dispatch, native polyfill
+│   │   │   ├── game/       # Free-play state, HUD, quests, session
+│   │   │   ├── practice/   # Sections, lane, scoring, result card, song panel
+│   │   │   ├── score/      # OSMD adapter + cursor, note extraction, built-ins
+│   │   │   ├── library/    # Added songs: store, UI, bundled catalog
+│   │   │   ├── sync/       # Cloud sync engine, Google provider, backup
+│   │   │   ├── render/     # Render loop, quality governor, particles, viewport
+│   │   │   ├── ui/         # Settings, journal, modals, sliders, touch
+│   │   │   └── dev/        # Dev mode, diagnostics, remote log
+│   │   └── tests/          # Same folders as src/, plus contracts/ + support/
 │   ├── mobile/             # Capacitor 6 wrapper (iOS + Android)
 │   └── plugins/
 │       └── capacitor-piano-midi/   # Native MIDI plugin (Swift + Kotlin)
@@ -112,8 +122,8 @@ interface, `DOM_BAG_IDS`, the consuming module's own `*Dom` interface, and the
 `createXxx({ dom: ... })` call site. Miss the fifth and nothing complains: the
 control compiles, ships, passes unit tests, and is inert on the device.
 
-- [`dom-wiring.test.ts`](packages/web/tests/dom-wiring.test.ts) audits every
-  call site; keep it passing (it asserts it matched ≥5 call sites).
+- [`dom-wiring.test.ts`](packages/web/tests/contracts/dom-wiring.test.ts) audits
+  every call site; keep it passing (it asserts it matched ≥5 call sites).
 - **Spread the bag**: `dom: { ...DOM, ...renamedOnly }`.
 - **Don't mark a shipped control optional.** Use `x: HTMLElement | null`
   (required, nullable), not `x?:`.
@@ -133,11 +143,18 @@ Phase 0e retired `legacy-app.js` on 2026-05-09. The flow is:
   pins them to `globalThis` for diagnostics, clears stale pre-Vite caches, then
   calls `ShellBootstrap.boot()`. OSMD and JSZip load later through
   `vendor-lazy.ts` (see "Load + render budget").
-- `packages/web/src/shell-bootstrap.ts` — the high-level composition point for
-  state, DOM bags, shell factories, modal routing, dev-mode hooks, and start
+- `packages/web/src/shell/shell-bootstrap.ts` — the high-level composition point
+  for state, DOM bags, shell factories, modal routing, dev-mode hooks, and start
   buttons.
-- `packages/web/src/shell-*.ts` and focused `*.ts` modules — typed browser shell
-  code.
+- `packages/web/src/shell/shell-*.ts` wire one area each; the focused modules
+  they wire live in the area folders (`audio/`, `midi/`, `practice/`, …).
+- **Folder rules** (2026-12-06, when 111 flat files were sorted): a module goes
+  in the folder of the thing it is about, and its test in the same folder under
+  `tests/`. `shell/` is composition and configuration only — no feature logic.
+  Tests that pin a repo-wide rule instead of one module go in
+  `tests/contracts/`. Source-level audits find files by bare name through
+  `tests/support/source.ts` (`readSrc('shell-audio.ts')`), so moving a module
+  does not silently retire its contract; keep file names unique across folders.
 - `packages/web/src/app.css` — Vite-managed stylesheet.
 - `packages/web/public/` — static assets (`manifest.json`, `icon.svg`,
   `assets/*.{mxl,xml}`) copied through unchanged at build time.
@@ -145,9 +162,9 @@ Phase 0e retired `legacy-app.js` on 2026-05-09. The flow is:
 
 When making changes, decide:
 
-- Hot bug fix or new feature on existing behavior → edit the focused
-  `packages/web/src/*.ts` module, `shell-bootstrap.ts` if it is composition
-  only, and `packages/web/src/app.css` for styling.
+- Hot bug fix or new feature on existing behavior → edit the focused module in
+  its `packages/web/src/<area>/` folder, `shell/shell-bootstrap.ts` if it is
+  composition only, and `packages/web/src/app.css` for styling.
 - New abstraction or platform-specific code → edit `packages/*` and document the
   web/mobile call sites that need it.
 
@@ -557,8 +574,8 @@ Background:
 ### Key Configuration
 
 All tunable parameters are created in
-[`packages/web/src/piano-config.ts`](packages/web/src/piano-config.ts). Key
-groups:
+[`packages/web/src/shell/piano-config.ts`](packages/web/src/shell/piano-config.ts).
+Key groups:
 
 - Audio analysis: `FFT_SIZE`, `SMOOTHING`, `YIN_*`
 - Onset detection: `SPECTRAL_FLUX_*`, `ONSET_*`, `FLATNESS_*`, `CREST_*`,
@@ -595,7 +612,7 @@ PD; see [`docs/LICENSES/README.md`](docs/LICENSES/README.md)). The in-app "Add a
 song" catalog is now the app's OWN transcriptions of public-domain compositions,
 generated by [`scripts/gen-library-scores.mjs`](scripts/gen-library-scores.mjs)
 into `packages/web/public/assets/library/*.musicxml` + `manifest.json`, read by
-[`packages/web/src/bundled-library.ts`](packages/web/src/bundled-library.ts).
+[`packages/web/src/library/bundled-library.ts`](packages/web/src/library/bundled-library.ts).
 Composition = PD worldwide; engraving = authored by us (or CC0) → clean in every
 jurisdiction. By default the app fetches no external catalog at runtime (works
 offline). `bundled-library.ts` has an **optional** `REMOTE_CATALOG` merge path
@@ -620,9 +637,9 @@ Drive only if they turned cloud sync on). See `docs/LIBRARY-CURATION.md` →
   that is already here returns the existing song. Never mint a random id for a
   new code path; `canonicalizeIds` re-keys old records (and their progress) once
   at load, before tiles are registered.
-- See the user-song modules in `packages/web/src/user-songs-*.ts`,
-  `packages/web/src/shell-user-library.ts`, and
-  `packages/web/src/shell-add-song.ts`.
+- See the user-song modules in `packages/web/src/library/user-songs-*.ts`,
+  `packages/web/src/shell/shell-user-library.ts`, and
+  `packages/web/src/shell/shell-add-song.ts`.
 
 ## Cloud sync (2026-11-04, songs + autosave 2026-12-05)
 
@@ -653,14 +670,15 @@ because a free team cannot sign that entitlement and it could not be tested.
   [`GoogleDriveBridge.swift`](packages/plugins/capacitor-piano-midi/ios/Plugin/GoogleDriveBridge.swift)
   does sign-in and HTTP, and JS sees only status + body. It lives in the
   existing plugin to avoid another pod. Adding a Swift file needs `pod install`.
-- **Client IDs are in [`cloud-config.ts`](packages/web/src/cloud-config.ts).**
-  Use a Web application client in the iOS client's Cloud project so both can
-  access the same app-data folder. See
-  [`docs/GOOGLE-SYNC.md`](docs/GOOGLE-SYNC.md) for setup and checks. Empty hides
-  the option. While the OAuth app is in Testing, only listed test users can sign
-  in and sign-in expires after 7 days (shows as "sign in again").
+- **Client IDs are in
+  [`cloud-config.ts`](packages/web/src/sync/cloud-config.ts).** Use a Web
+  application client in the iOS client's Cloud project so both can access the
+  same app-data folder. See [`docs/GOOGLE-SYNC.md`](docs/GOOGLE-SYNC.md) for
+  setup and checks. Empty hides the option. While the OAuth app is in Testing,
+  only listed test users can sign in and sign-in expires after 7 days (shows as
+  "sign in again").
 - **Added songs sync as an index + content-addressed blobs**
-  ([`library-sync.ts`](packages/web/src/library-sync.ts), merge in
+  ([`library-sync.ts`](packages/web/src/sync/library-sync.ts), merge in
   [`song-library-merge.ts`](packages/core/src/state/song-library-merge.ts)).
   `piano-visualizer-library.json` holds id / title / composer / section marks /
   origin. A **bundled** score is never uploaded: the index names the file and
@@ -707,9 +725,9 @@ The native MIDI plugin lives at
   (3rd gen) / iPadOS 26.5.2**: mic detection, BLE-MIDI (Roland GO:PIANO88 via
   the OS pairing sheet `CABTMIDICentralViewController`), and the splash screen
   all work. Native MIDI reaches the shell through the Web-MIDI polyfill
-  (`packages/web/src/native-midi-polyfill.ts`), not the `packages/mobile/src`
-  adapters (those were removed — the shipped bundle is `packages/web`'s Vite
-  build).
+  (`packages/web/src/midi/native-midi-polyfill.ts`), not the
+  `packages/mobile/src` adapters (those were removed — the shipped bundle is
+  `packages/web`'s Vite build).
 - **Android: NOT generated yet.** `packages/mobile/android/` does not exist
   (`cap add android` has not been run), so `pnpm cap:android` will fail until it
   is. The plugin's Kotlin side (`android.media.midi` + `BluetoothLeScanner`) is

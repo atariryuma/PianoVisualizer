@@ -25,7 +25,7 @@
   `perfect | great | early | late` (direction-aware), and
   `resolveLengthGrade(heldMs, expectedMs, tolMs, goodFrac?)` →
   `good | short | long`. The web mapping lives in
-  [`practice-scoring.ts`](../../packages/web/src/practice-scoring.ts):
+  [`practice-scoring.ts`](../../packages/web/src/practice/practice-scoring.ts):
   - **Press (timing)** → a grade-coloured chip (gold=perfect, green=great,
     blue=early/late) and a **grade-scaled celebration AT the pressed key**:
     burst and soft ring in the **note's own colour** (synesthesia/theme via

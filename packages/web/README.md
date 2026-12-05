@@ -7,7 +7,7 @@ CoreMIDI plugin). In iPad Safari, without the native app, it is microphone-only.
 ## Status
 
 **Production entry.** The app boots from `src/main.ts` into
-`src/shell-bootstrap.ts`, which wires typed shell modules.
+`src/shell/shell-bootstrap.ts`, which wires typed shell modules.
 
 ## Build
 
@@ -22,12 +22,16 @@ sources in `--mode mobile` into `packages/mobile/dist`.
 
 ## Runtime shape
 
-- `src/main.ts` imports Tone / OSMD / JSZip / `@piano/core`, keeps them on
-  `globalThis` for console diagnostics, clears stale pre-Vite caches, and calls
-  `ShellBootstrap.boot()`.
-- `src/shell-bootstrap.ts` is the only high-level composition point. It creates
-  shared state, DOM bags, modal routing, shell factories, dev-mode hooks, and
-  the start buttons.
+- `src/main.ts` imports Tone and `@piano/core`, keeps them on `globalThis` for
+  console diagnostics, clears stale pre-Vite caches, and calls
+  `ShellBootstrap.boot()`. OSMD and JSZip load on first use
+  (`src/shell/vendor-lazy.ts`).
+- `src/shell/shell-bootstrap.ts` is the only high-level composition point. It
+  creates shared state, DOM bags, modal routing, shell factories, dev-mode
+  hooks, and the start buttons.
+- The rest of `src/` is one folder per area (`audio/`, `midi/`, `game/`,
+  `practice/`, `score/`, `library/`, `sync/`, `render/`, `ui/`, `dev/`), and
+  `tests/` mirrors it. The folder rules are in the root `CLAUDE.md`.
 - `src/app.css` is Vite-managed CSS. `public/manifest.json`, `public/icon.svg`,
   and `public/assets/*` are copied as static assets.
 

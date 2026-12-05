@@ -162,10 +162,10 @@ since it never calls `getUserMedia`. Two consequences to keep in mind:
   keyboard attached since the last init arrives via the statechange listener and
   the rescan poller, which are the paths that actually re-enumerate.
 
-[`boot-session.test.ts`](../../packages/web/tests/boot-session.test.ts) pins the
-transition gating at runtime (a held-open `initAudio` must not show the play
-screen);
-[`startup-contract.test.ts`](../../packages/web/tests/startup-contract.test.ts)
+[`boot-session.test.ts`](../../packages/web/tests/shell/boot-session.test.ts)
+pins the transition gating at runtime (a held-open `initAudio` must not show the
+play screen);
+[`startup-contract.test.ts`](../../packages/web/tests/contracts/startup-contract.test.ts)
 pins the two source-level halves that have no runtime seam.
 
 **Phase 2 — the decision table.** `foreign` = an iOS WKWebView wrapper that

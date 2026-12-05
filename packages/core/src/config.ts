@@ -94,7 +94,7 @@ export const CONFIG = {
   // never wired through, so deleted to stop future tunings being silent no-ops.
   //
   // ⚠ DRIFT FIX (2026-07-25): this value MUST match the SHIPPED tuning in
-  // packages/web/src/piano-config.ts. Production runs the WEB onset detector
+  // packages/web/src/shell/piano-config.ts. Production runs the WEB onset detector
   // (onset-detect.ts) with the web CONFIG; this core CONFIG only drives the
   // core-side audio twins (onset.ts/agc.ts), which are exercised by tests but
   // NOT on the production path. They had drifted (core 0.0 vs web 0.1), so the
