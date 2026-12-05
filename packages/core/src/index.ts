@@ -216,6 +216,7 @@ export type {
 // === State: cloud-sync merge (order-independent join of two progress blobs) ===
 export {
   mergeProgress,
+  mergeSongProgress,
   mergeMinutesLedgers,
   sumMinutesLedger,
   creditMinutesToDevice,
@@ -223,6 +224,23 @@ export {
   MERGE_MAX_SECTION_HISTORY,
 } from './state/progress-merge';
 export type { MinutesLedger } from './state/progress-merge';
+
+// === State: song-library sync (index of added songs, shared between devices) ===
+export {
+  SONG_LIBRARY_VERSION,
+  SongLibraryTooNewError,
+  isCanonicalSongId,
+  isBundledFileName,
+  bundledSongId,
+  contentSongId,
+  songBlobName,
+  pickSongId,
+  parseSongLibraryIndex,
+  mergeSongLibraries,
+  sameSongLibrary,
+  rekeySongProgress,
+} from './state/song-library-merge';
+export type { SongOrigin, SongLibraryEntry, SongLibraryIndex } from './state/song-library-merge';
 
 // === State: mastery aggregation (song + library rollups, near-completion) ===
 export {

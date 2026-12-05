@@ -11,6 +11,15 @@
 // still holds its data. `lastSongId` / `lastSettings` are the local-first
 // exceptions, documented there.
 //
+// WHEN it runs ("autosave"). The player never presses anything:
+//   - a few seconds after any save (a finished section, a changed setting, a
+//     song added / renamed / deleted),
+//   - when the app comes to the foreground, goes to the background, or the
+//     network comes back,
+//   - and on a slow poll while the app is open, so two devices open at once
+//     still converge. A poll is one cheap listing request: nothing is
+//     downloaded unless something in the cloud actually changed.
+//
 // Three invariants the tests pin:
 //   - Never applied during a practice section. `isBusy` is checked again after
 //     the network read, since a section can start while the read is in flight.
@@ -28,12 +37,22 @@ import {
   type PracticeProgress,
 } from '@piano/core';
 import { sanitizePrefs, type PrefsShape } from './prefs-storage';
+import type { CloudFileStore, LibrarySync, RemoteFileInfo } from './library-sync';
 
 export const CLOUD_DOC_VERSION = 1;
 /** Far above any real save (the blob is bounded by song count × small buffers),
  *  and low enough that a corrupt or hostile file cannot exhaust memory. */
 export const CLOUD_DOC_MAX_BYTES = 2 * 1024 * 1024;
-export const SYNC_DEBOUNCE_MS = 30_000;
+/** Quiet time after a save before uploading. Saves come in bursts (a section
+ *  end writes progress, stamps and minutes together) but are rare, so this only
+ *  has to coalesce a burst — a long wait just widens the window in which closing
+ *  the app loses the upload. It was 30 s. */
+export const SYNC_DEBOUNCE_MS = 3_000;
+/** How often an open, idle app asks the cloud "anything new?". One listing
+ *  request; nothing else happens unless the answer is yes. */
+export const SYNC_POLL_INTERVAL_MS = 60_000;
+/** Retry cadence while a practice section holds sync back. */
+export const SYNC_BUSY_RETRY_MS = 20_000;
 export const SYNC_META_KEY = 'pianoViz_cloudSync';
 
 /** Keys whose writes mean there is something new to sync. */
@@ -71,13 +90,19 @@ export interface CloudDoc {
 
 export interface CloudProvider {
   id: CloudProviderId;
-  /** Interactive sign-in. Only ever called from a player action. */
-  connect(): Promise<void>;
+  /** Interactive sign-in. Only ever called from a player action. `reconnect`
+   *  means this player has connected before, so the provider may skip the
+   *  account chooser / consent it already has. */
+  connect(opts?: { reconnect?: boolean }): Promise<void>;
   disconnect(): Promise<void>;
   /** The stored document as parsed JSON, or null when there is none yet. */
   read(): Promise<unknown>;
   write(doc: CloudDoc): Promise<void>;
   deleteRemote(): Promise<void>;
+  /** Other named files beside the sync document (the song library). A provider
+   *  without it syncs progress only. Its listing doubles as the cheap "did
+   *  anything change?" check. */
+  files?: CloudFileStore;
 }
 
 /** Thrown by a provider when the player has to sign in again. */
@@ -140,6 +165,10 @@ export interface CloudSyncDeps {
   /** True during a practice section. */
   isBusy: () => boolean;
   onStatusChange?: (status: SyncStatus) => void;
+  /** Song-library half of a cycle. Absent: progress and prefs only. */
+  library?: LibrarySync;
+  /** Poll the cloud this often while in the foreground. Absent or 0: no poll. */
+  pollIntervalMs?: number;
   now?: () => number;
   randomId?: () => string;
 }
@@ -147,7 +176,10 @@ export interface CloudSyncDeps {
 export interface CloudSync {
   /** Boot entry. Does nothing, including no network, unless already connected. */
   start(): void;
-  /** Resolves true when the sync changed prefs or progress on this device. */
+  /** Resolves true when the sync changed SETTINGS on this device — the ones read
+   *  once at boot (language, theme), so the caller reloads. Progress and songs
+   *  are applied live and need no reload; reloading for them cost a web player
+   *  their just-acquired sign-in (the token lives in memory). */
   connect(id: CloudProviderId): Promise<boolean>;
   disconnect(): Promise<void>;
   /** Delete the cloud copy, then disconnect. Local data is untouched. */
@@ -155,6 +187,8 @@ export interface CloudSync {
   syncNow(): Promise<void>;
   /** Wire to the JSON store's onSaved. */
   noteSaved(key: string): void;
+  /** The song library changed on this device (add / rename / delete). */
+  noteLibraryChanged(): void;
   /** Wire to visibilitychange. */
   onForeground(): void;
   onBackground(): void;
@@ -243,6 +277,32 @@ export function createCloudSync(deps: CloudSyncDeps): CloudSync {
   let generation = 0;
   /** Our own apply also goes through saveJSON; that is not a new local change. */
   let applying = false;
+  /** Fingerprint of the cloud folder after the last cycle that wrote nothing.
+   *  A poll that sees the same one has nothing to do. Memory only. */
+  let lastRev: string | null = null;
+  let pollTimer: ReturnType<typeof setInterval> | null = null;
+
+  /** Order-independent fingerprint of a folder listing. */
+  const revOf = (listing: RemoteFileInfo[]): string =>
+    listing
+      .map((f) => f.name + '@' + f.rev)
+      .sort()
+      .join('|');
+
+  function stopPolling(): void {
+    if (pollTimer !== null) clearInterval(pollTimer);
+    pollTimer = null;
+  }
+
+  function startPolling(): void {
+    const every = deps.pollIntervalMs ?? 0;
+    if (every <= 0 || pollTimer !== null || !provider()) return;
+    pollTimer = setInterval(() => {
+      // Signed out or a newer-version document: polling cannot fix either.
+      if (state === 'needs-auth' || state === 'needs-update' || state === 'corrupt') return;
+      if (!deps.isBusy()) void runSync(true);
+    }, every);
+  }
 
   function loadMeta(): SyncMeta {
     const raw = deps.store.loadJSON<Partial<SyncMeta> | null>(SYNC_META_KEY, null) ?? {};
@@ -280,12 +340,12 @@ export function createCloudSync(deps: CloudSyncDeps): CloudSync {
     timer = null;
   }
 
-  function schedule(): void {
+  function schedule(delayMs: number = SYNC_DEBOUNCE_MS): void {
     if (!provider() || timer !== null) return;
     timer = setTimeout(() => {
       timer = null;
       void syncNow();
-    }, SYNC_DEBOUNCE_MS);
+    }, delayMs);
   }
 
   function resolvePrefs(remote: CloudDoc | null): { values: SyncedPrefs; updatedAt: number } {
@@ -355,7 +415,8 @@ export function createCloudSync(deps: CloudSyncDeps): CloudSync {
         minutesLedger: ledger,
         prefs,
       },
-      changedLocally: progressChanged || prefsChanged,
+      // "Needs a reload" — see CloudSync.connect.
+      changedLocally: prefsChanged,
     };
   }
 
@@ -366,11 +427,18 @@ export function createCloudSync(deps: CloudSyncDeps): CloudSync {
     return canonicalJson({ ...a, updatedAt: 0 }) === canonicalJson({ ...b, updatedAt: 0 });
   }
 
-  async function runCycle(p: CloudProvider, gen: number): Promise<boolean> {
+  async function runCycle(p: CloudProvider, gen: number, poll: boolean): Promise<boolean> {
     const stale = (): boolean => gen !== generation;
-    setState('syncing');
     let changedLocally = false;
     try {
+      let listing: RemoteFileInfo[] | null = null;
+      if (p.files) {
+        listing = await p.files.list();
+        if (stale()) return false;
+        // Nothing saved here, nothing changed there: done, in one request.
+        if (poll && !dirty && lastRev !== null && revOf(listing) === lastRev) return false;
+      }
+      setState('syncing');
       const raw = await p.read();
       if (stale()) return false;
       const remote = raw == null ? null : parseCloudDoc(raw);
@@ -378,18 +446,34 @@ export function createCloudSync(deps: CloudSyncDeps): CloudSync {
       // A section may have started during the read. Nothing has been applied yet.
       if (deps.isBusy() || !local) {
         dirty = true;
-        schedule();
+        schedule(SYNC_BUSY_RETRY_MS);
         setState('idle');
         return false;
       }
       dirty = false;
       const result = mergeAndApply(local, remote);
       changedLocally = result.changedLocally;
+      let wrote = false;
       if (!sameContent(result.doc, remote)) {
         if (stale()) return false;
         await p.write(result.doc);
         if (stale()) return false;
+        wrote = true;
       }
+      if (deps.library && p.files && listing) {
+        // After the progress merge: its tombstones decide which songs are gone.
+        const deleted = (result.doc.progress as PracticeProgress).deletedSongs ?? {};
+        const lib = await deps.library.run(p.files, listing, deleted, stale);
+        if (stale()) return false;
+        if (lib.wrote) wrote = true;
+        if (lib.deferred) {
+          dirty = true;
+          schedule(SYNC_BUSY_RETRY_MS);
+        }
+      }
+      // After a write the folder no longer matches the listing we took, so the
+      // next poll runs one full (and then write-free) cycle and records it.
+      lastRev = wrote || !listing ? null : revOf(listing);
       meta.lastSyncAt = now();
       saveMeta();
       setState('idle');
@@ -408,21 +492,21 @@ export function createCloudSync(deps: CloudSyncDeps): CloudSync {
     }
   }
 
-  function runSync(): Promise<boolean> {
+  function runSync(poll = false): Promise<boolean> {
     if (inFlight) {
       // One at a time. Whatever triggered this is picked up by the next cycle.
-      dirty = true;
+      if (!poll) dirty = true;
       return inFlight;
     }
     const p = provider();
     if (!p) return Promise.resolve(false);
     if (deps.isBusy()) {
       dirty = true;
-      schedule();
+      schedule(SYNC_BUSY_RETRY_MS);
       return Promise.resolve(false);
     }
     clearTimer();
-    const cycle = runCycle(p, generation).finally(() => {
+    const cycle = runCycle(p, generation, poll).finally(() => {
       if (inFlight === cycle) inFlight = null;
     });
     inFlight = cycle;
@@ -439,6 +523,8 @@ export function createCloudSync(deps: CloudSyncDeps): CloudSync {
     generation++;
     inFlight = null;
     clearTimer();
+    stopPolling();
+    lastRev = null;
     dirty = false;
     meta.providerId = null;
     meta.ledger = {};
@@ -452,21 +538,32 @@ export function createCloudSync(deps: CloudSyncDeps): CloudSync {
 
   return {
     start() {
-      if (provider()) void syncNow();
+      if (!provider()) return;
+      void syncNow();
+      startPolling();
     },
     async connect(id) {
       const next = deps.providers[id];
       if (!next) throw new Error('Unknown cloud provider: ' + id);
-      await next.connect();
-      if (meta.providerId && meta.providerId !== id) {
-        await provider()
-          ?.disconnect()
-          .catch(() => undefined);
+      // Signing in again to the provider already in use (an expired sign-in, or
+      // a web reload, where the token lives in memory only) is NOT a new
+      // connection. Keeping the baselines is what lets minutes practised and
+      // settings changed while signed out count as this device's changes;
+      // forgetting them made the cloud win and dropped the minutes' credit.
+      const same = meta.providerId === id;
+      await next.connect({ reconnect: same });
+      if (!same) {
+        if (meta.providerId) {
+          await provider()
+            ?.disconnect()
+            .catch(() => undefined);
+        }
+        forget();
+        meta.providerId = id;
+        saveMeta();
       }
-      forget();
-      meta.providerId = id;
-      saveMeta();
       setState('idle');
+      startPolling();
       return runSync();
     },
     async disconnect() {
@@ -493,10 +590,18 @@ export function createCloudSync(deps: CloudSyncDeps): CloudSync {
       dirty = true;
       schedule();
     },
+    noteLibraryChanged() {
+      if (applying || !provider()) return;
+      dirty = true;
+      schedule();
+    },
     onForeground() {
-      if (provider()) void syncNow();
+      if (!provider()) return;
+      void syncNow();
+      startPolling();
     },
     onBackground() {
+      stopPolling();
       if (provider() && dirty) void syncNow();
     },
     getStatus,

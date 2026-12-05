@@ -164,6 +164,7 @@ export interface DomBag {
   firstRunWelcome: HTMLElement;
   practiceRecap: HTMLElement;
   titleContinue: HTMLElement;
+  titleCloudChip: HTMLElement;
   saveWarning: HTMLElement;
   journalLibraryRollup: HTMLElement;
   journalRepertoireList: HTMLElement;
@@ -357,6 +358,7 @@ export const DOM_BAG_IDS: readonly (keyof DomBag)[] = Object.freeze([
   'firstRunWelcome',
   'practiceRecap',
   'titleContinue',
+  'titleCloudChip',
   'saveWarning',
   'journalLibraryRollup',
   'journalRepertoireList',

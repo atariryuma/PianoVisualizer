@@ -163,6 +163,8 @@ export function createSectionEditor(deps: SectionEditorDeps): SectionEditor {
       { id: 'A2', nameKey: 'userSecA2', descKey: 'userSecA2desc', isBoss: true },
     ] as const;
     editing.sectionDefs = vals.map((startMeasure, i) => ({ ...defs[i]!, startMeasure }));
+    // The clock cloud sync compares: the later edit of the marks wins everywhere.
+    (editing as { updatedAt?: number }).updatedAt = Date.now();
     await deps.userDbPut(editing);
     deps.onSaved(editing);
     close();

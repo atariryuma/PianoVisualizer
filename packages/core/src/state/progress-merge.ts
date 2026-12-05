@@ -130,7 +130,12 @@ function mergeHistory(a: SongProgress['history'], b: SongProgress['history']) {
   return out;
 }
 
-function mergeSong(a: SongProgress | undefined, b: SongProgress | undefined): SongProgress {
+/** The per-song join. Exported for the one caller outside a sync: moving a song's
+ *  progress onto its canonical id (song-library-merge `rekeySongProgress`). */
+export function mergeSongProgress(
+  a: SongProgress | undefined,
+  b: SongProgress | undefined
+): SongProgress {
   const sa = a?.sections ?? {};
   const sb = b?.sections ?? {};
   const sections = freshMap<SectionProgress>();
@@ -205,7 +210,7 @@ export function mergeProgress(localRaw: unknown, remoteRaw: unknown): PracticePr
     // whether old attempts were dropped before or after the newer ones arrived.
     // A JSON library import that reuses a deleted id gets a fresh id instead.
     if (own(deletedSongs, id) !== undefined) continue;
-    songs[id] = mergeSong(own(local.songs, id), own(remote.songs, id));
+    songs[id] = mergeSongProgress(own(local.songs, id), own(remote.songs, id));
   }
 
   const allDays = new Set(

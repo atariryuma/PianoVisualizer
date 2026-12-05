@@ -6,6 +6,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import {
   CLOUD_DOC_VERSION,
   CloudAuthError,
+  SYNC_BUSY_RETRY_MS,
   SYNC_DEBOUNCE_MS,
   SYNC_META_KEY,
   assignSyncedPrefs,
@@ -158,13 +159,34 @@ describe('two devices', () => {
     }
   });
 
-  it('reports whether connecting changed anything here', async () => {
+  it('asks for a reload only when settings changed, not for progress', async () => {
     const cloud = new FakeCloud();
     const a = makeDevice(cloud, 'a', songWith(3, 50));
     await a.sync.connect('google');
     const fresh = makeDevice(cloud, 'b');
-    await expect(fresh.sync.connect('google')).resolves.toBe(true);
+    // Progress is applied live; a reload would drop a web player's sign-in.
+    await expect(fresh.sync.connect('google')).resolves.toBe(false);
     expect(fresh.live.progress.songs.s.sections.A1.stars).toBe(3);
+
+    a.live.prefs.theme = 2;
+    a.live.time += 10;
+    await a.sync.syncNow();
+    const other = makeDevice(cloud, 'c');
+    await expect(other.sync.connect('google')).resolves.toBe(true);
+  });
+
+  it('signing in again keeps what this device did while signed out', async () => {
+    const cloud = new FakeCloud();
+    const a = makeDevice(cloud, 'a');
+    const b = makeDevice(cloud, 'b');
+    await a.sync.connect('google');
+    await b.sync.connect('google');
+    // A web reload: same storage, sign-in gone. The player practises, then
+    // signs in again. Those minutes must reach the other device.
+    a.live.progress.minutesByDay = { [DAY]: 12 };
+    await a.sync.connect('google');
+    await b.sync.syncNow();
+    expect(b.live.progress.minutesByDay[DAY]).toBe(12);
   });
 
   it('adds up minutes from both devices on the same day', async () => {
@@ -256,7 +278,7 @@ describe('practice sections', () => {
     expect(cloud.reads).toBe(reads);
     a.live.busy = false;
     a.live.progress = songWith(2, 70);
-    await vi.advanceTimersByTimeAsync(SYNC_DEBOUNCE_MS);
+    await vi.advanceTimersByTimeAsync(SYNC_BUSY_RETRY_MS);
     expect(cloud.reads).toBe(reads + 1);
   });
 

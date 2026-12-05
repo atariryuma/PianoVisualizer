@@ -31,6 +31,13 @@ export interface UserSongRecord {
    *  before this fix) didn't cache it; the loader writes it back on
    *  first read so subsequent loads don't re-unzip. */
   xmlText?: string;
+  /** Clock for title / composer / sectionDefs edits; cloud sync keeps the later
+   *  one. Absent on records from before song sync (treated as `addedAt`). */
+  updatedAt?: number;
+  /** The bundled library file this score is, when it is one. */
+  libraryFile?: string;
+  /** sha256 of the score text, for a score the player supplied. */
+  sha?: string;
 }
 
 /** The Song shape the engine consumes. Mirrors the hardcoded SONGS entries. */

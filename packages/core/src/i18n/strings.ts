@@ -315,9 +315,26 @@ export const T_STRINGS: TranslationTable = {
     de: 'Zum Löschen erneut tippen',
   },
   cloudHelp: {
-    en: 'Stars, stamps and settings are saved in your own Google Drive. Added scores are not synced. If another device is still connected, deleting the cloud copy is undone by its next sync.',
-    jp: '星・スタンプ・設定を、あなた自身の Google ドライブに保存します。追加した楽譜は同期されません。ほかの端末がつながったままだと、クラウドのデータを消しても次の同期で戻ります。',
-    de: 'Sterne, Stempel und Einstellungen werden in deinem eigenen Google Drive gespeichert. Hinzugefügte Noten werden nicht synchronisiert. Ist noch ein anderes Gerät verbunden, stellt dessen nächste Synchronisierung die gelöschte Cloud-Kopie wieder her.',
+    en: 'Stars, stamps, settings and the songs you added are saved in your own Google Drive, automatically. If another device is still connected, deleting the cloud copy is undone by its next sync.',
+    jp: '星・スタンプ・設定・追加した曲を、あなた自身の Google ドライブに自動で保存します。ほかの端末がつながったままだと、クラウドのデータを消しても次の同期で戻ります。',
+    de: 'Sterne, Stempel, Einstellungen und deine hinzugefügten Stücke werden automatisch in deinem eigenen Google Drive gespeichert. Ist noch ein anderes Gerät verbunden, stellt dessen nächste Synchronisierung die gelöschte Cloud-Kopie wieder her.',
+  },
+  cloudChipSynced: { en: 'Synced', jp: '同期ずみ', de: 'Synchronisiert' },
+  cloudChipSyncing: { en: 'Syncing…', jp: '同期中…', de: 'Synchronisiere…' },
+  cloudChipSignIn: {
+    en: 'Tap to sign in and sync',
+    jp: 'タップしてログイン（同期）',
+    de: 'Tippen: anmelden und synchronisieren',
+  },
+  cloudChipRetry: {
+    en: 'Not synced — tap to retry',
+    jp: '未同期 — タップで再試行',
+    de: 'Nicht synchronisiert – tippen',
+  },
+  cloudChipUpdate: {
+    en: 'Update the app to sync',
+    jp: 'アプリを更新すると同期できます',
+    de: 'App aktualisieren, um zu synchronisieren',
   },
   cloudStatusOff: {
     en: 'Cloud sync is off. Nothing leaves this device.',

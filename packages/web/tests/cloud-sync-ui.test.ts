@@ -14,6 +14,7 @@ function setup(status: Partial<SyncStatus> = {}, available = true) {
       'cloudDisconnectBtn',
       'cloudDeleteBtn',
       'cloudStatus',
+      'titleCloudChip',
     ].map((k) => [k, document.createElement(k === 'cloudStatus' ? 'div' : 'button')])
   ) as unknown as Record<keyof CloudSyncUiDom, HTMLElement>;
   let current: SyncStatus = { state: 'off', providerId: null, lastSyncAt: null, ...status };
@@ -84,7 +85,7 @@ describe('createCloudSyncUi', () => {
     expect(dom.cloudStatus.classList.contains('error')).toBe(true);
   });
 
-  it('reloads after connecting only if data arrived', async () => {
+  it('reloads after connecting only if settings arrived', async () => {
     const a = setup();
     a.dom.cloudConnectBtn.click();
     await flush();
@@ -127,5 +128,33 @@ describe('createCloudSyncUi', () => {
     dom.cloudDeleteBtn.click();
     await flush();
     expect(dom.cloudStatus.textContent).toBe('cloudDeleteFailed');
+  });
+
+  it('keeps the title chip hidden until the player has connected', () => {
+    const { dom, set, ui } = setup();
+    expect(dom.titleCloudChip.hidden).toBe(true);
+    set({ state: 'idle', providerId: 'google', lastSyncAt: 5 });
+    ui.refresh();
+    expect(dom.titleCloudChip.hidden).toBe(false);
+    expect(dom.titleCloudChip.textContent).toContain('cloudChipSynced');
+    expect(dom.titleCloudChip.classList.contains('attention')).toBe(false);
+  });
+
+  it('turns the chip into a one-tap sign-in when the sign-in ran out', async () => {
+    const { dom, sync } = setup({ state: 'needs-auth', providerId: 'google' });
+    expect(dom.titleCloudChip.textContent).toContain('cloudChipSignIn');
+    expect(dom.titleCloudChip.classList.contains('attention')).toBe(true);
+    dom.titleCloudChip.click();
+    await flush();
+    expect(sync.connect).toHaveBeenCalledWith('google');
+  });
+
+  it('syncs on a chip tap otherwise', async () => {
+    const { dom, sync } = setup({ state: 'error', providerId: 'google' });
+    expect(dom.titleCloudChip.textContent).toContain('cloudChipRetry');
+    dom.titleCloudChip.click();
+    await flush();
+    expect(sync.syncNow).toHaveBeenCalled();
+    expect(sync.connect).not.toHaveBeenCalled();
   });
 });

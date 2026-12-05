@@ -116,7 +116,7 @@
   <body>
     <main class="wrap">
       <h1>Piano Visualizer — Privacy Policy</h1>
-      <p class="meta"><strong>Effective: 2026-11-04</strong> · App version 1.0</p>
+      <p class="meta"><strong>Effective: 2026-12-05</strong> · App version 1.0</p>
 
       <p>
         This is the privacy policy required by the Apple App Store, Google Play, and the UK
@@ -171,9 +171,10 @@
 
       <h2>Cloud sync (optional, off by default)</h2>
       <p>
-        If you press "Connect Google Drive" in settings, the app stores one file in the private
+        If you press "Connect Google Drive" in settings, the app stores a few files in the private
         app-data folder of <strong>your own</strong> Google Drive, so another device signed in to
-        the same account can pick up your progress.
+        the same account can pick up your progress and your added songs. After that it saves by
+        itself; there is nothing to press.
       </p>
       <ul>
         <li>
@@ -183,11 +184,17 @@
           identifier keeps practice minutes from being counted twice.
         </li>
         <li>
-          <strong>What is never copied:</strong> microphone audio, MIDI data, added score files, and
-          settings specific to one device (audio offset, volumes, input source).
+          <strong>Songs you added:</strong> the list of them (title, composer, section marks). A
+          song from the app's own library is copied as its name only, since every device already has
+          the notes. A score file <strong>you</strong> supplied (file or URL) is copied as a file,
+          so your other device can show it.
         </li>
         <li>
-          <strong>What we receive:</strong> nothing. The file goes directly from your device to
+          <strong>What is never copied:</strong> microphone audio, MIDI data, and settings specific
+          to one device (audio offset, volumes, input source).
+        </li>
+        <li>
+          <strong>What we receive:</strong> nothing. The files go directly from your device to
           Google, and we have no server. The app asks Google only for access to its own app-data
           folder. It does not ask for your name or email address, and it cannot see your other Drive
           files.

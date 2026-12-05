@@ -61,6 +61,8 @@ export interface ShellAddSongDeps {
   modalFocus: any;
   /** A1: タイトルの mastery strip 再描画（ユーザー曲ロード/追加/削除時）。 */
   refreshTitleStrip?: () => void;
+  /** The library changed on this device (section marks edited, songs imported). */
+  onLibraryChanged?: () => void;
 }
 
 export interface ShellAddSong {
@@ -144,6 +146,7 @@ export function createShellAddSong(deps: ShellAddSongDeps): ShellAddSong {
         song._loaded = false;
         song.sections = [];
       }
+      deps.onLibraryChanged?.();
     },
   });
 
@@ -181,7 +184,12 @@ export function createShellAddSong(deps: ShellAddSongDeps): ShellAddSong {
     addUserSongFromUrl: deps.userSongStore.addFromUrl,
     renameUserSong: deps.userSongStore.rename,
     removeUserSong: deps.userSongStore.remove,
-    registerUserSong: deps.userSongStore.register,
+    // Only the JSON import registers through here; it is a library change.
+    registerUserSong: async (rec: any) => {
+      const song = await deps.userSongStore.register(rec);
+      deps.onLibraryChanged?.();
+      return song;
+    },
     userDbAll: deps.userDbAll,
     userDbPut: deps.userDbPut,
     unzipMxlToXmlText: deps.unzipMxlToXmlText,

@@ -16,6 +16,7 @@ import * as PrefsStorage from './prefs-storage';
 import * as ProgressBackup from './progress-backup';
 import * as CloudSync from './cloud-sync';
 import * as CloudSyncUi from './cloud-sync-ui';
+import * as LibrarySync from './library-sync';
 import * as CloudProviderGoogle from './cloud-provider-google';
 import * as PracticeStateInit from './practice-state-init';
 import * as ModalFocus from './modal-focus';
@@ -407,10 +408,14 @@ export function boot(): void {
   let currentSong = SONGS.fur_elise;
 
   // ── User library — moved to packages/web/src/shell-user-library.ts (batch 109).
+  // Cloud sync is built at the end of boot; a library change before that (the
+  // one-time id migration) is covered by the sync that boot itself starts.
+  let noteLibraryChanged: () => void = () => undefined;
   const _lib = ShellUserLibrary.createShellUserLibrary({
     songs: SONGS,
     getPractice: () => practice,
     savePracticeProgress: () => savePracticeProgress(),
+    onLibraryChanged: () => noteLibraryChanged(),
   });
   const {
     USER_DB_STORE,
@@ -731,6 +736,7 @@ export function boot(): void {
     // A1: _ui は下段で初期化されるが、この thunk はユーザー曲の
     // load/add/rename/delete 時（boot 完了後）にしか呼ばれないので前方参照で安全。
     refreshTitleStrip: () => _ui.refreshJournal(),
+    onLibraryChanged: () => noteLibraryChanged(),
     fetchLibrary,
     openUserDb,
     userDbAll,
@@ -927,7 +933,24 @@ export function boot(): void {
     },
     isBusy: () => !!practice.enabled,
     onStatusChange: (status) => cloudUi?.refresh(status),
+    // Songs the player added follow them between devices (library-sync.ts).
+    library: LibrarySync.createLibrarySync({
+      store: _userSongStore,
+      fetchBundled: _lib.fetchBundledScore,
+      sha256Hex: _lib.sha256Hex,
+      isBusy: () => !!practice.enabled,
+      // Only a song the player is looking at: `currentSong` is never null, it
+      // starts on a built-in.
+      getCurrentSongId: () =>
+        DOM.songPanel?.classList.contains('visible') ? (currentSong?.id ?? null) : null,
+      onApplied: () => {
+        _addSong.renderUserSongButtons();
+        _ui.refreshJournal();
+      },
+    }),
+    pollIntervalMs: CloudSync.SYNC_POLL_INTERVAL_MS,
   });
+  noteLibraryChanged = () => cloudSync.noteLibraryChanged();
   _prefsStore.onSaved((key) => cloudSync.noteSaved(key));
   cloudUi = CloudSyncUi.createCloudSyncUi({
     dom: {
@@ -936,6 +959,7 @@ export function boot(): void {
       cloudDisconnectBtn: DOM.cloudDisconnectBtn,
       cloudDeleteBtn: DOM.cloudDeleteBtn,
       cloudStatus: DOM.cloudStatus,
+      titleCloudChip: DOM.titleCloudChip,
     },
     sync: cloudSync,
     available: googleProvider !== null,
@@ -947,5 +971,9 @@ export function boot(): void {
     if (document.visibilityState === 'visible') cloudSync.onForeground();
     else cloudSync.onBackground();
   });
+  // Back online: whatever could not be uploaded goes now, not at the next save.
+  window.addEventListener('online', () => cloudSync.onForeground());
+  // The last chance on the web: a tab closed without ever being hidden.
+  window.addEventListener('pagehide', () => cloudSync.onBackground());
   cloudSync.start();
 }
