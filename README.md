@@ -13,7 +13,7 @@ analytics SDKs, no ad networks, and no server. Everything runs on-device.
   <https://atariryuma.github.io/PianoVisualizer/privacy.html>
 
 > Vite + pnpm monorepo. Capacitor 6 wrapper for iOS (shipped-quality,
-> hardware-verified) + Android (in progress).
+> hardware-verified). Android is not generated yet.
 
 ## Features
 
@@ -53,8 +53,8 @@ pnpm serve                     # build:web + Node HTTPS server on :8443
 ```
 
 iPad needs `rootCA.cer` installed once as a trusted profile — see
-[`CLAUDE.md`](CLAUDE.md) for the walkthrough. `pnpm verify` runs lint,
-typecheck, the full test suite, and the Vite build.
+[`docs/DEV-SETUP.md`](docs/DEV-SETUP.md) for the walkthrough. `pnpm verify` runs
+lint, typecheck, the full test suite, and the Vite build.
 
 ## Project layout
 

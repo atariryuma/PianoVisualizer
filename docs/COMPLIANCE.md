@@ -9,10 +9,10 @@ We ship as a **4+ age-rated app in the Education category**, deliberately NOT in
 Apple's dedicated **"Kids" category**. The Kids category's extra burdens
 (mandatory parental gate before every permission/link/purchase, zero third-party
 analytics/ads, COPPA age-gating machinery) are heavy; this app collects **no
-data** (on-device processing, no accounts, no third-party SDKs, only a
-SHA-pinned static library fetch), so a plain 4+ / Education listing keeps review
-light while broadening the audience. The kid-safe **design** (banned- list, no
-ads, no tracking) is retained as a product promise, not a category obligation.
+data** (on-device processing, no accounts, no third-party SDKs, no runtime fetch
+of an external catalog), so a plain 4+ / Education listing keeps review light
+while broadening the audience. The kid-safe **design** (banned- list, no ads, no
+tracking) is retained as a product promise, not a category obligation.
 
 **Cloud sync changes the wording above, and these must be checked before
 submission.** Optional sync stores progress in the player's own Google Drive
