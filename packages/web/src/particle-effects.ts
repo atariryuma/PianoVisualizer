@@ -40,6 +40,8 @@
 
 /** Particle shape returned by @piano/core's spawn API. Opaque to this
  *  module — we only push them into the `particles` array. */
+import * as RenderQuality from './render-quality';
+
 export interface ParticleLike {
   [k: string]: unknown;
 }
@@ -239,12 +241,20 @@ export function createParticleEffects(deps: ParticleEffectsDeps): ParticleEffect
       PERF_PROFILE.shadowBlur
   );
 
-  if (deps.applyPerfTier !== false) {
-    config.SHADOW_BLUR_ENABLED = PERF_PROFILE.shadowBlur;
-    config.MAX_PARTICLES = PERF_PROFILE.maxParticles3D + 200; // 2D + 3D combined cap
-    config.AMBIENT_PARTICLE_CHANCE = PERF_PROFILE.ambientChance;
+  // The perf tier is a boot-time guess; the adaptive quality level
+  // (render-quality.ts) scales it down only while frames are really being
+  // missed. At level 0 (every device that holds its frame rate) the scale is 1
+  // and these are exactly the tier's values.
+  let MAX_PARTICLES_3D = PERF_PROFILE.maxParticles3D;
+  function applyQuality(q: RenderQuality.QualityLevelSpec): void {
+    MAX_PARTICLES_3D = Math.round(PERF_PROFILE.maxParticles3D * q.particleScale);
+    if (deps.applyPerfTier === false) return;
+    config.SHADOW_BLUR_ENABLED = PERF_PROFILE.shadowBlur && q.shadowBlur;
+    config.MAX_PARTICLES = MAX_PARTICLES_3D + 200; // 2D + 3D combined cap
+    config.AMBIENT_PARTICLE_CHANCE = PERF_PROFILE.ambientChance * q.particleScale;
   }
-  const MAX_PARTICLES_3D = PERF_PROFILE.maxParticles3D;
+  applyQuality(RenderQuality.getQualitySpec());
+  RenderQuality.onQualityChange(applyQuality);
 
   // ─── Particle prototype monkey-patch ──────────────────────────────
   // [Bug fix 2026-05-09 — Issue 2 frame drops]
@@ -362,7 +372,8 @@ export function createParticleEffects(deps: ParticleEffectsDeps): ParticleEffect
   }
   return {
     PERF_TIER,
-    MAX_PARTICLES_3D,
+    // The tier's cap; the live, quality-scaled one is internal.
+    MAX_PARTICLES_3D: PERF_PROFILE.maxParticles3D,
     PERF_PROFILE,
     Particle: pianoCore.Particle,
     Ripple: pianoCore.Ripple,

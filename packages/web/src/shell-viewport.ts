@@ -12,6 +12,7 @@
 import type { InitialGameState } from './game-state-init';
 import type { DomBag } from './dom-bag';
 import * as ViewportLayout from './viewport-layout';
+import * as RenderQuality from './render-quality';
 
 export interface ShellViewportDeps {
   canvas: HTMLCanvasElement;
@@ -64,6 +65,7 @@ export function createShellViewport(deps: ShellViewportDeps): ShellViewport {
     ctx: deps.ctx,
     isRunning: () => !!deps.state.running,
     getStarCount: () => perfProfile.bgStarCount,
+    getDprCap: () => RenderQuality.getQualitySpec().dprCap,
     initBackground: (opts: any) => deps.pianoCore.initBackground(opts),
   } as any);
 
@@ -97,6 +99,9 @@ export function createShellViewport(deps: ShellViewportDeps): ShellViewport {
     _viewportLayout.onResizeBurst();
   }
   window.addEventListener('resize', handleViewportChange);
+  // An adaptive quality step changes the backing-store scale; resize() sees the
+  // new effective dpr and reallocates. Layout is untouched (same CSS size).
+  RenderQuality.onQualityChange(() => resize());
   // iOS/iPadOS report a STALE window.innerWidth/innerHeight synchronously at
   // orientationchange (and resize() early-returns on unchanged dims), so a
   // single immediate pass misses the true post-rotation size. Run now

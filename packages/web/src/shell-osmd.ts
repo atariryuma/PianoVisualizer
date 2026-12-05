@@ -3,7 +3,7 @@
 // Bundles the OSMD instance + score-loader + cursor + osmdAdapter into
 // one factory. Owns the mutable `osmd` ref so the shell doesn't have to.
 
-import * as opensheetmusicdisplay from 'opensheetmusicdisplay';
+import { getLoadedOsmd, loadOsmd } from './vendor-lazy';
 import * as PianoCore from '@piano/core';
 import * as OsmdInit from './osmd-init';
 import * as NoteExtractor from './note-extractor';
@@ -56,7 +56,9 @@ export function createShellOsmd(deps: ShellOsmdDeps): ShellOsmd {
   let osmd: any = null;
 
   const _osmdInit = OsmdInit.createOsmdInit({
-    opensheetmusicdisplay,
+    // Loaded on first score open, not at boot (see vendor-lazy.ts).
+    opensheetmusicdisplay: undefined,
+    loadLib: loadOsmd,
     getCurrentSong: deps.getCurrentSong,
   });
   const initOsmd = async (): Promise<any> => {
@@ -147,7 +149,8 @@ export function createShellOsmd(deps: ShellOsmdDeps): ShellOsmd {
   // via OSMD's scrollIntoView (cursorOptions.follow: true in osmd-init.ts).
   const _osmdCursor = OsmdCursor.createOsmdCursor({
     getOsmd: () => osmd,
-    getLib: () => opensheetmusicdisplay as unknown as OsmdCursor.OsmdLibRef,
+    // The cursor only runs once a score is rendered, i.e. after loadOsmd().
+    getLib: () => getLoadedOsmd() as unknown as OsmdCursor.OsmdLibRef | null,
     // 診断ログ + 強制レイアウトは remote-log 有効時のみ（本番/ネイティブは無効）。
     diagEnabled: deps.remoteLogEnabled,
   });
