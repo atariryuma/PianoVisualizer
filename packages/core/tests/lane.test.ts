@@ -263,17 +263,40 @@ describe('drawPracticeLane', () => {
     expect(handTexts).toHaveLength(1);
   });
 
-  it('caps notes drawn per frame at 25', () => {
+  it('draws EVERY note in the visible window; only the nearest 25 carry text', () => {
     const notes: LaneNoteView[] = [];
     for (let i = 0; i < 60; i++) {
-      // Within visible window: timeMs 5050..7950 step 50
+      // Within visible window: timeMs 5050..8000 step 50 — a dense run.
       notes.push(makeNote({ midi: 60 + (i % 12), timeMs: 5050 + i * 50 }));
     }
     drawPracticeLane(stub.ctx, baseView({ sectionNotes: notes }), baseTiming(), baseOpts());
+    // One tile per note: the far ones are not dropped (they used to be, so a
+    // dense piece showed a note only just before it had to be played).
+    const noteFills = stub.calls.filter(
+      (c) => c.method === 'set fillStyle' && c.args[0] === '#abcdef'
+    );
+    expect(noteFills).toHaveLength(60);
+    // Text is the per-frame cost, so only the nearest notes get it.
     const handLabelCalls = stub.calls.filter(
       (c) => c.method === 'fillText' && (c.args[0] === 'L' || c.args[0] === 'R')
     );
     expect(handLabelCalls).toHaveLength(25);
+    const pitchLabels = stub.calls.filter(
+      (c) => c.method === 'fillText' && /^N\d+$/.test(String(c.args[0]))
+    );
+    expect(pitchLabels).toHaveLength(25);
+  });
+
+  it('the far, plain tiles are the LATER notes — the ones next to play keep full detail', () => {
+    const notes: LaneNoteView[] = [];
+    for (let i = 0; i < 40; i++) notes.push(makeNote({ midi: 60 + i, timeMs: 5050 + i * 50 }));
+    drawPracticeLane(stub.ctx, baseView({ sectionNotes: notes }), baseTiming(), baseOpts());
+    const labelled = stub.calls
+      .filter((c) => c.method === 'fillText' && /^N\d+$/.test(String(c.args[0])))
+      .map((c) => String(c.args[0]));
+    expect(labelled[0]).toBe('N60');
+    expect(labelled).toContain('N84');
+    expect(labelled).not.toContain('N85');
   });
 
   it('advances laneDrawFromIdx past notes that have scrolled off the bottom', () => {
