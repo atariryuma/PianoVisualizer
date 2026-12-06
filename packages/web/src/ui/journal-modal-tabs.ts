@@ -87,9 +87,11 @@ export function createJournalTabs(ctx: JournalTabsContext): JournalTabs {
         'conic-gradient(var(--jr-ring-on) ' + sm.percent + '%, var(--jr-ring-off) 0)';
       ring.innerHTML =
         '<div class="jr-ring-inner">' +
-        '<span class="jr-ring-percent">' +
-        sm.percent +
-        '%</span>' +
+        // A number only once there is one: an untouched song keeps the ring's
+        // sliver (it reads "in progress", not "0") but prints no "5%" — that
+        // figure is the endowed floor, not something the player earned, and it
+        // disagreed with the "0 / n" stars above it.
+        (sm.touched ? '<span class="jr-ring-percent">' + sm.percent + '%</span>' : '') +
         '<span class="jr-ring-seal" title="' +
         deps.t(seal.labelKey) +
         '">' +
@@ -161,7 +163,7 @@ export function createJournalTabs(ctx: JournalTabsContext): JournalTabs {
         const sectionNameKey = song.sections.find((s) => s.id === sec.id)?.nameKey ?? sec.id;
         dot.title =
           deps.t(sectionNameKey) + ' · ' + '★'.repeat(sec.stars) + '☆'.repeat(3 - sec.stars);
-        dot.textContent = '★'.repeat(sec.stars) || '·';
+        dot.textContent = '★'.repeat(sec.stars) + '☆'.repeat(3 - sec.stars);
         dotsRow.appendChild(dot);
       }
       // 1曲チャレンジのドット — クリア済みならセクション列の末尾に 👑★n を
@@ -174,7 +176,7 @@ export function createJournalTabs(ctx: JournalTabsContext): JournalTabs {
           ' · ' +
           '★'.repeat(sm.fullSongStars) +
           '☆'.repeat(3 - sm.fullSongStars);
-        dot.textContent = '★'.repeat(sm.fullSongStars);
+        dot.textContent = '★'.repeat(sm.fullSongStars) + '☆'.repeat(3 - sm.fullSongStars);
         dotsRow.appendChild(dot);
       }
       body.appendChild(dotsRow);

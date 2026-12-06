@@ -6,7 +6,11 @@ import { defaultPracticeProgress, defaultSongProgress, type PracticeProgress } f
 import { createTitleSongTiles } from '../../src/ui/title-song-tiles';
 
 const SONGS = [
-  { id: 'fur_elise', sections: [{ id: 'A1' }, { id: 'B' }, { id: 'A2' }] },
+  {
+    id: 'fur_elise',
+    difficulty: 'leaf' as const,
+    sections: [{ id: 'A1' }, { id: 'B' }, { id: 'A2' }],
+  },
   { id: 'alla_turca', sections: [{ id: 'A' }, { id: 'B' }] },
 ];
 
@@ -22,6 +26,7 @@ function setup(progress: PracticeProgress | null) {
     dom: { startScreen },
     getSongs: () => SONGS,
     getProgress: () => progress,
+    t: (k: string) => k,
   });
   const row = (id: string) =>
     startScreen.querySelector(`[data-song="${id}"] .song-tile-progress`) as HTMLElement | null;
@@ -61,6 +66,17 @@ describe('title song tiles', () => {
     const r = row('fur_elise')!;
     expect(r.querySelector('.song-tile-stars')!.textContent).toBe('★ 12 / 12');
     expect((r.querySelector('.song-tile-bar-fill') as HTMLElement).style.width).toBe('100%');
+  });
+
+  it('shows the difficulty as dots, named by the level, with or without progress', () => {
+    const { tiles, startScreen } = setup(null);
+    tiles.refresh();
+    const meter = startScreen.querySelector('[data-song="fur_elise"] .song-tile-level')!;
+    expect(meter.querySelectorAll('.song-tile-level-dot').length).toBe(4);
+    expect(meter.querySelectorAll('.song-tile-level-dot.on').length).toBe(2); // leaf = 2 of 4
+    expect(meter.getAttribute('aria-label')).toBe('difficultyLeaf');
+    // A song with no stated difficulty gets no meter (and no empty row).
+    expect(startScreen.querySelector('[data-song="alla_turca"] .song-tile-meta')).toBeNull();
   });
 
   it('repaints in place instead of stacking rows', () => {

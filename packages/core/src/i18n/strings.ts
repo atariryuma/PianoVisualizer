@@ -290,6 +290,8 @@ export const T_STRINGS: TranslationTable = {
   noteSpeedSlow: { en: 'Slow', jp: 'ゆっくり', de: 'Langsam' },
   noteSpeedNormal: { en: 'Normal', jp: '標準', de: 'Normal' },
   noteSpeedFast: { en: 'Fast', jp: '速い', de: 'Schnell' },
+  settingsTabSound: { en: 'Sound', jp: '音', de: 'Ton' },
+  settingsTabData: { en: 'Data', jp: 'データ', de: 'Daten' },
   volumeSection: { en: 'Volume', jp: '音量', de: 'Lautstärke' },
   volGhost: { en: 'Demo piano', jp: 'お手本ピアノ', de: 'Demo-Klavier' },
   volBacking: { en: 'Melody guide', jp: '伴奏パート', de: 'Melodie-Begleitung' },

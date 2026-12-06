@@ -305,6 +305,7 @@ export function createShellUi(deps: ShellUiDeps): ShellUi {
     dom: DomBag.pickDom(dom, 'startScreen'),
     getSongs: () => buildJournalSongRefs(),
     getProgress: () => deps.practice.progress,
+    t,
   });
 
   // ── First-run welcome (onboarding) ──

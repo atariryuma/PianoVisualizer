@@ -199,6 +199,22 @@ describe('createJournalModal — J2+J3 per-song self-best line', () => {
   });
 });
 
+describe('createJournalModal — numbers appear only once earned', () => {
+  it('prints no percentage for an untouched song or an empty library', () => {
+    const deps = makeDeps();
+    createJournalModal(deps).render();
+    expect(deps.dom.journalRepertoireList.innerHTML).not.toContain('jr-ring-percent');
+    expect(deps.dom.journalLibraryRollup.innerHTML).not.toContain('rollup-percent');
+  });
+
+  it('shows a section as three star slots, never a bare dot', () => {
+    const deps = makeDeps();
+    createJournalModal(deps).render();
+    const dots = [...deps.dom.journalRepertoireList.querySelectorAll('.jr-dot')];
+    for (const d of dots) expect(d.textContent).toMatch(/^[★☆]{3}$/);
+  });
+});
+
 describe('createJournalModal — J5 calendar day detail', () => {
   it('lists the songs/sections practiced on a day with history', () => {
     const now = Date.now();

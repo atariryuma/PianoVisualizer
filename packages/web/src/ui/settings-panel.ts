@@ -355,6 +355,19 @@ export function createSettingsPanel(deps: SettingsPanelDeps): SettingsPanel {
     }
   }
 
+  // One topic per tab. The tab stays where the player left it for the session.
+  function setActiveTab(tab: string): void {
+    const root = deps.dom.settingsPanel;
+    root.querySelectorAll<HTMLElement>('.settings-tab').forEach((b) => {
+      const on = b.dataset.settingsTab === tab;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    root.querySelectorAll<HTMLElement>('[data-settings-pane]').forEach((pane) => {
+      pane.hidden = pane.dataset.settingsPane !== tab;
+    });
+  }
+
   function open(): void {
     // Freeze the practice clock BEFORE showing the panel so no note is
     // auto-missed in the frame the modal appears.
@@ -377,6 +390,8 @@ export function createSettingsPanel(deps: SettingsPanelDeps): SettingsPanel {
   deps.dom.settingsCloseBtn?.addEventListener('click', close);
   deps.dom.settingsPanel.addEventListener('click', (e) => {
     if (e.target === deps.dom.settingsPanel) close();
+    const tabBtn = (e.target as HTMLElement).closest<HTMLElement>('.settings-tab');
+    if (tabBtn?.dataset.settingsTab) setActiveTab(tabBtn.dataset.settingsTab);
   });
 
   // Gesture trace — ONE channel, capture-phase, self-retiring.
