@@ -173,3 +173,22 @@ describe('practice top bar on a phone', () => {
     expect(body).toMatch(/margin-inline:\s*0;/);
   });
 });
+
+// The sync chip is a status mark in the corner stack, not a row under
+// "Continue". Like the other corner controls it takes its row from the token.
+describe('title cloud chip', () => {
+  it('the title starts below the corner row on a portrait phone', () => {
+    expect(ruleBody("body[data-layout='phone-portrait'] #startScreen")).toMatch(
+      /padding-top:\s*calc\(var\(--stack-row1\) \+ var\(--tap-min\) \+ 8px\);/
+    );
+  });
+
+  const body = ruleBody('.title-cloud-chip');
+  it('sits on row 1 of the corner stack, left of the settings button', () => {
+    expect(body).toMatch(/position:\s*fixed;/);
+    expect(body).toMatch(/top:\s*var\(--stack-row1\);/);
+    expect(body).toMatch(
+      /right:\s*calc\(max\(16px, var\(--safe-right\)\) \+ var\(--tap-min\) \+ 8px\);/
+    );
+  });
+});

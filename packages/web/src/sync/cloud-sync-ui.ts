@@ -108,6 +108,9 @@ export function createCloudSyncUi(deps: CloudSyncUiDeps): CloudSyncUi {
       setIconLabel(chip, status.state === 'idle' ? 'cloudSynced' : 'cloud', t(key));
       chip.title = statusText(status);
       chip.classList.toggle('attention', needsSignIn);
+      // In the corner the chip is the icon alone while nothing is asked of the
+      // player; the words stay in the DOM for a screen reader.
+      chip.classList.toggle('quiet', status.state === 'idle' || status.state === 'syncing');
     }
     if (dom.cloudStatus) {
       dom.cloudStatus.textContent = message ?? statusText(status);
