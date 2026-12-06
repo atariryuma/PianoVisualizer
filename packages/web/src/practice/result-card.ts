@@ -99,7 +99,8 @@ export function createResultCard(deps: ResultCardDeps): ResultCard {
    * Milestone chips. Celebration only — there is deliberately no negative
    * counterpart (banned-list: reward attempts and milestones, never shame).
    *
-   * FULL COMBO / ALL PERFECT are the genre's own vocabulary and, like the
+   * FULL COMBO (no miss and no wrong press: the combo never broke) and ALL
+   * PERFECT (every note perfect) are the genre's own vocabulary and, like the
    * per-note verdicts, stay untranslated; NEW RECORD is self-referenced to the
    * child's own previous best, not to anyone else.
    */
@@ -117,8 +118,12 @@ export function createResultCard(deps: ResultCardDeps): ResultCard {
       host.appendChild(el);
     };
     if (t && hits > 0 && t.miss === 0) {
+      // ALL PERFECT is about the notes, and stays true whatever else was
+      // pressed. FULL COMBO is about the combo, which a wrong MIDI press breaks
+      // without a MISS — so it needs no extra press either, or the badge sits
+      // next to a "Best combo" far below the note count and contradicts it.
       if (t.great === 0 && t.good === 0) chip('badge-ap', 'ALL PERFECT');
-      else chip('badge-fc', 'FULL COMBO');
+      else if ((r.extraPresses ?? 0) === 0) chip('badge-fc', 'FULL COMBO');
     }
     if (r.accPct != null && r.priorBestPct != null && r.accPct > r.priorBestPct) {
       chip('badge-record', deps.t('resNewRecord'));
@@ -695,6 +700,7 @@ export function createResultCard(deps: ResultCardDeps): ResultCard {
       judge: deps.practice.judge ? { ...deps.practice.judge } : null,
       accPct,
       bestCombo: deps.practice.sectionBestCombo,
+      extraPresses: deps.practice.extraPresses ?? 0,
       priorBestPct,
       judgeStrictness: deps.getJudgeStrictness(),
       judgeInputExact: deps.isExactInput(),

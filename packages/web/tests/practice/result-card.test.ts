@@ -502,6 +502,20 @@ describe('createResultCard — per-note judgement breakdown', () => {
     expect((broken.dom.resBadges as HTMLElement).textContent).toBe('');
   });
 
+  it('withholds FULL COMBO when a wrong press broke the combo, though nothing was missed', () => {
+    // A wrong MIDI press resets the combo without counting as a MISS. The badge
+    // used to appear beside "Best combo 1".
+    const mashed = render(tally({ perfect: 2, great: 3, good: 5, miss: 0 }), { extraPresses: 4 });
+    expect((mashed.dom.resBadges as HTMLElement).textContent).not.toContain('FULL COMBO');
+
+    const clean = render(tally({ perfect: 2, great: 3, good: 5, miss: 0 }), { extraPresses: 0 });
+    expect((clean.dom.resBadges as HTMLElement).textContent).toContain('FULL COMBO');
+
+    // ALL PERFECT is a statement about the notes and stays true.
+    const ap = render(tally({ perfect: 10 }), { extraPresses: 2 });
+    expect((ap.dom.resBadges as HTMLElement).textContent).toContain('ALL PERFECT');
+  });
+
   it("awards NEW RECORD only against the kid's OWN previous best", () => {
     const up = render(tally({ perfect: 5 }), { accPct: 80, priorBestPct: 60 });
     expect((up.dom.resBadges as HTMLElement).textContent).toContain('resNewRecord');
