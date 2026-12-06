@@ -87,10 +87,22 @@ function topLevelKeys(body: string): Set<string> {
   return out;
 }
 
-/** Locate the module that exports `createFactory`. */
+/** Locate the module that exports `createFactory`, with the source of its
+ *  whole family: `result-card` plus `result-card-types`, `result-card-judge`…
+ *  A large module is split into parts that share its name as a prefix; the
+ *  `*Dom` interface then lives in one part and the reads in others, so the
+ *  audit has to see them together or it would pass by finding nothing. */
 function moduleFor(factory: string): [string, string] | null {
   for (const [name, src] of sources) {
-    if (src.includes(`export function create${factory}`)) return [name, src];
+    if (!src.includes(`export function create${factory}`)) continue;
+    const family = [...sources].filter(([n]) => n !== name && n.startsWith(name + '-'));
+    // A part that exports its own top-level factory wired from a shell is a
+    // module in its own right (`cloud-sync-ui` next to `cloud-sync`), audited
+    // at its own call site, not folded into its neighbour.
+    const parts = family.filter(
+      ([, s]) => !/export interface \w*Dom \{/.test(s) || !/export function create\w+\(/.test(s)
+    );
+    return [name, [src, ...parts.map(([, s]) => s)].join('\n')];
   }
   return null;
 }
