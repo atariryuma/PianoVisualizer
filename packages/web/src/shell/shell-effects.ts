@@ -18,7 +18,7 @@ export interface ShellEffectsDeps {
   /** practice forward-declared in shell — getter so the bg / particle
    *  effects can be built before the practice cluster. */
   getPractice: () => any;
-  perfTier: number;
+  perfTier: string;
   /** Live screen geometry — read at fire time. */
   getScreen: () => { W: number; H: number };
   /** Bg-stars are seeded by the canvas-resize pipeline; getter is null
@@ -73,7 +73,7 @@ export function createShellEffects(deps: ShellEffectsDeps): ShellEffects {
     perfTier: deps.perfTier,
     // a11y: honor the OS reduced-motion preference on the canvas visualizer.
     reducedMotion: pianoCore.prefersReducedMotion?.() ?? false,
-  } as any);
+  });
 
   const _themeColors = () => config.THEMES[state.currentTheme].colors;
   const _bgOpts = (time: number) => ({

@@ -117,5 +117,5 @@ export function createShellDevMode(deps: ShellDevModeDeps): void {
     getEnergy: deps.getEnergy,
     renderFrame: deps.renderFrame,
     audioInit: deps.audioInit,
-  } as any);
+  });
 }

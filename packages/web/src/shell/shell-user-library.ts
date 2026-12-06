@@ -155,7 +155,7 @@ export function createShellUserLibrary(deps: ShellUserLibraryDeps): ShellUserLib
     sha256Hex,
     findBundledFile,
     onChanged: () => deps.onLibraryChanged?.(),
-  } as any);
+  });
 
   let ONLINE_LIBRARY: any[] = [];
 

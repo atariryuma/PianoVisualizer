@@ -23,7 +23,9 @@ import {
   type JudgeErrorRing,
   type JudgeStrictness,
   type InputSourcePref,
+  type PracticeProgress,
 } from '@piano/core';
+import type { ResultSnapshot } from './result-card-types';
 
 /** Persisted user preferences. Keys mirror legacy-app.js's PrefsShape
  *  JSDoc typedef. */
@@ -95,6 +97,30 @@ export function createInitialPrefs(): InitialPrefs {
  *  are pre-flagged hit at section start so the cursor auto-skips them. */
 export type PracticeHandFilter = 'L' | 'R' | null;
 
+/** One note of the running section, as every practice module sees it: what
+ *  the section builder writes (`section-notes.ts`) plus the flags the tick,
+ *  the scoring and the lane set while the section plays. Each of those
+ *  modules declares the slice it needs; this is the union they are all
+ *  views of, so the shell can hand `practice` to any of them unchanged. */
+export interface PracticeSectionNote {
+  hand: string;
+  midi: number;
+  timeSec: number;
+  durSec: number;
+  timeMs: number;
+  durMs: number;
+  measureIdx: number;
+  inBarQuarters: number;
+  cursorJump?: boolean;
+  hit?: boolean;
+  missed?: boolean;
+  _filtered?: boolean;
+  replayCount?: number;
+  _lastClusterAttackMs?: number;
+  holdStartMs?: number;
+  hitFxMs?: number;
+}
+
 /** Practice-mode session state. Superset of @piano/core's
  *  PracticeState (which is a slim subset for the pure scoring
  *  reducers); the shell adds the UI fields below. */
@@ -125,8 +151,7 @@ export interface InitialPracticeState {
   /** Single audio-clock reference — locks visuals to Tone.js scheduled
    *  events. elapsed_ms = (Tone.now() - startAudioTime) * 1000. */
   startAudioTime: number;
-  /** [{hand, midi, timeMs, durMs, hit, missed}, ...] */
-  sectionNotes: unknown[];
+  sectionNotes: PracticeSectionNote[];
   currentNoteIdx: number;
   hits: number;
   misses: number;
@@ -151,7 +176,7 @@ export interface InitialPracticeState {
    *  段は品質のみを持つので、方向はこのリングと集計統計だけが持つ。
    *  スナップショットには載らない描画専用の状態。 */
   judgeErrors: JudgeErrorRing;
-  pendingHolds: Map<number, unknown>;
+  pendingHolds: Map<number, PracticeSectionNote>;
   sectionCombo: number;
   sectionBestCombo: number;
   handFilter: PracticeHandFilter;
@@ -160,7 +185,8 @@ export interface InitialPracticeState {
    *  AudioContext.outputLatency, or from the user's saved override
    *  (prefs.audioOffsetMs) if they've adjusted the slider. */
   audioOffsetMs: number;
-  progress: unknown;
+  /** The persisted progress document; null until it has been loaded. */
+  progress: PracticeProgress | null;
   _completing: boolean;
   /** セクション完了の 600ms 猶予タイマー。practice-tick が arm、
    *  practice-flow（quit）と start-practice-section（再入）が回収する。
@@ -172,12 +198,10 @@ export interface InitialPracticeState {
    *  transition mid-session, and so TypeScript doesn't complain when
    *  the read sites under JSDoc check this field. */
   _sectionTargetCount?: number;
-  /** Last-result snapshot stashed by result-card. Same hidden-class /
-   *  optional-read rationale as `_sectionTargetCount`. The shape mirrors
-   *  result-card.ts internal layout but is left loose here because the
-   *  shell reads multiple slices (mode, secId, stars, accuracy, ...)
-   *  from different code paths. */
-  _lastResult?: Record<string, unknown> | null;
+  /** Last-result snapshot stashed by result-card, so the card can repaint
+   *  on a language change without scoring again. Declared (as null) from the
+   *  start: same hidden-class rationale as `_sectionTargetCount`. */
+  _lastResult: ResultSnapshot | null;
 }
 
 /** Build the cold-start practice state. The `audioOffsetMs` arg lets
@@ -214,5 +238,6 @@ export function createInitialPractice(audioOffsetMs: number): InitialPracticeSta
     _completing: false,
     _completionTimer: null,
     _lastProgUpdate: 0,
+    _lastResult: null,
   };
 }

@@ -211,7 +211,7 @@ export function createShellPractice(deps: ShellPracticeDeps): ShellPractice {
     sectionBannerEl: dom.sectionBanner,
     sectionBannerHintEl: dom.sectionBannerHint,
     t,
-  } as any);
+  });
 
   // MIDI → key x, so per-note effects + verdict chips land under the pressed
   // key (shared by scoring hits and the practice-tick's auto-miss chip).
@@ -254,7 +254,7 @@ export function createShellPractice(deps: ShellPracticeDeps): ShellPractice {
     t,
     midiToName,
     remoteLog: deps.remoteLog,
-  } as any);
+  });
 
   const _practiceProgress = PracticeProgress.createPracticeProgress({
     storage: deps.prefsStore,
@@ -265,7 +265,7 @@ export function createShellPractice(deps: ShellPracticeDeps): ShellPractice {
       formatDateKey: PianoCore.formatDateKey,
     },
     practice,
-  } as any);
+  });
 
   const _practiceToneAudio = PracticeToneAudio.createPracticeToneAudio({
     Tone: deps.Tone,
@@ -284,7 +284,7 @@ export function createShellPractice(deps: ShellPracticeDeps): ShellPractice {
       backing: prefs.volBacking,
       metronome: prefs.volMetronome,
     }),
-  } as any);
+  });
 
   // Hot-path notation cache — refreshed on langchange / noteNaming change so
   // the per-frame lane draw doesn't re-evaluate the prefs ternary 25× per frame.
@@ -465,7 +465,7 @@ export function createShellPractice(deps: ShellPracticeDeps): ShellPractice {
     // them on the song panel with a dead button.
     onNoPlayableNotes: (handFilter: 'L' | 'R' | null) =>
       alert(t(handFilter ? 'noPlayableNotesHand' : 'noPlayableNotes')),
-  } as any);
+  });
 
   const startPracticeSection = async (sectionIdx: number, opts?: { lapLead?: boolean }) => {
     await _startPracticeSection(sectionIdx, opts);
@@ -537,7 +537,7 @@ export function createShellPractice(deps: ShellPracticeDeps): ShellPractice {
     remoteLogEnabled: deps.remoteLogEnabled,
     remoteLog: deps.remoteLog,
     noteStateLabel: n_state,
-  } as any);
+  });
 
   return {
     practice,

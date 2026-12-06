@@ -8,12 +8,12 @@
 // `sessionStartTimeMs`.
 //
 // The legacy shell called this from one place (a "Reset" button) so
-// there's only one entry — `reset()`. Many fields are widened to
-// `any` because the legacy `state` bag is a shapeless grab-bag that
-// touches ~50 fields in this one function; tightening every one
-// would balloon the deps shape without changing behavior. Phase 0c.5
-// (`// @ts-check` on legacy-app.js) is the right place to harden the
-// state contract.
+// there's only one entry — `reset()`. `SessionResetState` lists every
+// field it writes, so the shell hands over the real game state with no
+// cast and a renamed or retyped field fails the type check here instead
+// of leaving a stale value behind after a reset.
+
+import type { RecentPitchEntry } from '../shell/core-opts';
 
 export interface SessionResetCoreReducers {
   resetQualityHistoryState(state: unknown): void;
@@ -49,12 +49,60 @@ export interface SessionResetMidiState {
   sustainOn: boolean;
 }
 
+/** The slice of the game state a reset writes. */
+export interface SessionResetState {
+  flow: number;
+  combo: number;
+  bestCombo: number;
+  currentStage: number;
+  pitchStability: number;
+  centroidHistory: number[];
+  rhythmScore: number;
+  dynamicsScore: number;
+  stabilityScore: number;
+  qualityScore: number;
+  displayedQualityScore: number;
+  growthScore: number;
+  qualityHistory: { timeMs: number; score: number }[];
+  completedQuests: string[];
+  activeQuestId: string | null;
+  lastQuestCheckMs: number;
+  currentEncouragementTier: number;
+  lastEncouragementTimeMs: number;
+  encouragementHideTimeMs: number;
+  lastGoodNoteTimeMs: number;
+  lastSilenceStartMs: number;
+  lastPitchSemitones: number | null;
+  peakFlow: number;
+  sessionStartTimeMs: number;
+  lastNoteTimeMs: number;
+  lastDetectedNote: string;
+  sessionState: 'waiting' | 'warmup' | 'performing';
+  sessionConfidence: number;
+  sessionPianoCount: number;
+  sessionRingHead: number;
+  sessionRingTail: number;
+  sessionRingSize: number;
+  feedbackGood: string;
+  feedbackNext: string;
+  goalWindowStartMs: number;
+  goalCelebrateUntilMs: number;
+  goalCompletedCount: number;
+  spectralFluxHistory: number[];
+  prevSpectrum: Float32Array | null;
+  lastOnsetTimeMs: number;
+  smoothEnergy: number;
+  recentPitches: RecentPitchEntry[] | null;
+  agcVoiceRejectCount: number;
+  comboDecayAccum: number;
+  lastNoisePenaltyMs: number;
+  glowPulseIntensity: number;
+  shimmerPhase: number;
+}
+
 export interface SessionResetRefs {
-  /** `state` bag (legacy big-bag). */
-  state: Record<string, unknown> & {
-    completedQuests: { length: number };
-    sessionStartTimeMs: number;
-  };
+  /** The game state; `reset()` writes the fields listed in the type. */
+  state: SessionResetState;
   /** Quest-tracker state object owned by @piano/core. */
   questState: { completedIds: unknown };
   /** Encouragement state object owned by @piano/core. */
@@ -93,10 +141,7 @@ export function createSessionReset(deps: SessionResetDeps): SessionReset {
   return {
     reset() {
       const r = deps.refs;
-      const s = r.state as Record<string, unknown> & {
-        completedQuests: unknown[] & { length: number };
-        sessionStartTimeMs: number;
-      };
+      const s = r.state;
 
       // ── 1. Numeric / scoring scalars ────────────────────────────
       s.flow = 0;

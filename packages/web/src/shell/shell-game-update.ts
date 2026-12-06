@@ -33,9 +33,8 @@ import * as CoreOpts from './core-opts';
 
 export interface ShellGameUpdateDeps {
   state: InitialGameState;
-  /** practice / midiInput forward-declared in the shell — getter access. */
+  /** practice is forward-declared in the shell — getter access. */
   getPractice: () => any;
-  getMidiInput: () => any;
   /** Is MIDI the input that drives scoring + visuals? (ShellMidi.isMidiActive) */
   isMidiActive: () => boolean;
   config: PianoConfig;
@@ -190,7 +189,7 @@ export function createShellGameUpdate(deps: ShellGameUpdateDeps): ShellGameUpdat
     getScreen: deps.getScreen,
     setTimeout: (fn: () => void, ms: number) => setTimeout(fn, ms),
     toastHideMs: 2600,
-  } as any);
+  });
   const updateQuestState = (timeMs: number) => _questStateUpdate.tick(timeMs);
 
   // ── Quality scoring ──
@@ -220,7 +219,7 @@ export function createShellGameUpdate(deps: ShellGameUpdateDeps): ShellGameUpdat
     },
     qualityScoreEl: dom.qualityScore,
     t,
-  } as any);
+  });
   const updateQualityScores = (timeMs: number) => _qualityUpdate.tick(timeMs);
 
   // ── Software AGC ──
@@ -252,7 +251,7 @@ export function createShellGameUpdate(deps: ShellGameUpdateDeps): ShellGameUpdat
     flowFillEl: dom.flowFill,
     t,
     triggerEffect: deps.triggerEffect,
-  } as any);
+  });
   const updateHUD = (timeMs: number) => _hudUpdate.tick(timeMs);
 
   const _debugOverlay = HudUpdate.createDebugOverlay({
@@ -260,14 +259,13 @@ export function createShellGameUpdate(deps: ShellGameUpdateDeps): ShellGameUpdat
     overlayEl: dom.debugOverlay,
     tuning: { onsetGateDurationMs: deps.config.ONSET_GATE_DURATION_MS },
     now: () => performance.now(),
-  } as any);
+  });
   const updateDebugOverlay = () => _debugOverlay.tick();
 
   // ── Game state — 4-layer architecture (v9) ──
   const _gameStateDeps = GameStateUpdate.buildGameStateUpdateDeps({
     state,
     getPractice: deps.getPractice,
-    getMidiInput: deps.getMidiInput,
     isMidiActive: deps.isMidiActive,
     getPitchMedianFrames: () => CoreOpts.PITCH_MEDIAN_FRAMES,
     config: deps.config,
@@ -295,7 +293,7 @@ export function createShellGameUpdate(deps: ShellGameUpdateDeps): ShellGameUpdat
     stageLabelText: deps.stageLabel,
     remoteLogEnabled: deps.remoteLogEnabled,
     remoteLog: deps.remoteLog,
-  } as any);
+  });
   const updateGameState = (timeMs: number, dt: number, pitchResult: any) =>
     GameStateUpdate.updateGameState(timeMs, dt, pitchResult, _gameStateDeps);
   const updateGameStateWithoutMic = (

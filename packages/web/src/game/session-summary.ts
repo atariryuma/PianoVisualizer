@@ -84,7 +84,12 @@ export interface SessionSummaryDeps {
   /** i18n translator. */
   t(key: string, vars?: Record<string, string | number>): string;
   /** HiDPI canvas setup helper. */
-  setupHiDPICanvas(canvas: HTMLCanvasElement, w: number, h: number): CanvasRenderingContext2D;
+  /** null when the browser refuses a 2D context; the chart is skipped. */
+  setupHiDPICanvas(
+    canvas: HTMLCanvasElement,
+    w: number,
+    h: number
+  ): CanvasRenderingContext2D | null;
 }
 
 export interface SessionSummary {
@@ -222,7 +227,10 @@ export function drawRadarChart(
   values: number[]
 ): void {
   const size = 200;
-  const c = deps.setupHiDPICanvas(canvas, size, size);
+  const ctx = deps.setupHiDPICanvas(canvas, size, size);
+  if (!ctx) return;
+  // A fresh binding: the helpers below close over it.
+  const c: CanvasRenderingContext2D = ctx;
 
   const cx = size / 2;
   const cy = size / 2;

@@ -31,12 +31,13 @@
 // savePracticeProgress, songProg, recordPracticeDay) become 1-line
 // forwarders.
 
-/** @piano/core PracticeProgress / StreakOptions surface — declared
- *  here as `unknown`-ish opaques so the module compiles without
- *  pulling the full PianoCore type graph. The shell's wire-up casts
- *  through `any` to bridge to PianoCore's typed values. */
-export type PracticeProgressData = Record<string, unknown>;
-export type SongProgressData = Record<string, unknown>;
+import type { PracticeProgress as CoreProgress, SongProgress } from '@piano/core';
+
+/** The persisted document and its per-song slice, as @piano/core defines
+ *  them. (These were opaque records once, which made the shell cast every
+ *  PianoCore function it handed in.) */
+export type PracticeProgressData = CoreProgress;
+export type SongProgressData = SongProgress;
 
 export interface StreakOptions {
   maxDays: number;

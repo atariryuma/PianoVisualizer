@@ -163,7 +163,7 @@ export function createShellUi(deps: ShellUiDeps): ShellUi {
     requestWakeLock: () => deps.requestWakeLock(),
     startMidiAutoRescan: deps.startMidiAutoRescan,
     rescanMidi: deps.rescanMidi,
-  } as any);
+  });
 
   const showHitChip = (kind: string, text: string, xPx?: number, yPx?: number, channel?: string) =>
     _introHintUi.showHitChip(kind, text, xPx, yPx, channel);
@@ -593,7 +593,7 @@ export function createShellUi(deps: ShellUiDeps): ShellUi {
       const currentId = (current && typeof current === 'object' && current.id) || '';
       return _journal.pickStretchSong(currentId);
     },
-  } as any);
+  });
 
   // resStretch click — jump to the suggested stretch song, OR (endgame) route
   // to "add more songs" when every touched song is maxed out. selectSong closes
@@ -641,7 +641,7 @@ export function createShellUi(deps: ShellUiDeps): ShellUi {
     songProg: deps.songProg,
     t,
     dateKey: deps.dateKey,
-  } as any);
+  });
   const renderSongPanel = _songPanelRender.render;
 
   // ── Song-panel controls (back button, ghost / metronome / full-song toggles) ──
@@ -660,7 +660,7 @@ export function createShellUi(deps: ShellUiDeps): ShellUi {
     // Thunked so the placeholder-then-reassigned `returnToTitle` reads its
     // live binding at click time (after createPracticeFlow runs below).
     returnToTitle: () => _returnToTitle(),
-  } as any);
+  });
 
   // ── Boot — song-start button (▶ Practice) ──
   let _selectSong: any = null;
@@ -674,7 +674,7 @@ export function createShellUi(deps: ShellUiDeps): ShellUi {
     alertAudioInitError: (e: unknown) => _introHintUi.alertAudioInitError(e),
     startPracticeSection: deps.startPracticeSection,
     songPanel: dom.songPanel,
-  } as any);
+  });
 
   // ── SelectSong ──
   _selectSong = SelectSong.createSelectSong({
@@ -738,7 +738,7 @@ export function createShellUi(deps: ShellUiDeps): ShellUi {
     },
     loadCurrentScore: deps.loadCurrentScore,
     remoteLogEnabled: deps.remoteLogEnabled,
-  } as any);
+  });
   const selectSong = (songId: string) => {
     _selectSong.selectSong(songId);
     _journal.paintSectionBannerHint(songId);
@@ -779,7 +779,6 @@ export function createShellUi(deps: ShellUiDeps): ShellUi {
     state: deps.state,
     midiState: deps.midiState,
     getCurrentSong: deps.getCurrentSong,
-    songProg: deps.songProg,
     startPracticeSection: deps.startPracticeSection,
     renderSongPanel,
     stopPracticeAudio: deps.stopPracticeAudio,
@@ -797,7 +796,7 @@ export function createShellUi(deps: ShellUiDeps): ShellUi {
     // J4/J6: recap + continue-button refresh on every return-to-title path.
     onReturnedToTitle,
     t,
-  } as any);
+  });
   _returnToTitle = _practiceFlow.returnToTitle;
 
   return {
@@ -845,7 +844,7 @@ export function createShellUi(deps: ShellUiDeps): ShellUi {
         initBgStars: deps.initBgStars,
         loop: deps.loop,
         alertAudioInitError: (e: unknown) => _introHintUi.alertAudioInitError(e),
-      } as any);
+      });
     },
   };
 }

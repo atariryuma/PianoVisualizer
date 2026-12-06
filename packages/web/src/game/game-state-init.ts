@@ -18,6 +18,7 @@
 // hot path.
 
 import type { RecentPitchEntry } from '../shell/core-opts';
+import type { SessionSummarySnapshot } from './session-summary';
 
 /** Mirror of the legacy GameStateShape declared in legacy-app.js's
  *  JSDoc typedef. Kept loose (`Record<string, unknown>`-shaped) so
@@ -100,7 +101,8 @@ export interface InitialGameState {
   qualityScore: number;
   displayedQualityScore: number;
   growthScore: number;
-  qualityHistory: number[];
+  /** Growth-trend ring written by quality-update. */
+  qualityHistory: { timeMs: number; score: number }[];
   feedbackGood: string;
   feedbackNext: string;
   lastScoreUpdateMs: number;
@@ -162,7 +164,7 @@ export interface InitialGameState {
   micPermissionFailed: boolean;
   micIntentionallySkipped: boolean;
   lastIntroDiag: (() => void) | null;
-  _lastSummary: unknown;
+  _lastSummary: SessionSummarySnapshot | null;
 }
 
 /** Build the initial game state. Returns a fresh object every call —

@@ -298,7 +298,12 @@ export interface ResultCardDeps {
    *  partial-DOM tests / older shells degrade to silence. */
   playSongClear?(): void;
   /** HiDPI canvas setup helper. */
-  setupHiDPICanvas(canvas: HTMLCanvasElement, w: number, h: number): CanvasRenderingContext2D;
+  /** null when the browser refuses a 2D context; callers skip the drawing. */
+  setupHiDPICanvas(
+    canvas: HTMLCanvasElement,
+    w: number,
+    h: number
+  ): CanvasRenderingContext2D | null;
   /** [0..1] clamp helper (PianoCore.clamp01). */
   clamp01(v: number): number;
   /** i18n translator. */

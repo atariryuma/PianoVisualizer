@@ -40,14 +40,20 @@ Guards now in place, in order of preference:
    `createSettingsPanel` immediately surfaced two real type errors it had been
    hiding, and again later: after `getNativeAudioLatencyMs` became async, the
    only reason the sync consumer still compiled was the `as any` at
-   `createStartPracticeSection`. The remaining ~28 are known debt.
+   `createStartPracticeSection`. The last 29 were removed on 2026-12-06 and the
+   audit now fails on a new one. That pass found: two arguments no module read
+   (`getMidiInput` to the game-state deps, `songProg` to the practice flow), a
+   performance tier declared as a number while it is a name, state fields typed
+   `unknown` (`sectionNotes`, `progress`, `_lastSummary`), and two charts (the
+   growth chart, the session radar) that would have thrown if the browser
+   refused a 2D context.
 
-**Known gap, deliberately deferred.** The reason `} as any)` is tempting at all
-is that `DomBag` types every entry as `HTMLElement`, so any module needing an
-`HTMLInputElement` must cast — and `shell-settings` still hand-remaps 8
-non-identity-named fields, so "just spread the bag" cannot yet be the mechanical
-rule everywhere. The deep fix is to declare real element types in `DomBag` (one
-cast inside `createDomBag`) and rename those 8 module fields to the bag's ids;
-then every call site is literally `dom: DOM`, with the compiler — not a
-regex-based test — giving the guarantee. That is a 29-call-site change and wants
-its own pass.
+**Known gap, deliberately deferred.** `dom:` is still cast on its own at many
+call sites (`pickDom(...) as any`), because `DomBag` types every entry as
+`HTMLElement`, so any module needing an `HTMLInputElement` must cast — and
+`shell-settings` still hand-remaps 8 non-identity-named fields, so "just spread
+the bag" cannot yet be the mechanical rule everywhere. The deep fix is to
+declare real element types in `DomBag` (one cast inside `createDomBag`) and
+rename those 8 module fields to the bag's ids; then every call site is literally
+`dom: DOM`, with the compiler — not a regex-based test — giving the guarantee.
+That touches every call site and wants its own pass.

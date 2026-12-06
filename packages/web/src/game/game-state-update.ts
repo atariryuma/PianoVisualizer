@@ -49,7 +49,7 @@ export interface GameStateRef {
   // pitch median ring + adaptive floor
   // R2-3: `{ hz, t }` エントリ — 読む側（practice-scoring の
   // medianRecentPitch）が直近 150ms に時間フィルタするための時刻付き。
-  recentPitches?: RecentPitchEntry[];
+  recentPitches?: RecentPitchEntry[] | null;
   adaptiveSilenceRms?: number | null;
   lastOnsetTimeMs: number;
   // debug snapshots

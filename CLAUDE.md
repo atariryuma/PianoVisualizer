@@ -69,9 +69,9 @@ suites, and the Vite web build.
 `shell-bootstrap.ts` are zero `any` references. Across
 `packages/web/src/shell/shell-*.ts` the count is 235 (down from 331 — ~29%
 reduction). The remaining `any`s are mostly factory result pass-throughs
-(`Tone: any`, `osmdAdapter: any`, `audioScheduler: any`) and the `} as any);`
-escape hatches at ~25 createXxx() call sites; tightening those requires
-coordinated edits across each upstream factory's deps interface.
+(`Tone: any`, `osmdAdapter: any`, `audioScheduler: any`) and single-property
+casts. The whole-object `} as any);` casts at createXxx() call sites are gone
+(2026-12-06; `dom-wiring.test.ts` keeps it at zero).
 
 ```text
 piano-visualizer/
@@ -129,10 +129,12 @@ control compiles, ships, passes unit tests, and is inert on the device.
 - **Spread the bag**: `dom: { ...DOM, ...renamedOnly }`.
 - **Don't mark a shipped control optional.** Use `x: HTMLElement | null`
   (required, nullable), not `x?:`.
-- **Remove `} as any)` rather than add to it.** It disables deps type-checking
-  and has hidden real bugs twice. About 29 remain as known debt.
-- Known gap: `DomBag` types every entry as `HTMLElement`; the deep fix (real
-  element types, every call site `dom: DOM`) is a 29-call-site pass.
+- **Never cast a whole deps object (`} as any)`).** It disables deps
+  type-checking and hid real bugs every time one was removed. There are none
+  left and the audit fails on a new one; cast one property if you must.
+- Known gap: `DomBag` types every entry as `HTMLElement`, so `dom:` is still
+  cast per call site (`pickDom(...) as any`); the deep fix is real element types
+  in `DomBag` and every call site `dom: DOM`.
 
 Background:
 [`docs/architecture/dom-wiring.md`](docs/architecture/dom-wiring.md).
