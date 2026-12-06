@@ -1,0 +1,415 @@
+/* Settings panel — consolidates theme, synesthesia, audio calibration,
+       MIDI controls, and debug toggle. Opened via the ⚙ button in the top-right. */
+/* 44×44 — the iOS HIG minimum touch target. Was 32×32, which is small
+   enough that a finger centred on the glyph lands partly outside the
+   element and the tap silently does nothing (this cluster also sits right
+   next to the screen edge, where there is no room to recover). Every
+   frequently-tapped control in this file is held to the same floor. */
+#settingsBtn {
+  width: var(--tap-min);
+  height: var(--tap-min);
+  border: none;
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 20px;
+  line-height: var(--tap-min);
+  text-align: center;
+  transition:
+    background 0.3s,
+    transform 0.3s;
+  -webkit-tap-highlight-color: transparent;
+  padding: 0;
+  color: #fff;
+}
+
+#settingsBtn:hover,
+#settingsBtn:active {
+  background: rgba(255, 255, 255, 0.25);
+  transform: rotate(90deg);
+}
+
+#settingsPanel {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(8, 8, 16, 0.78);
+  backdrop-filter: blur(4px);
+}
+
+#settingsPanel.visible {
+  display: flex;
+}
+
+.settings-card {
+  background: var(--c-surface);
+  border: 1px solid var(--c-border-subtle);
+  border-radius: var(--r-xl);
+  padding: var(--sp-6);
+  width: 92vw;
+  max-width: 480px;
+  max-height: 88vh;
+  overflow-y: auto;
+  color: var(--c-text-primary);
+  box-shadow: var(--shadow-lift);
+  backdrop-filter: blur(20px);
+}
+
+.settings-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--sp-5);
+}
+
+.settings-title {
+  font-family: var(--font-display);
+  font-size: var(--fs-xl);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+
+.settings-close {
+  width: 36px;
+  height: 36px;
+  border: none;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--c-text-primary);
+  border-radius: 50%;
+  font-size: 18px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background var(--t-fast) var(--ease-out);
+}
+.settings-close:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+/* Each settings group is now a soft card so the panel doesn't feel
+       like a flat 2010s admin form. Cards group related controls and
+       give the eye a clear scan rhythm. */
+.settings-section {
+  margin-bottom: var(--sp-3);
+  padding: var(--sp-4);
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--c-border-subtle);
+  border-radius: var(--r-lg);
+}
+
+.settings-section-label {
+  font-size: var(--fs-sm);
+  color: var(--c-text-secondary);
+  margin-bottom: var(--sp-3);
+  letter-spacing: 0.04em;
+  font-weight: 500;
+}
+
+.settings-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-1) 0;
+  flex-wrap: wrap;
+}
+
+/* 3-way segment toggle (note-name notation). Same chrome family as
+   .settings-btn, joined into one pill. */
+.settings-seg {
+  display: inline-flex;
+  border: 1px solid var(--c-border-subtle);
+  border-radius: var(--r-pill);
+  overflow: hidden;
+  margin-left: auto;
+}
+.settings-seg-btn {
+  background: transparent;
+  border: none;
+  color: var(--c-text-secondary);
+  font-size: 0.8rem;
+  font-family: inherit;
+  padding: 6px 12px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background var(--t-fast) var(--ease-out),
+    color var(--t-fast) var(--ease-out);
+}
+.settings-seg-btn + .settings-seg-btn {
+  border-left: 1px solid var(--c-border-subtle);
+}
+.settings-seg-btn.active {
+  background: rgba(140, 100, 255, 0.35);
+  color: var(--c-text-primary);
+}
+
+/* About / privacy line at the bottom of the panel — quiet metadata. */
+.settings-about {
+  margin-top: var(--sp-2);
+  padding-top: var(--sp-2);
+  border-top: 1px solid var(--c-border-subtle);
+  font-size: 0.72rem;
+  line-height: 1.6;
+  color: var(--c-text-muted);
+}
+
+.settings-theme-row {
+  display: flex;
+  gap: var(--sp-3);
+  align-items: center;
+}
+
+.settings-theme-row .theme-dot {
+  margin: 0;
+}
+
+.settings-slider-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.settings-slider-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--fs-sm);
+}
+
+.settings-slider-label .val {
+  font-variant-numeric: tabular-nums;
+  color: var(--c-accent-cyan);
+  font-weight: 500;
+}
+
+/* Slider — painted here, driven by slider-control.ts. There is no native
+   range chrome left: `-webkit-appearance: none` plus track/thumb pseudo-elements
+   is what forced the code to GUESS where the browser had drawn the thumb, and
+   every mismatch between that guess and the paint showed up on device as "I
+   tapped where I meant and nothing moved". The thumb below is positioned by the
+   same expression the hit-test uses, so the two cannot disagree. */
+.slider-wrap {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: var(--tap-min);
+  /* Overshoot above the floor, via `.tap-bleed`. Capped by the row rhythm: a
+     bleed larger than half the vertical gap between two stacked sliders puts
+     them in one hit strip, resolved by DOM order. `.settings-slider-row` stacks
+     on `--sp-2` plus a `--fs-sm` label ≈ 24 px, so 10 px keeps a margin.
+     `.opt-toggle` sets none — its rows are ~38 px apart and already share a
+     column, so any overshoot there would start trading taps between rows. */
+  --tap-bleed: 10px;
+  /* The gesture is ours; the browser must not claim the finger for a pan. */
+  touch-action: none;
+}
+
+/* The touch area comes from `.tap-bleed` (see the touch-target block at the end
+   of this file). 44 px is the HIG floor, and a floor is not enough for a control
+   whose only visual cue is a 6 px line and a 28 px dot: a finger hides what it
+   is aiming at, so people press high, and the device trace caught exactly that —
+   presses landing on the "100 %" read-out in the label row above (`target=val`,
+   `target=volBackingVal`) with nothing under them. Material asks 48 dp for the
+   same reason. */
+
+/* The input stays for the VALUE and for keyboard / VoiceOver — visually hidden,
+   not display:none, so it remains focusable and announced.
+   Scoped to `.slider-wrap >`, which only exists once `installSlider` has run:
+   an input that was never upgraded then still shows its native chrome and works,
+   instead of being invisible AND inert. CSS must not assume the JS ran. */
+.slider-wrap > .settings-slider {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+  /* No `appearance: none` — resetting the chrome of an element that is fully
+     transparent and out of hit-testing does nothing. It is also the property
+     that made earlier versions guess where the thumb had been drawn. */
+}
+
+.slider-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 6px;
+  transform: translateY(-50%);
+  border-radius: var(--r-pill);
+  background: rgba(108, 224, 255, 0.14);
+  overflow: hidden;
+}
+
+.slider-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  /* Same expression as the thumb's `left`, same variable — the fill ends
+     exactly under the thumb's centre at every value, including the ends. */
+  width: calc(var(--thumb-px, 28px) / 2 + var(--slider-f, 0) * (100% - var(--thumb-px, 28px)));
+  background: linear-gradient(90deg, rgba(108, 224, 255, 0.55), rgba(108, 224, 255, 0.85));
+}
+
+.slider-thumb {
+  position: absolute;
+  top: 50%;
+  /* Position from the fraction slider-control.ts publishes on the wrap. Both
+     this and .slider-fill read the SAME variable with the SAME expression, and
+     it is the expression valueAtX() inverts — paint and hit-test cannot drift. */
+  left: calc(var(--thumb-px, 28px) / 2 + var(--slider-f, 0) * (100% - var(--thumb-px, 28px)));
+  width: var(--thumb-px, 28px);
+  height: var(--thumb-px, 28px);
+  /* Pull back by half so the box centres on the `left` the JS sets. Derived,
+     not 14: the two must move together or the paint and the hit-test disagree. */
+  margin: calc(var(--thumb-px, 28px) / -2) 0 0 calc(var(--thumb-px, 28px) / -2);
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #fff, var(--c-accent-cyan) 70%);
+  box-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.35),
+    0 0 0 4px rgba(108, 224, 255, 0.2);
+  pointer-events: none;
+}
+
+/* Press feedback. Without it a press that lands correctly is indistinguishable
+   from one that misses — the player has no way to learn where the control is. */
+.slider-wrap.is-dragging .slider-thumb {
+  transform: scale(1.15);
+}
+
+/* Keyboard focus has to be visible on the painted control, since the element
+   that actually receives focus is the hidden input. */
+.slider-wrap:focus-within .slider-thumb {
+  box-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.35),
+    0 0 0 6px rgba(108, 224, 255, 0.45);
+}
+
+.settings-latency-info {
+  font-size: var(--fs-xs);
+  color: rgba(180, 220, 255, 0.85);
+  margin-top: 2px;
+  letter-spacing: 0.02em;
+}
+
+.settings-latency-info:empty {
+  display: none;
+}
+
+/* "Can't be measured here" is a call to action, not a reading — warmer tint so
+   it reads as guidance rather than as a number. */
+.settings-latency-info.is-unmeasurable {
+  color: rgba(255, 214, 150, 0.9);
+  line-height: 1.45;
+}
+
+.settings-help {
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.45);
+  margin-top: 4px;
+  line-height: 1.4;
+}
+
+.settings-btn {
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #e8e0ff;
+  cursor: pointer;
+  font-size: 0.85rem;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.settings-btn:active {
+  transform: scale(0.97);
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.settings-btn.danger {
+  border-color: rgba(255, 130, 150, 0.35);
+  color: rgba(255, 200, 210, 0.95);
+}
+
+.settings-input-status {
+  padding: 8px 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 10px;
+  font-size: 0.85rem;
+  color: rgba(200, 220, 255, 0.9);
+  flex: 1;
+}
+
+#questDisplay {
+  position: fixed;
+  /* Row 3 — below #playTime (see the stack tokens in :root). */
+  top: var(--stack-row3);
+  right: 16px;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+  transition: opacity 0.5s;
+  opacity: 0;
+  pointer-events: none;
+}
+
+#questDisplay.visible {
+  opacity: 1;
+}
+
+.quest-dots {
+  display: flex;
+  gap: 4px;
+}
+
+.quest-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  transition:
+    background 0.5s,
+    border-color 0.5s,
+    box-shadow 0.5s,
+    transform 0.5s;
+}
+
+.quest-dot.done {
+  background: #ffd700;
+  border-color: #ffaa00;
+  box-shadow: 0 0 6px rgba(255, 215, 0, 0.6);
+}
+
+.quest-dot.current {
+  border-color: rgba(255, 255, 255, 0.6);
+  animation: dotPulse 1.5s ease-in-out infinite;
+}
+
+@keyframes dotPulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+
+  50% {
+    transform: scale(1.3);
+    opacity: 1;
+  }
+}
+
+.quest-label {
+  font-size: 0.7rem;
+  color: rgba(255, 255, 255, 0.5);
+  text-align: right;
+  max-width: 180px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

@@ -1,0 +1,434 @@
+/* Section result overlay */
+#sectionResult {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.82);
+  pointer-events: none;
+}
+
+#sectionResult.visible {
+  display: flex;
+  pointer-events: auto;
+}
+
+.result-card {
+  background: rgba(28, 22, 46, 0.96);
+  border: 1px solid rgba(255, 200, 230, 0.25);
+  border-radius: 22px;
+  padding: 24px 28px;
+  text-align: center;
+  max-width: 380px;
+  width: 88vw;
+  max-height: 88vh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  color: #fff;
+  animation: summaryPop 0.45s ease-out;
+}
+
+.result-title {
+  font-size: 1.3rem;
+  font-weight: 300;
+  letter-spacing: 0.12em;
+  color: #ffe4f1;
+  margin-bottom: 6px;
+}
+
+.result-section-name {
+  font-size: 0.9rem;
+  color: rgba(255, 220, 230, 0.65);
+  margin-bottom: 14px;
+}
+
+.result-stars {
+  font-size: 2.6rem;
+  letter-spacing: 0.25em;
+  margin: 8px 0 14px;
+  color: #ffd57a;
+  text-shadow: 0 0 24px rgba(255, 200, 100, 0.55);
+}
+
+.result-stars .empty {
+  color: rgba(255, 255, 255, 0.15);
+  text-shadow: none;
+}
+
+.result-stat {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 0.9rem;
+}
+
+.result-stat:last-of-type {
+  border-bottom: none;
+}
+
+/* ── Result headline + badges + disclosure ─────────────────────────────
+   The card had grown to ~14 visible rows: five stat rows plus a full analytics
+   panel, with `timing %` restating what the per-tier counts already show. The
+   genre puts ONE number and a rank up front, the tier counts as a compact
+   breakdown, and the deviation analysis one step away (beatmania's Player
+   Analyze, osu!'s stats panel). This block is that hierarchy. */
+.result-headline {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: var(--sp-6);
+  margin: var(--sp-3) 0 var(--sp-2);
+}
+
+.result-headline-acc span,
+.result-headline-combo span {
+  display: block;
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.result-headline-acc span {
+  font-size: var(--fs-display);
+  color: var(--c-accent-gold-bright, #ffe27a);
+  text-shadow: 0 0 24px rgba(255, 220, 120, 0.45);
+}
+
+.result-headline-combo span {
+  font-size: var(--fs-2xl);
+  color: rgba(255, 226, 160, 0.9);
+}
+
+.result-headline-acc small,
+.result-headline-combo small {
+  display: block;
+  margin-top: 4px;
+  font-size: var(--fs-xs);
+  letter-spacing: 0.06em;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+/* Milestone chips. Celebration only — there is deliberately no negative
+   counterpart (banned-list: reward attempts and milestones, never shame). */
+.result-badges {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: var(--sp-2);
+}
+
+.result-badges:empty {
+  display: none;
+}
+
+.result-badges > span {
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 4px 10px;
+  border-radius: var(--r-pill);
+  border: 1px solid currentColor;
+}
+
+.result-badges > span.badge-fc {
+  color: #b6f5b3;
+  background: rgba(140, 255, 150, 0.12);
+}
+
+.result-badges > span.badge-ap {
+  color: #ffe26b;
+  background: rgba(255, 220, 100, 0.14);
+}
+
+.result-badges > span.badge-record {
+  color: #ffb0dc;
+  background: rgba(255, 140, 200, 0.14);
+}
+
+/* Disclosure for the analysis. A plain button so it is keyboard- and
+   screen-reader-operable; `aria-expanded` is kept in sync in result-card.ts. */
+.result-details-toggle {
+  display: block;
+  width: 100%;
+  margin: var(--sp-3) 0 0;
+  padding: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: var(--r-md);
+  color: rgba(255, 255, 255, 0.6);
+  font-family: inherit;
+  font-size: var(--fs-xs);
+  letter-spacing: 0.06em;
+  cursor: pointer;
+}
+
+.result-details-toggle:active {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.result-details {
+  text-align: left;
+  padding-top: var(--sp-2);
+}
+
+.result-details[hidden] {
+  display: none;
+}
+
+/* ── Per-note judgement breakdown (result card) ────────────────────────
+   The result used to report only rolled-up percentages, so a run that
+   produced 40 individual verdicts ended as "Timing 78%" — no breakdown, no
+   direction, nothing tying the number back to what the player had just been
+   shown note by note. This block is that missing analysis: the same tally
+   the lane HUD shows live, plus the deviation read-out that says which way
+   the playing leaned and what to change. */
+.result-judge {
+  margin: 6px 0 4px;
+  text-align: left;
+}
+
+.result-judge-title {
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  color: rgba(255, 255, 255, 0.55);
+  margin-bottom: 6px;
+}
+
+/* Proportional stacked bar — the shape of the run at a glance, before any
+   numbers are read. Segment widths are set inline as percentages. */
+.result-judge-bar {
+  display: flex;
+  height: 8px;
+  border-radius: var(--r-pill);
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.06);
+  margin-bottom: 8px;
+}
+
+.result-judge-bar > span {
+  display: block;
+  height: 100%;
+}
+
+.result-judge-rows {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font-size: 0.78rem;
+  margin-bottom: 6px;
+}
+
+/* One "PERFECT 24" pair. The label keeps the untranslated judgement
+   vocabulary; only the count changes per run. Zero counts dim rather than
+   disappear so the set of tiers stays readable as a scale. */
+.result-judge-rows > span {
+  display: inline-flex;
+  gap: 4px;
+  align-items: baseline;
+  font-variant-numeric: tabular-nums;
+}
+
+.result-judge-rows > span.is-zero {
+  opacity: 0.4;
+}
+
+.result-judge-rows > span > b {
+  font-weight: 700;
+}
+
+/* Hit-error distribution canvas — width tracks the card so the ms scale is
+   readable; the chart itself is drawn in result-card.drawErrorDistribution. */
+.result-judge-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 2px 0 4px;
+}
+
+/* Conditions the run was judged under (strictness · input). Quiet — it is
+   provenance for the numbers above, not a headline. */
+.result-judge-cond {
+  font-size: 0.7rem;
+  color: rgba(255, 255, 255, 0.4);
+  margin-top: 6px;
+  letter-spacing: 0.04em;
+}
+
+.result-judge-cond:empty {
+  display: none;
+}
+
+.result-judge-note {
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: rgba(200, 230, 255, 0.85);
+  margin: 2px 0;
+}
+
+.result-judge-note:empty {
+  display: none;
+}
+
+.result-history {
+  margin: 10px auto 4px;
+  /* 左右パディングを 0 に（縦のみ残す）→ グラフをカード内容幅いっぱいに
+     広げてモーダル幅と揃える。狭く見えていた主因は描画タイミング側で対処済み。 */
+  padding: 8px 0 4px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.result-history {
+  width: 100%;
+}
+
+.result-history canvas {
+  display: block;
+  width: 100%;
+  max-width: 340px;
+}
+
+.result-history.hidden {
+  display: none;
+}
+
+.result-msg {
+  font-size: 0.9rem;
+  color: rgba(255, 220, 240, 0.75);
+  margin: 14px 0 6px;
+  letter-spacing: 0.05em;
+}
+
+/* What a non-scored run (listen / guided) produced: the practice time it
+   credited. Deliberately quiet — it is a fact, not a verdict, and it sits where
+   the stars would be on a scored card, so it must not read as a score. */
+.result-no-score-facts {
+  font-size: 0.9rem;
+  color: rgba(215, 230, 255, 0.85);
+  background: rgba(140, 175, 255, 0.1);
+  border-radius: 8px;
+  padding: 8px 12px;
+  margin: 10px auto 4px;
+  display: inline-block;
+}
+
+/* Knowledge-of-Performance coaching line. Calm teal accent (a "look here
+   next" cue, deliberately NOT an alarming red) framed as a growth step. */
+.result-focus {
+  font-size: 0.85rem;
+  line-height: 1.4;
+  color: rgba(190, 240, 230, 0.92);
+  background: rgba(70, 200, 180, 0.1);
+  border-left: 3px solid rgba(90, 220, 200, 0.7);
+  border-radius: 6px;
+  padding: 8px 10px;
+  margin: 8px 0;
+  text-align: left;
+}
+
+/* The single stat row the focus tip is about — softly lifted so the kid's
+   eye connects the words to the number. No red, no "error" affordance. */
+.result-stat.focus-row {
+  background: rgba(90, 220, 200, 0.12);
+  border-radius: 6px;
+  padding-left: 8px;
+  padding-right: 8px;
+  font-weight: 600;
+}
+
+/* Self-assessment (SRL reflection) — a calm, optional "how did that feel?"
+   tap. No correct answer, so the buttons are neutral until chosen. */
+.result-self-assess {
+  margin: 12px 0 4px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.self-assess-prompt {
+  font-size: 0.82rem;
+  color: rgba(255, 255, 255, 0.65);
+  margin-bottom: 8px;
+}
+
+.self-assess-btns {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.self-assess-btns button {
+  flex: 1;
+  min-width: 84px;
+  padding: 8px 6px;
+  font-size: 0.82rem;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(255, 255, 255, 0.85);
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    transform 0.1s ease;
+}
+
+.self-assess-btns button:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.self-assess-btns button.chosen {
+  background: rgba(120, 200, 255, 0.22);
+  border-color: rgba(140, 210, 255, 0.85);
+  transform: translateY(-1px);
+}
+
+.self-assess-result {
+  font-size: 0.82rem;
+  line-height: 1.4;
+  color: rgba(190, 230, 255, 0.92);
+  margin-top: 10px;
+  text-align: center;
+}
+
+.result-unlock {
+  font-size: 0.85rem;
+  color: #ffd57a;
+  margin: 6px 0;
+  animation: rainbowGlow 3s linear infinite;
+}
+
+.result-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+
+.result-actions button {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+.result-actions .primary {
+  background: linear-gradient(135deg, rgba(255, 140, 200, 0.35), rgba(140, 100, 255, 0.35));
+  border-color: rgba(255, 200, 230, 0.6);
+}
+
+.result-actions button:active {
+  transform: scale(0.97);
+}

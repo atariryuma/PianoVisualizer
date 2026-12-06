@@ -1,0 +1,284 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #0a0a14;
+  font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+  /* `pan-x pan-y`, NOT `none`. touch-action is intersected down the whole
+     ancestor chain, so `none` here disabled touch panning for EVERY nested
+     scroll container (.settings-card / .song-card / .result-card /
+     .journal-card / #osmdContainer all have overflow-y:auto). A swipe in a
+     long panel then did nothing at all, and — because a moved touch never
+     synthesizes a click — the lift didn't register as a tap either. That is
+     the "タップしても反応しないことがある" bug. `pan-x pan-y` still excludes
+     BOTH pinch-zoom and double-tap-zoom (they are not pan behaviors), so the
+     "never zoom the whole app" rule is unchanged; the game surface itself
+     opts out again via #canvas below. */
+  touch-action: pan-x pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+  /* ネイティブアプリ挙動: iOS の文字自動拡大（回転時のインフレ）を止め、
+     長押しのコールアウト（コピー/調べる）も出さない。拡大無効化
+     （viewport user-scalable=no）と併せて "勝手に拡大しない" を徹底。 */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-touch-callout: none;
+}
+
+:root {
+  /* === Design tokens — "starry-night kids' piano studio" ===
+         Goal: keep the playful + magical character (kids 9-12, bilingual,
+         celebratory game feel) while unifying spacing, color, radius, and
+         shadow so the chrome reads as crafted instead of random. We are
+         NOT moving to Apple-HIG cold minimalism; the warm purple/pink
+         dark palette and emoji-rich identity are intentional. */
+
+  /* Type scale — system fonts only (no webfonts; offline-friendly).
+         The display family adds personality to headings; body family is
+         the OS default for crisp legibility on settings labels etc. */
+  --font-body: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+  --font-display:
+    'Hiragino Maru Gothic ProN', 'Quicksand', 'Avenir Next', 'Hiragino Sans', -apple-system,
+    sans-serif;
+  --fs-xs: 0.72rem;
+  --fs-sm: 0.85rem;
+  --fs-base: 1rem;
+  --fs-lg: 1.15rem;
+  --fs-xl: 1.4rem;
+  --fs-2xl: 1.8rem;
+  --fs-3xl: 2.6rem;
+  --fs-display: 3.4rem;
+
+  /* Radius scale — generous rounding for a friendly, kid-safe feel. */
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 18px;
+  --r-xl: 24px;
+  --r-pill: 999px;
+
+  /* Spacing scale — 4px grid. */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-10: 40px;
+
+  /* Minimum finger target. Apple HIG 44 pt / Material 48 dp; 44 is the
+     stricter of the two and this ships iOS-first. Every rule in the file that
+     enforces the floor — the end-of-file block for text-sized controls, and
+     the handful of icon buttons whose 44 px IS their geometry — reads it from
+     here, so the number is stated once. */
+  --tap-min: 44px;
+
+  /* Shadow scale — soft + colored, not hard black. Matches the
+         "particle aurora" backdrop better than a stark drop shadow. */
+  --shadow-soft: 0 4px 16px rgba(80, 40, 120, 0.25);
+  --shadow-lift: 0 8px 28px rgba(80, 40, 120, 0.35);
+  --shadow-glow-purple: 0 0 24px rgba(180, 140, 255, 0.35);
+  --shadow-glow-pink: 0 0 24px rgba(255, 160, 210, 0.35);
+
+  /* Color tokens — surfaces + text + accents. Single palette for every
+         modal / button / chip so visual rhythm stays consistent. */
+  --c-bg-deep: #0a0a14;
+  --c-bg-soft: #151530;
+  --c-surface: rgba(20, 20, 36, 0.92);
+  --c-surface-raised: rgba(28, 28, 50, 0.96);
+  --c-surface-hover: rgba(40, 30, 70, 0.65);
+  --c-border-subtle: rgba(255, 255, 255, 0.08);
+  --c-border: rgba(255, 220, 230, 0.25);
+  --c-border-strong: rgba(255, 220, 230, 0.45);
+  --c-text-primary: #f4ecff;
+  --c-text-secondary: rgba(244, 236, 255, 0.72);
+  --c-text-muted: rgba(244, 236, 255, 0.45);
+  --c-accent-pink: #ff8cd8;
+  --c-accent-purple: #a98cff;
+  --c-accent-cyan: #6ce0ff;
+  --c-accent-mint: #98f0c8;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.18, 0.9, 0.35, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --t-fast: 150ms;
+  --t-base: 250ms;
+  --t-slow: 400ms;
+
+  /* === Safe-area edges (notch / home-indicator) === */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+
+  /* === Top-right corner stack ===
+         Row 1 is the ⚙/🏠 bar; every row below is DERIVED from the row above
+         plus that row's own height, so a control changing size moves the whole
+         stack instead of silently overlapping it.
+
+         This used to be four independently hand-computed `max()` pairs with the
+         bar's 32 px height baked into each. Raising the buttons to the 44 px
+         touch-target floor therefore pushed the bar's bottom edge down THROUGH
+         #playTime and #qualityScore, which both still assumed 32 — the timer
+         rendered inside the 🏠 button. Deriving the rows makes that class of
+         regression impossible. */
+  --stack-row1: max(16px, calc(var(--safe-top) + 12px));
+  --stack-gap: 6px;
+  /* #playTime / #qualityScore — first row clear of the bar. */
+  --stack-row2: calc(var(--stack-row1) + var(--tap-min) + var(--stack-gap));
+  /* #playTime's own line box (0.75rem text) — what row 3 has to clear. */
+  --stack-row2-h: 16px;
+  /* #questDisplay — below the timer. */
+  --stack-row3: calc(var(--stack-row2) + var(--stack-row2-h) + 8px);
+  /* Quest dots' own height, for the phone-width #qualityScore drop. */
+  --stack-row3-h: 22px;
+  --stack-row4: calc(var(--stack-row3) + var(--stack-row3-h) + 8px);
+
+  /* === Top cluster (practiceTopBar pill + 🏠/⚙ button) ===
+         JS (syncLayout) overrides this with the measured bottom of those
+         elements. Default is a sensible first-paint fallback. */
+  --top-cluster-bottom: calc(var(--safe-top) + 56px);
+
+  /* === Keyboard preview reserve ===
+         JS keeps these in sync with the runtime kbHeight / safe-bottom. */
+  --kb-bottom-inset: calc(var(--safe-bottom) + 4px);
+  --kb-height: 50px;
+
+  /* === OSMD score panel region (defaults = phone-portrait stacked) ===
+         All four corners are var()-driven so layout-mode overrides below
+         can move/resize the panel without touching #osmdContainer's CSS.
+         (set width:auto + left/right for stretch, or width:value + right:auto
+         for left-anchored fixed-width.) */
+  --osmd-top: calc(var(--top-cluster-bottom) + 8px);
+  --osmd-left: max(8px, var(--safe-left));
+  --osmd-right: max(8px, var(--safe-right));
+  --osmd-width: auto;
+  --osmd-height: clamp(140px, 28vh, 240px);
+}
+
+/* === Layout-mode overrides ===
+       JS (syncLayout) sets <body data-layout="..."> based on viewport.
+       Each mode redefines the OSMD region; #osmdContainer just consumes
+       the variables. Adding a new breakpoint = add one selector here. */
+
+/* phone-landscape: split — OSMD left half (full height), lanes right half.
+       Solves the "180px score eats half the 360px viewport" problem on
+       horizontal phones. Drawer translates the canvas by laneLeft so the
+       lane.ts code is reused unchanged. */
+body[data-layout='phone-landscape'] {
+  --osmd-top: calc(var(--top-cluster-bottom) + 4px);
+  --osmd-left: max(8px, var(--safe-left));
+  --osmd-right: auto;
+  --osmd-width: calc(50vw - max(16px, var(--safe-left)));
+  --osmd-height: calc(
+    100vh - var(--top-cluster-bottom) - var(--kb-height) - var(--kb-bottom-inset) - 16px
+  );
+}
+
+/* tablet / desktop: stacked but centered with max-width and roomier
+       height so the score doesn't stretch awkwardly across a 1440px monitor. */
+/* tablet / desktop: max 1280 wide (iPad Pro 12.9 landscape, 27"+ desktop)
+       so the score panel uses the available headroom rather than feeling
+       cramped at 960. Heights bumped to 32–40 vh range so two-staff scores
+       with high ledger lines (Liszt, La Campanella) don't get clipped. */
+body[data-layout='tablet'],
+body[data-layout='desktop'] {
+  --osmd-left: max(16px, calc(50vw - 640px));
+  --osmd-right: max(16px, calc(50vw - 640px));
+  --osmd-top: calc(var(--top-cluster-bottom) + 12px);
+  --osmd-height: clamp(220px, 36vh, 560px);
+}
+body[data-layout='desktop'] {
+  --osmd-height: clamp(240px, 40vh, 640px);
+}
+
+/* phone-landscape elements that would otherwise sit behind the OSMD
+       panel on the left half. flowGauge moves to the seam between OSMD
+       and lanes; bottom labels squeeze toward the lane's center so they
+       don't bridge across the score panel. */
+body[data-layout='phone-landscape'] #flowGauge {
+  left: calc(50vw + 2px);
+  height: 70vh;
+}
+body[data-layout='phone-landscape'] #stageLabel,
+body[data-layout='phone-landscape'] #noteDisplay {
+  left: 75vw;
+}
+
+/* Modal cards (settings / song detail / result / summary / add-song)
+       are 88-92vw on phones — fine — but capped at ~340-520px which
+       feels lonely on tablets/desktops with 1000+ px of width. Widen
+       the caps so the cards utilize the available headroom. */
+body[data-layout='tablet'] .settings-card,
+body[data-layout='desktop'] .settings-card,
+body[data-layout='tablet'] .song-card,
+body[data-layout='desktop'] .song-card {
+  max-width: 600px;
+}
+body[data-layout='tablet'] .result-card,
+body[data-layout='desktop'] .result-card {
+  max-width: 480px;
+}
+body[data-layout='tablet'] .summary-card,
+body[data-layout='desktop'] .summary-card {
+  max-width: 440px;
+}
+body[data-layout='tablet'] .add-song-card,
+body[data-layout='desktop'] .add-song-card {
+  max-width: 720px;
+}
+
+/* 全画面の背景ビジュアライザ canvas 専用。以前は素の `canvas {}` で全 canvas
+   に効いてしまい、カード内の #radarChart / #resHistoryChart まで position:fixed
+   で画面左上(0,0)に固定され、リザルトの折れ線グラフが時計（ステータスバー）に
+   かぶっていた。ID スコープで背景 canvas だけに限定する。 */
+#canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  position: fixed;
+  top: 0;
+  left: 0;
+  /* The play surface takes no browser gestures at all (no pan, no zoom, no
+     double-tap) — this is where html/body's old blanket `touch-action: none`
+     actually belonged. Nothing here scrolls, so opting out costs nothing. */
+  touch-action: none;
+}
+
+#startScreen {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* Centred by the auto margins on the h1 and ::after below, NOT by
+     `justify-content: center`. Centring an overflowing column pushes its top
+     above the box where no scroll can reach it: on an iPad mini in landscape
+     and on a portrait iPhone the title slid under the status bar and the
+     bottom line was cut off. Auto margins centre while there is room and
+     collapse to zero when there is not, so the column then starts at the top
+     and scrolls. (`safe center` does the same but needs iOS 17.6.) */
+  justify-content: flex-start;
+  overflow-y: auto;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+  z-index: 10;
+  /* Horizontal breathing room so no text can sit flush against the
+     physical screen edge (390pt phones wrapped the title with the box
+     at full width and the lines left-flush — see h1/p text-align too). */
+  padding: calc(var(--safe-top) + 12px) 20px 0;
+  /* Mesh-gradient backdrop: 3 stacked radial gradients give the
+         title screen a "starry sky over an aurora" feel without needing
+         an image. Pure CSS, GPU-friendly, ages well. */
+  background:
+    radial-gradient(ellipse 80% 50% at 20% 30%, rgba(160, 80, 220, 0.25), transparent 60%),
+    radial-gradient(ellipse 70% 60% at 80% 70%, rgba(255, 100, 180, 0.18), transparent 60%),
+    radial-gradient(ellipse at center, #181838 0%, #0a0a14 100%);
+}

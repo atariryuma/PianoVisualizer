@@ -1,0 +1,455 @@
+/* Primary songs lift visually with a soft pink/purple glow so kids
+       can see at a glance which buttons are "the songs" vs the
+       Free Play / Add Song chrome. */
+.mode-btn.primary {
+  background: linear-gradient(135deg, rgba(255, 140, 200, 0.35) 0%, rgba(160, 100, 230, 0.35) 100%);
+  border-color: var(--c-border-strong);
+  color: var(--c-text-primary);
+  box-shadow: var(--shadow-soft);
+}
+.mode-btn.primary:hover {
+  box-shadow: var(--shadow-lift), var(--shadow-glow-pink);
+  border-color: rgba(255, 220, 230, 0.7);
+}
+
+.mode-btn:active {
+  transform: scale(0.97);
+}
+
+.mode-btn:disabled {
+  cursor: wait;
+  opacity: 0.85;
+}
+
+/* Async-busy marker (touch-feedback.setButtonBusy). Any control that kicks
+   off a slow await — song start, retry, next section: score fetch + OSMD
+   render can run for seconds — is dimmed and un-hittable for the duration,
+   so the tap is visibly acknowledged instead of looking dropped. Static
+   (no animation) so it still reads under prefers-reduced-motion. */
+button.is-busy {
+  cursor: wait;
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+/* Loading-state swap: show "Starting..." text while audio init is running.
+       The label markup stays intact (so data-i18n re-render isn't fragile). */
+.mode-btn .mode-btn-loading {
+  display: none;
+}
+.mode-btn.is-loading .mode-btn-label {
+  display: none;
+}
+.mode-btn.is-loading .mode-btn-loading {
+  display: inline;
+}
+
+/* Song select panel (after audio start, before practice begins) */
+#songPanel {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(ellipse at center, #181828 0%, #0a0a14 100%);
+}
+
+#songPanel.visible {
+  display: flex;
+}
+
+.song-card {
+  background: rgba(20, 20, 36, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 22px;
+  padding: 24px 28px;
+  width: 92vw;
+  max-width: 460px;
+  max-height: 88vh;
+  overflow-y: auto;
+  color: #e8e0ff;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+.song-title {
+  font-size: 1.4rem;
+  font-weight: 300;
+  letter-spacing: 0.12em;
+  text-align: center;
+  margin-bottom: 4px;
+}
+
+.song-composer {
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.45);
+  text-align: center;
+  margin-bottom: 18px;
+}
+
+.song-streak {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0 16px;
+  font-size: 0.85rem;
+  color: rgba(255, 220, 120, 0.85);
+  flex-wrap: wrap;
+}
+
+.streak-cal {
+  display: flex;
+  gap: 4px;
+  margin-left: 6px;
+}
+
+.streak-day {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.streak-day.done {
+  background: linear-gradient(135deg, #ffd87a, #ff9eb1);
+  border-color: rgba(255, 215, 130, 0.8);
+  box-shadow: 0 0 6px rgba(255, 200, 100, 0.5);
+}
+
+.song-section-label {
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.55);
+  letter-spacing: 0.14em;
+  margin: 14px 0 6px;
+}
+
+.song-bpm-hint {
+  margin-left: 10px;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.42);
+  font-family: var(--font-mono, ui-monospace, 'SFMono-Regular', monospace);
+  text-transform: none;
+}
+.song-bpm-hint.rescaled {
+  color: rgba(255, 200, 130, 0.72);
+}
+.song-bpm-hint.rescaled::after {
+  content: ' ✓';
+}
+
+.hand-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.hand-btn {
+  flex: 1;
+  padding: 10px 6px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #e8e0ff;
+  cursor: pointer;
+  font-size: 0.82rem;
+  transition:
+    background 0.2s,
+    border-color 0.2s,
+    color 0.2s,
+    transform 0.2s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.hand-btn.active {
+  background: rgba(180, 220, 255, 0.25);
+  border-color: rgba(180, 220, 255, 0.8);
+  color: #fff;
+}
+
+.hand-btn:active {
+  transform: scale(0.97);
+}
+
+.tempo-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+
+.tempo-btn {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 64px;
+  padding: 10px 12px;
+  border-radius: var(--r-md);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--c-border-subtle);
+  color: var(--c-text-primary);
+  cursor: pointer;
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  transition:
+    transform var(--t-fast) var(--ease-spring),
+    background var(--t-base) var(--ease-out),
+    border-color var(--t-base) var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+.tempo-btn:hover:not(.locked):not(:disabled) {
+  transform: translateY(-1px);
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.tempo-btn.active {
+  background: linear-gradient(135deg, rgba(255, 200, 230, 0.35), rgba(180, 140, 255, 0.35));
+  border-color: var(--c-border-strong);
+  color: #fff;
+  box-shadow: var(--shadow-glow-pink);
+}
+
+/* Locked tempo: muted pill with a small CSS-drawn padlock badge
+       in the corner. No more " 🔒" suffix on the text. */
+.tempo-btn.locked,
+.tempo-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+  filter: grayscale(0.4);
+}
+.tempo-btn.locked::after {
+  content: '';
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  width: 12px;
+  height: 14px;
+  background: linear-gradient(180deg, transparent 0 4px, rgba(244, 236, 255, 0.9) 4px 100%);
+  border-radius: 2px 2px 3px 3px;
+  box-shadow: inset 0 0 0 2px rgba(20, 10, 35, 0.85);
+}
+.tempo-btn.locked::before {
+  content: '';
+  position: absolute;
+  top: 1px;
+  right: 9px;
+  width: 6px;
+  height: 6px;
+  border: 2px solid rgba(244, 236, 255, 0.9);
+  border-bottom: none;
+  border-radius: 4px 4px 0 0;
+}
+
+.section-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 12px;
+  margin: 6px 0;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  font-size: 0.9rem;
+}
+
+.section-row.locked {
+  opacity: 0.4;
+}
+
+.section-row.boss {
+  border-color: rgba(255, 100, 150, 0.35);
+  background: linear-gradient(135deg, rgba(255, 100, 150, 0.08), rgba(255, 200, 80, 0.08));
+}
+
+/* The standing "start here" recommendation. A calm cyan lift, deliberately
+   quieter than the pink selection outline: the app is suggesting, the player is
+   choosing, and those two must not compete for the same visual weight. */
+.section-row.recommended {
+  border-color: rgba(108, 224, 255, 0.45);
+  background: linear-gradient(135deg, rgba(108, 224, 255, 0.1), rgba(255, 255, 255, 0.04));
+}
+
+.section-chip {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 7px;
+  border-radius: var(--r-pill);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  vertical-align: 2px;
+  color: rgba(10, 20, 30, 0.9);
+  background: rgba(108, 224, 255, 0.85);
+}
+
+/* The one-line reason under the list. Same family as the pre-flight nudge but
+   cool rather than amber — that one is "you struggled here", this one is just
+   "here is where I'd start", and they can be on screen together. */
+.song-target-hint {
+  margin: 12px 0 2px;
+  padding: 8px 12px;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: rgba(215, 240, 255, 0.95);
+  background: rgba(108, 224, 255, 0.09);
+  border: 1px solid rgba(108, 224, 255, 0.3);
+  border-radius: 8px;
+  text-align: center;
+}
+
+/* 👑 1曲チャレンジ — the full-song finale row at the end of the section
+   list. Gold framing so it reads as the summit of the practice path;
+   .locked keeps the shared dim treatment (goal stays visible + chaseable). */
+.section-row.challenge {
+  border-color: rgba(255, 215, 0, 0.4);
+  background: linear-gradient(135deg, rgba(255, 215, 0, 0.09), rgba(255, 150, 60, 0.07));
+}
+
+.section-icon {
+  font-size: 1.2rem;
+}
+
+.section-stars {
+  letter-spacing: 0.15em;
+  color: #ffd57a;
+  font-size: 0.95rem;
+}
+
+.opt-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin: 8px 0;
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+/* iOS-style switch — pill body with a sliding knob, soft glow when on,
+       proper hit target. Replaces the previous 36×20 mini-toggle that
+       felt like a debug widget. */
+.opt-toggle {
+  width: 50px;
+  height: 30px;
+  border-radius: var(--r-pill);
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  position: relative;
+  cursor: pointer;
+  transition:
+    background var(--t-base) var(--ease-out),
+    border-color var(--t-base) var(--ease-out),
+    box-shadow var(--t-base) var(--ease-out);
+  flex-shrink: 0;
+}
+
+.opt-toggle::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #fff, #f0e6ff);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+  transition: transform var(--t-base) var(--ease-spring);
+}
+
+.opt-toggle.on {
+  background: linear-gradient(135deg, rgba(255, 140, 200, 0.65), rgba(160, 100, 230, 0.65));
+  border-color: rgba(255, 200, 230, 0.55);
+  box-shadow: var(--shadow-glow-pink);
+}
+
+.opt-toggle.on::after {
+  transform: translateX(20px);
+}
+
+/* Feed-forward nudge above the Start button — a gentle "try Listen first"
+   for a recently-struggled section. Warm amber, framed as help not failure.
+   Holds the copy plus a one-tap "set it up for me" button. */
+/* In-context mode explainer under the mode row (onboarding). Quiet, one line. */
+.mode-hint {
+  margin: 6px 2px 2px;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.55);
+  text-align: center;
+}
+.mode-hint:empty {
+  display: none;
+}
+
+.song-preflight-hint {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin: 14px 0 2px;
+  padding: 9px 12px;
+  font-size: 0.82rem;
+  line-height: 1.4;
+  color: rgba(255, 235, 200, 0.95);
+  background: rgba(255, 190, 90, 0.12);
+  border: 1px solid rgba(255, 200, 110, 0.4);
+  border-radius: 8px;
+  text-align: center;
+}
+
+.song-preflight-hint button {
+  padding: 7px 14px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #2a1c08;
+  background: rgba(255, 205, 120, 0.92);
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    transform 0.1s ease;
+}
+
+.song-preflight-hint button:hover {
+  background: rgba(255, 218, 150, 1);
+}
+
+.song-preflight-hint button:active {
+  transform: translateY(1px);
+}
+
+.song-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+  justify-content: center;
+}
+
+.song-actions button {
+  flex: 1;
+  padding: 12px 16px;
+  border-radius: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: transparent;
+  color: #e8e0ff;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    border-color 0.2s,
+    color 0.2s,
+    transform 0.2s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.song-actions .primary {
+  background: linear-gradient(135deg, rgba(255, 140, 200, 0.35), rgba(140, 100, 255, 0.35));
+  border-color: rgba(255, 200, 230, 0.6);
+  color: #fff;
+}
+
+.song-actions button:active {
+  transform: scale(0.97);
+}

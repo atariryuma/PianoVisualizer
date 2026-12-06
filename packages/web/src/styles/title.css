@@ -1,0 +1,316 @@
+/* Decorative glow ring behind the title — pulses very gently so the
+       title screen feels alive without being noisy. Disabled when the
+       device opts into prefers-reduced-motion. */
+#startScreen::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(900px, 90vw);
+  height: min(900px, 90vw);
+  transform: translate(-50%, -50%);
+  background: radial-gradient(
+    circle,
+    rgba(180, 140, 255, 0.12) 0%,
+    rgba(180, 140, 255, 0.06) 30%,
+    transparent 60%
+  );
+  pointer-events: none;
+  animation: titleGlowPulse 8s var(--ease-out) infinite;
+}
+@keyframes titleGlowPulse {
+  0%,
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0.9;
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1.08);
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #startScreen::before {
+    animation: none;
+  }
+}
+
+/* Bottom half of the centring pair, and the bottom padding of the scroller
+   (padding-bottom on a scroll container is not reliably scrolled into view). */
+#startScreen::after {
+  content: '';
+  flex: 0 0 calc(var(--safe-bottom) + 16px);
+  margin-top: auto;
+}
+
+#startScreen h1 {
+  position: relative;
+  margin-top: auto;
+  font-family: var(--font-display);
+  font-size: var(--fs-3xl);
+  color: var(--c-text-primary);
+  margin-bottom: var(--sp-3);
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  /* Multi-line fallback must stay centered — when the title is wider
+     than the viewport the flex item fills the width and default
+     text-align:left renders the wrap left-flush at x=0 (seen on
+     375-393pt iPhones). */
+  text-align: center;
+  /* Subtle text-shadow stack: a tiny dark depth + a wide soft glow,
+         so the title reads as luminous on the dark background without
+         looking like a 90s bevel-and-emboss filter. */
+  text-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.35),
+    0 0 24px rgba(180, 140, 255, 0.35),
+    0 0 48px rgba(180, 140, 255, 0.15);
+  background: linear-gradient(135deg, #fff 0%, #ffd9ee 60%, #b9a3ff 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+#startScreen p {
+  position: relative;
+  font-size: var(--fs-lg);
+  color: var(--c-text-secondary);
+  margin-bottom: var(--sp-10);
+  letter-spacing: 0.04em;
+  text-align: center; /* same wrap-centering rationale as the h1 */
+}
+
+/* First-run welcome card — onboarding "start here" on the title screen. */
+.first-run-welcome {
+  position: relative;
+  width: min(92vw, 380px);
+  margin: 0 auto var(--sp-10, 16px);
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(255, 140, 200, 0.14), rgba(140, 100, 255, 0.14));
+  border: 1px solid rgba(255, 200, 230, 0.35);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28);
+  text-align: center;
+}
+.first-run-welcome[hidden] {
+  display: none;
+}
+
+/* C1: storage-failure banner — fixed top strip, gentle amber, above all screens. */
+.save-warning {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 90;
+  padding: 8px 14px;
+  font-size: 0.82rem;
+  line-height: 1.3;
+  text-align: center;
+  color: #2a1a00;
+  background: linear-gradient(135deg, rgba(255, 214, 120, 0.96), rgba(255, 180, 120, 0.96));
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+}
+.save-warning[hidden] {
+  display: none;
+}
+
+/* J4: practice-session recap card. */
+.practice-recap {
+  width: min(92vw, 380px);
+  margin: 0 auto var(--sp-6, 12px);
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(120, 220, 160, 0.16), rgba(255, 215, 120, 0.14));
+  border: 1px solid rgba(200, 255, 220, 0.35);
+  text-align: center;
+}
+.practice-recap[hidden] {
+  display: none;
+}
+.recap-head {
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 8px;
+}
+.recap-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+.recap-chip {
+  font-size: 0.85rem;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 12px;
+  padding: 3px 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* J6: title-screen "Continue" button. */
+.title-continue {
+  width: min(92vw, 380px);
+  margin: 0 auto var(--sp-4, 8px);
+}
+.title-continue[hidden] {
+  display: none;
+}
+.title-continue-btn {
+  width: 100%;
+  background: linear-gradient(135deg, rgba(255, 215, 120, 0.22), rgba(255, 160, 200, 0.22));
+  border-color: rgba(255, 220, 150, 0.5);
+}
+/* Cloud-sync state on the title screen (connected players only). Quiet by
+   default; `.attention` = the sign-in ran out and nothing is syncing. */
+.title-cloud-chip {
+  display: block;
+  margin: 0 auto var(--sp-4, 8px);
+  min-height: var(--tap-min, 44px);
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.62);
+  font: inherit;
+  font-size: 0.78rem;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.title-cloud-chip[hidden] {
+  display: none;
+}
+.title-cloud-chip.attention {
+  border-color: rgba(255, 215, 120, 0.6);
+  background: rgba(255, 215, 120, 0.14);
+  color: #ffe9b0;
+}
+.title-cloud-chip:active {
+  background: rgba(255, 255, 255, 0.14);
+}
+.title-cloud-chip.is-busy {
+  opacity: 0.55;
+  pointer-events: none;
+}
+.title-continue-song {
+  opacity: 0.85;
+  font-weight: 600;
+}
+.first-run-title {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 6px;
+}
+.first-run-body {
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.85);
+  margin-bottom: 14px;
+}
+.first-run-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.first-run-actions button {
+  padding: 11px 14px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  cursor: pointer;
+  transition:
+    background 0.18s,
+    transform 0.1s;
+}
+.first-run-actions button:active {
+  transform: scale(0.98);
+}
+.first-run-start {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 140, 200, 0.9),
+    rgba(140, 100, 255, 0.9)
+  ) !important;
+  border-color: transparent !important;
+}
+.first-run-dismiss {
+  background: transparent !important;
+  border-color: transparent !important;
+  color: rgba(255, 255, 255, 0.5) !important;
+  font-weight: 500 !important;
+}
+
+/* "👈 Start here" chip appended to the recommended song's title-screen button. */
+.start-here-chip {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 8px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  border-radius: 999px;
+  color: #2a1740;
+  background: rgba(255, 215, 0, 0.92);
+  vertical-align: middle;
+}
+
+/* Title text scales with layout: compress on short landscape, enlarge
+       on tablet/desktop where there's headroom. */
+body[data-layout='phone-landscape'] #startScreen h1 {
+  font-size: var(--fs-xl);
+  margin-bottom: var(--sp-1);
+  letter-spacing: 0.08em;
+}
+body[data-layout='phone-landscape'] #startScreen p {
+  margin-bottom: var(--sp-4);
+  font-size: var(--fs-sm);
+}
+body[data-layout='tablet'] #startScreen h1 {
+  font-size: 3rem;
+}
+body[data-layout='desktop'] #startScreen h1 {
+  font-size: var(--fs-display);
+}
+/* Portrait phones: 2.6rem + 0.12em tracking ≈ 420px — wider than a
+   375-393pt viewport, so the title wrapped to two lines. Scale with
+   the viewport so "Piano Visualizer" always fits on one line
+   (375pt → ~32px, capped at the 2.6rem token on wider phones). */
+body[data-layout='phone-portrait'] #startScreen h1 {
+  /* 7.8vw: measured against the display family's wide Latin glyphs
+     (Hiragino Maru Gothic ≈0.6em advance + 0.12em tracking) so
+     "Piano Visualizer" stays on ONE line down to 320pt phones. */
+  font-size: clamp(1.5rem, 7.8vw, var(--fs-3xl));
+}
+body[data-layout='phone-portrait'] #startScreen p {
+  font-size: var(--fs-base);
+}
+
+#startBtn {
+  font-size: 1.2rem;
+  padding: 1rem 3rem;
+  border: 1px solid rgba(180, 160, 255, 0.4);
+  border-radius: 50px;
+  background: rgba(100, 80, 200, 0.15);
+  color: #c8b8ff;
+  cursor: pointer;
+  transition:
+    background 0.3s,
+    transform 0.3s,
+    border-color 0.3s,
+    color 0.3s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#startBtn:active {
+  background: rgba(100, 80, 200, 0.35);
+  transform: scale(0.97);
+}
+
+#startBtn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}

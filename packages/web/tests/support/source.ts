@@ -43,6 +43,23 @@ export function readSrc(file: string): string {
   return readFileSync(srcPath(file), 'utf8');
 }
 
+/** The stylesheet as the browser sees it: `app.css` with each `@import`
+ *  replaced by that file's text, in order. The CSS audits assert on the
+ *  cascade, so they must read all of it whichever part a rule lives in. */
+export function readCss(): string {
+  return readSrc('app.css').replace(
+    /^@import '\.\/(styles\/[\w-]+\.css)';$/gm,
+    (_m, file: string) => readSrc(file)
+  );
+}
+
+/** The parts `app.css` imports, in cascade order (`styles/base.css`, …). */
+export function cssParts(): string[] {
+  return [...readSrc('app.css').matchAll(/^@import '\.\/(styles\/[\w-]+\.css)';$/gm)].map(
+    (m) => m[1]
+  );
+}
+
 /** Read a file from packages/web (e.g. `index.html`). */
 export function readPkg(file: string): string {
   return readFileSync(join(SRC, '..', file), 'utf8');

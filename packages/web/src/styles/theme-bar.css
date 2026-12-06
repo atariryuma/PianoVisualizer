@@ -1,0 +1,93 @@
+/* Top-right cluster: ⚙ settings + 🏠 home. Always visible so a kid can
+       adjust language/theme/audio-offset before even starting. The home button
+       hides itself on the title screen via body.title-screen.
+       z-index 55 sits above the title screen (10), song panel (30), and
+       session summary (50) so the bar is reachable from every screen, but
+       below the settings panel modal (60) which it launches. */
+#themeBar {
+  position: fixed;
+  /* Row 1 of the top-right corner stack (see --stack-row1). */
+  top: var(--stack-row1);
+  right: max(16px, var(--safe-right));
+  z-index: 55;
+  display: flex;
+  gap: 8px;
+}
+
+body.title-screen #homeBtn {
+  display: none;
+}
+
+.theme-dot {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  cursor: pointer;
+  transition:
+    transform var(--t-base) var(--ease-spring),
+    border-color var(--t-base) var(--ease-out),
+    box-shadow var(--t-base) var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+
+.theme-dot:hover {
+  transform: scale(1.06);
+}
+
+.theme-dot.active {
+  border-color: #fff;
+  transform: scale(1.18);
+  box-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.25),
+    0 0 0 3px rgba(255, 255, 255, 0.15),
+    var(--shadow-glow-purple);
+}
+
+.theme-dot:nth-child(1) {
+  background: linear-gradient(135deg, #6a5acd, #ff69b4);
+}
+
+.theme-dot:nth-child(2) {
+  background: linear-gradient(135deg, #00bcd4, #4caf50);
+}
+
+.theme-dot:nth-child(3) {
+  background: linear-gradient(135deg, #ff9800, #f44336);
+}
+
+.theme-dot:nth-child(4) {
+  background: linear-gradient(135deg, #e0e0ff, #a0a0ff);
+}
+
+#synesthesiaToggle {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  transition:
+    transform var(--t-base) var(--ease-spring),
+    background var(--t-base) var(--ease-out),
+    border-color var(--t-base) var(--ease-out),
+    box-shadow var(--t-base) var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+
+#synesthesiaToggle:hover {
+  transform: scale(1.06);
+}
+
+#synesthesiaToggle.active {
+  background: linear-gradient(135deg, #fff, #ffd9ee);
+  color: #1a1030;
+  border-color: #fff;
+  transform: scale(1.1);
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+}

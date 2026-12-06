@@ -7,10 +7,9 @@
 // happy-dom does no layout, so this pins the rule at source level.
 
 import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { readCss } from '../support/source';
 
-const css = readFileSync(join(__dirname, '..', '..', 'src', 'app.css'), 'utf8');
+const css = readCss();
 
 function ruleBody(selector: string): string {
   const start = css.indexOf(`\n${selector} {`);
