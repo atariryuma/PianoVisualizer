@@ -40,6 +40,7 @@ function makeDom(): UserSongsUiDom {
       <input id="url-pd-checkbox" type="checkbox" />
       <span id="status"></span>
       <div id="my-list"></div>
+      <button id="song-edit-toggle" hidden></button>
       <div id="user-song-list"></div>
       <button id="export-btn"></button>
       <button id="import-btn"></button>
@@ -64,6 +65,7 @@ function makeDom(): UserSongsUiDom {
     status: document.getElementById('status') as HTMLElement,
     myList: document.getElementById('my-list') as HTMLElement,
     userSongList: document.getElementById('user-song-list') as HTMLElement,
+    songEditToggle: document.getElementById('song-edit-toggle') as HTMLButtonElement,
     exportBtn: document.getElementById('export-btn'),
     importBtn: document.getElementById('import-btn'),
     importInput: document.getElementById('import-input') as HTMLInputElement,
@@ -364,6 +366,47 @@ describe('createUserSongsUi — renderUserSongButtons', () => {
     ui.renderUserSongButtons();
     const tiles = deps.dom.userSongList.querySelectorAll('.practice-song-btn');
     expect(tiles.length).toBe(2);
+  });
+
+  it('the shelf "Edit" toggle is hidden until the player has added a song', () => {
+    const deps = makeDeps({ songs: {} });
+    const ui = createUserSongsUi(deps);
+    ui.renderUserSongButtons();
+    expect(deps.dom.songEditToggle!.hidden).toBe(true);
+    expect(deps.dom.userSongList.classList.contains('editing')).toBe(false);
+  });
+
+  it('delete buttons are reachable only in edit mode, which starts off', () => {
+    const deps = makeDeps({
+      songs: { usr_a: { id: 'usr_a', _isUser: true, _userTitle: 'A' } },
+    });
+    const ui = createUserSongsUi(deps);
+    ui.renderUserSongButtons();
+    const toggle = deps.dom.songEditToggle!;
+    expect(toggle.hidden).toBe(false);
+    expect(deps.dom.userSongList.classList.contains('editing')).toBe(false);
+    expect(toggle.getAttribute('aria-pressed')).toBe('false');
+    toggle.click();
+    expect(deps.dom.userSongList.classList.contains('editing')).toBe(true);
+    expect(toggle.getAttribute('aria-pressed')).toBe('true');
+    expect(toggle.getAttribute('data-i18n')).toBe('songEditDone');
+    toggle.click();
+    expect(deps.dom.userSongList.classList.contains('editing')).toBe(false);
+    expect(toggle.getAttribute('data-i18n')).toBe('songEditToggle');
+  });
+
+  it('edit mode ends by itself when the last added song is gone', () => {
+    const songs: Record<string, UiSongRef> = {
+      usr_a: { id: 'usr_a', _isUser: true, _userTitle: 'A' },
+    };
+    const deps = makeDeps({ songs });
+    const ui = createUserSongsUi(deps);
+    ui.renderUserSongButtons();
+    deps.dom.songEditToggle!.click();
+    delete songs.usr_a;
+    ui.renderUserSongButtons();
+    expect(deps.dom.userSongList.classList.contains('editing')).toBe(false);
+    expect(deps.dom.songEditToggle!.hidden).toBe(true);
   });
 
   it('clicking a tile triggers selectSong', () => {

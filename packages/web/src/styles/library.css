@@ -282,6 +282,14 @@
 }
 .practice-song-tile-wrap > .practice-song-btn {
   flex: 1 1 auto;
+}
+/* ✕ exists only in the shelf's edit mode ("Edit" beside the heading): out of
+   it, a tap meant for the song cannot land on delete. In it, the label makes
+   room on both sides so it stays centred and clear of the button. */
+#userSongList:not(.editing) .practice-song-tile-wrap > .my-remove {
+  display: none;
+}
+#userSongList.editing .practice-song-tile-wrap > .practice-song-btn {
   padding-right: 56px;
   padding-left: 56px;
 }

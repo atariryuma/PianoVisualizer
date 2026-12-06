@@ -104,6 +104,7 @@ export function createShellAddSong(deps: ShellAddSongDeps): ShellAddSong {
     status: byId('addSongStatus'),
     myList: byId('addSongMyList'),
     userSongList: byId('userSongList'),
+    songEditToggle: byId('songEditToggle'),
     exportBtn: byId('addSongExportBtn'),
     importBtn: byId('addSongImportBtn'),
     importInput: byId('addSongImportInput'),
@@ -171,6 +172,7 @@ export function createShellAddSong(deps: ShellAddSongDeps): ShellAddSong {
       'status',
       'myList',
       'userSongList',
+      'songEditToggle',
       'exportBtn',
       'importBtn',
       'importInput'

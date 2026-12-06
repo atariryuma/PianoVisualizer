@@ -26,6 +26,7 @@ import * as JournalModal from '../ui/journal-modal';
 import type { JournalSongRef } from '../ui/journal-modal';
 import * as PianistEditor from '../ui/pianist-editor';
 import * as FirstRunWelcome from '../ui/first-run-welcome';
+import * as TitleSongTiles from '../ui/title-song-tiles';
 import { PIANIST_AVATARS } from './prefs-storage';
 import * as SongPanelRender from '../practice/song-panel-render';
 import * as SongPanelControls from '../practice/song-panel-controls';
@@ -297,6 +298,13 @@ export function createShellUi(deps: ShellUiDeps): ShellUi {
   });
 
   renderPianistBadge();
+
+  // ── Title-screen song tiles: each tile shows its own progress ──
+  const _songTiles = TitleSongTiles.createTitleSongTiles({
+    dom: DomBag.pickDom(dom, 'startScreen'),
+    getSongs: () => buildJournalSongRefs(),
+    getProgress: () => deps.practice.progress,
+  });
 
   // ── First-run welcome (onboarding) ──
   /** Any real progress at all → the app has been used, so the welcome is done. */
@@ -821,10 +829,12 @@ export function createShellUi(deps: ShellUiDeps): ShellUi {
       // Refresh the title-screen mastery strip — progress may have
       // grown during the session that just ended.
       _journal.renderLibraryStrip();
+      _songTiles.refresh();
       refreshFirstRun();
     },
     refreshJournal: () => {
       _journal.renderLibraryStrip();
+      _songTiles.refresh();
       renderPianistBadge();
       refreshFirstRun();
       // J6: seed the continue button at boot (progress is loaded by now).

@@ -23,7 +23,8 @@
    end. The rationale used to be pasted, verbatim, at all six rule sites. */
 .settings-card,
 .summary-card,
-.song-card,
+/* The song card's own scroller: its head and foot (▶ Start) stay put. */
+.song-body,
 .result-card,
 #osmdContainer,
 /* max-height + overflow-y are set inline in index.html for this one. */
