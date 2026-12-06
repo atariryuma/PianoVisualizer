@@ -16,7 +16,9 @@
 //      canvas is 1.8× the pixels of a 1.5× one)
 //   3  backing store at 1× CSS pixels, particle pool halved again
 //   4  backing store at 0.75× CSS pixels, upscaled by the browser
-//   5  backing store at 0.5× CSS pixels
+//   5  backing store at 0.5× CSS pixels, a smaller particle pool still
+//
+// The ripple cap falls with the levels too (see `rippleCap`).
 //
 // 4 and 5 exist for a PC with no usable GPU (a ten-year-old machine, or a
 // Linux box whose driver the browser blocklists). There the canvas is
@@ -42,15 +44,20 @@ export interface QualityLevelSpec {
   shadowBlur: boolean;
   /** True swaps large gradient fills for solid bands (the practice lane). */
   flatFills: boolean;
+  /** Most ripples alive at once. A ripple is a wide stroked circle that grows
+   *  with the screen: without a GPU at 1920×1080, 22 of them were over a
+   *  quarter of the frame (measured 2026-12-06). Ordinary playing stays under
+   *  a dozen, so the lower caps only bite when notes pour in. */
+  rippleCap: number;
 }
 
 export const QUALITY_LEVELS: readonly QualityLevelSpec[] = [
-  { dprCap: Infinity, particleScale: 1, shadowBlur: true, flatFills: false },
-  { dprCap: Infinity, particleScale: 0.6, shadowBlur: false, flatFills: true },
-  { dprCap: 1.5, particleScale: 0.6, shadowBlur: false, flatFills: true },
-  { dprCap: 1, particleScale: 0.35, shadowBlur: false, flatFills: true },
-  { dprCap: 0.75, particleScale: 0.35, shadowBlur: false, flatFills: true },
-  { dprCap: 0.5, particleScale: 0.35, shadowBlur: false, flatFills: true },
+  { dprCap: Infinity, particleScale: 1, shadowBlur: true, flatFills: false, rippleCap: 64 },
+  { dprCap: Infinity, particleScale: 0.6, shadowBlur: false, flatFills: true, rippleCap: 38 },
+  { dprCap: 1.5, particleScale: 0.6, shadowBlur: false, flatFills: true, rippleCap: 38 },
+  { dprCap: 1, particleScale: 0.35, shadowBlur: false, flatFills: true, rippleCap: 22 },
+  { dprCap: 0.75, particleScale: 0.35, shadowBlur: false, flatFills: true, rippleCap: 16 },
+  { dprCap: 0.5, particleScale: 0.25, shadowBlur: false, flatFills: true, rippleCap: 12 },
 ];
 
 /** Where a device with no GPU starts on its first launch: glow off, bands,

@@ -113,6 +113,21 @@ describe('runRenderLate — ripples', () => {
     runRenderLate(100, deps);
     expect(deps.ripples.map((r) => r.life)).toEqual([1, 2, 3]);
   });
+
+  it('over the cap, the oldest ripples go and the newest stay', () => {
+    // Full quality caps at 64. The note just played must show its ripple.
+    const ripples = Array.from({ length: 70 }, (_, i) => makeRipple(i + 1));
+    const oldest = ripples[0];
+    const newest = ripples[69];
+    const deps = makeDeps({ ripples: ripples as unknown as RippleArray });
+    runRenderLate(100, deps);
+    expect(deps.ripples.length).toBe(64);
+    expect(deps.ripples[0].life).toBe(7);
+    expect(deps.ripples[63].life).toBe(70);
+    // The dropped ones are not drawn either.
+    expect(oldest.draw).not.toHaveBeenCalled();
+    expect(newest.draw).toHaveBeenCalled();
+  });
 });
 
 // ─── particles loop ──────────────────────────────────────────────────

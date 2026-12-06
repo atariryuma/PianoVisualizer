@@ -43,6 +43,7 @@ describe('render quality levels', () => {
       particleScale: 1,
       shadowBlur: true,
       flatFills: false,
+      rippleCap: 64,
     });
     expect(getQualityLevel()).toBe(0);
   });
@@ -53,6 +54,7 @@ describe('render quality levels', () => {
       expect(QUALITY_LEVELS[i].particleScale).toBeLessThanOrEqual(
         QUALITY_LEVELS[i - 1].particleScale
       );
+      expect(QUALITY_LEVELS[i].rippleCap).toBeLessThanOrEqual(QUALITY_LEVELS[i - 1].rippleCap);
     }
     // Half resolution is the floor: below it note names stop being readable.
     expect(QUALITY_LEVELS[QUALITY_LEVELS.length - 1].dprCap).toBe(0.5);

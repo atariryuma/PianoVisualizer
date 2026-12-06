@@ -23,20 +23,25 @@ export interface CenterGlowOptions {
   glowExtra: number;
   /** Theme glow prefix, e.g. `'rgba(139,92,246,'` (caller appends alpha + ')'). */
   glowPrefix: string;
-  /** Repaint the halo 20 times a second and copy the picture in between
-   *  (the reduced quality levels). Needs `timeMs`. */
+  /** Keep a picture of the halo, repaint it only when its size has moved (at
+   *  most 20 times a second) and copy it in between (the reduced quality
+   *  levels). Needs `timeMs`. */
   cached?: boolean;
   /** Wall-clock ms, for `cached`. */
   timeMs?: number;
 }
 
-/** `cached` repaints the halo this often (20 times a second). */
+/** `cached` repaints the halo no more often than this (20 times a second). */
 const GLOW_REPAINT_MS = 48;
 let _glowScratch: Scratch | null = null;
 let _glowW = 0;
 let _glowH = 0;
 let _glowPaintedAt = 0;
 let _glowPaintedPrefix = '';
+let _glowPaintedSize = 0;
+/** `cached` leaves the picture alone while the halo's radius is within this
+ *  share of the painted one. */
+const GLOW_SIZE_TOLERANCE = 0.04;
 /** The device-pixel box the last repaint covered. */
 let _glowBoxX = 0;
 let _glowBoxY = 0;
@@ -103,24 +108,30 @@ export function drawCenterGlow(ctx: CanvasRenderingContext2D, opts: CenterGlowOp
     const scratch = _glowScratch;
     if (scratch) {
       const t = opts.timeMs;
+      // The picture holds the halo at full strength; its strength is applied
+      // by the copy, every frame, for free. So a repaint is needed only when
+      // the SIZE has moved, and a soft halo hides a few percent of that.
+      const moved = Math.abs(glowSize - _glowPaintedSize) > _glowPaintedSize * GLOW_SIZE_TOLERANCE;
       const due =
-        t - _glowPaintedAt >= GLOW_REPAINT_MS ||
-        t < _glowPaintedAt ||
-        opts.glowPrefix !== _glowPaintedPrefix;
+        opts.glowPrefix !== _glowPaintedPrefix ||
+        (moved && (t - _glowPaintedAt >= GLOW_REPAINT_MS || t < _glowPaintedAt));
       if (fresh || (due && claimLayerRepaint(t))) {
         const c = scratch.ctx;
         c.setTransform(1, 0, 0, 1, 0, 0);
         c.clearRect(_glowBoxX, _glowBoxY, _glowBoxW, _glowBoxH);
         c.setTransform(s, 0, 0, s, 0, 0);
-        paintGlow(c, W, H, glowSize, glowAlpha, opts.glowPrefix);
+        paintGlow(c, W, H, glowSize, 1, opts.glowPrefix);
         _glowBoxX = Math.max(0, Math.floor((W / 2 - glowSize) * s));
         _glowBoxY = Math.max(0, Math.floor((H / 2 - glowSize) * s));
         _glowBoxW = Math.min(sw, Math.ceil((W / 2 + glowSize) * s)) - _glowBoxX;
         _glowBoxH = Math.min(sh, Math.ceil((H / 2 + glowSize) * s)) - _glowBoxY;
         _glowPaintedAt = t;
         _glowPaintedPrefix = opts.glowPrefix;
+        _glowPaintedSize = glowSize;
       }
       if (_glowBoxW > 0 && _glowBoxH > 0) {
+        const prev = ctx.globalAlpha;
+        ctx.globalAlpha = prev * glowAlpha;
         ctx.drawImage(
           scratch.canvas,
           _glowBoxX,
@@ -132,6 +143,7 @@ export function drawCenterGlow(ctx: CanvasRenderingContext2D, opts: CenterGlowOp
           _glowBoxW / s,
           _glowBoxH / s
         );
+        ctx.globalAlpha = prev;
       }
       return;
     }

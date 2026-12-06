@@ -384,8 +384,8 @@ from cores / memory / UA and is wrong on PCs in both directions.
 level to cost: 0 = the tier's values (the only level a device holding its frame
 rate ever sees), 1 = no shadowBlur + particles x0.6 + lane backgrounds as solid
 bands (`flatFills`), 2 = canvas backing store capped at 1.5x, 3 = capped at 1x +
-particles x0.35, 4 = 0.75x, 5 = 0.5x (drawn small, upscaled by the browser).
-Rules:
+particles x0.35, 4 = 0.75x, 5 = 0.5x + particles x0.25 (drawn small, upscaled by
+the browser). Rules:
 
 - **Without a GPU the cost is pixels shaded, and a gradient fill is the worst
   kind** (old PCs; Linux with a blocklisted driver). Measured at 1920x1080, no
@@ -410,17 +410,28 @@ Rules:
 - **Never build a gradient per object per frame.** A new gradient makes the
   rasterizer build its colour ramp again: four key beams 20 px wide cost more
   than the aurora. A beam is one stretched picture per colour (`getBeamSprite`).
-- **A big soft layer is repainted 20 times a second and copied 1:1 in between**
-  (`cached` on `drawAurora` / `drawCenterGlow`, on at level ≥ 1). Measured
-  without a GPU, per full-screen layer and frame: a 1:1 copy 0.8 ms, a gradient
-  fill 4–5 ms, **a small picture stretched with smoothing 6 ms**. So the cached
-  picture has the canvas's own pixel density (`deviceScaleOf`) — a quarter-size
-  one stretched to fit was tried and cost more than the gradients it replaced.
-  Two layers never repaint on the same frame (`claimLayerRepaint`).
+- **A big soft layer is repainted a few times a second and copied 1:1 in
+  between** (`cached` on `drawAurora` / `drawCenterGlow`, on at level ≥ 1).
+  Measured without a GPU, per full-screen layer and frame: a 1:1 copy 0.8 ms, a
+  gradient fill 4–5 ms, **a small picture stretched with smoothing 6 ms**. So
+  the cached picture has the canvas's own pixel density (`deviceScaleOf`) — a
+  quarter-size one stretched to fit was tried and cost more than the gradients
+  it replaced. Filling a shape with a ready-made picture (a clip, or a pattern)
+  was tried too and costs what the gradient costs: only an unscaled rectangle
+  copy is cheap. The aurora repaints 15 times a second. The halo's picture is at
+  full strength and the copy applies the strength, so it repaints only when its
+  **size** has moved by more than 4 %. Two layers never repaint on the same
+  frame (`claimLayerRepaint`).
+- **Ripples are capped by the quality level** (`rippleCap`: 64 → 12). A ripple
+  is a wide stroked circle that grows with the screen; 22 of them were over a
+  quarter of the frame at 1920x1080 without a GPU. Over the cap the oldest go:
+  the note just played always shows its ripple.
 - Together (2026-12-06, no GPU, 6x CPU throttle, a chord every 90 ms at the top
-  stage): 1366x768 33 → 59 fps, 1920x1080 25 → 44 fps; with a GPU the frame's
-  work fell by a third. When measuring, read the main thread's task time per
-  frame, not only fps: fps moves in whole missed frames and hides a 3 ms win.
+  stage): 1366x768 33 → 60 fps (30 → 12 ms a frame), 1920x1080 25 → 60 fps (40 →
+  15 ms); with a GPU the frame's work fell by a third. When measuring, read the
+  main thread's task time per frame, not only fps: fps moves in whole missed
+  frames and hides a 3 ms win. Runs drift by a few ms as the machine warms up,
+  so compare two builds in alternating runs.
 - the aurora bands close where their gradient ends (`H * 0.7`), not at the
   bottom of the screen;
 - a first launch with a CPU rasterizer (`detectSoftwareRenderer`: llvmpipe /

@@ -108,21 +108,12 @@ export interface RenderLateDeps {
  *
  *  dtNorm はフレーム時間の正規化係数（16.67ms = 1、省略時 1）。リップル・
  *  パーティクル物理へ貫通させ、120Hz 端末での2倍速を防ぐ。 */
-/** R3: リップルのハードキャップ。通常 <15、速い区間でも数十なので実プレイは
- *  切らず、最悪ケース（連続オンセット）だけ有界化する。 */
-const MAX_RIPPLES = 64;
-/** On a device that has stepped quality down, the cap comes down with the
- *  particle pool. A ripple is a stroked circle, and stroking is the most
- *  expensive canvas call per use without a GPU (measured 2026-12-06: dropping
- *  the strokes alone took dense free play from 34 to 51 fps). */
-const MIN_RIPPLES = 16;
-
 export function runRenderLate(timeMs: number, deps: RenderLateDeps, dtNorm: number = 1): void {
   const skipDraw = deps.skipDraw === true;
-  const maxRipples = Math.max(
-    MIN_RIPPLES,
-    Math.round(MAX_RIPPLES * getQualitySpec().particleScale)
-  );
+  // The cap comes from the quality level (64 at full quality, which ordinary
+  // playing never reaches; 12 at the lowest). Stroking wide circles is the
+  // most expensive canvas call per use without a GPU.
+  const maxRipples = getQualitySpec().rippleCap;
 
   // 1. MIDI sustained beams — between background and particles.
   //    Skipped during practice (the lane takes over visual priority).
@@ -142,12 +133,15 @@ export function runRenderLate(timeMs: number, deps: RenderLateDeps, dtNorm: numb
   //    おり、高速な連続オンセット（アルペジエータ/グリッサンド/押しっぱ連打）で
   //    瞬間同時数が入力レートに比例して青天井だった（毎フレーム stroke）。通常
   //    プレイは <15、速い区間でも数十なので 64 は実プレイを切らない安全上限。
+  //    Over the cap the OLDEST go (the array is in spawn order): the note
+  //    just played must always show its ripple, and a faded ring is the one
+  //    nobody misses.
   let alive = 0;
-  for (let i = 0; i < deps.ripples.length; i++) {
+  for (let i = Math.max(0, deps.ripples.length - maxRipples); i < deps.ripples.length; i++) {
     const r = deps.ripples[i];
     r.update(dtNorm);
     if (!skipDraw) r.draw(deps.ctx);
-    if (r.life > 0 && alive < maxRipples) deps.ripples[alive++] = r;
+    if (r.life > 0) deps.ripples[alive++] = r;
   }
   deps.ripples.length = alive;
 
