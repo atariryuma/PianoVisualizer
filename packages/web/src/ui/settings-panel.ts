@@ -236,7 +236,12 @@ export function createSettingsPanel(deps: SettingsPanelDeps): SettingsPanel {
     const value = Math.round(isAuto ? autoValue : (deps.prefs.audioOffsetMs ?? autoValue));
     deps.dom.audioOffsetSlider.value = String(value);
     deps.dom.audioOffsetVal.textContent = String(value);
-    deps.dom.audioOffsetAuto.textContent = isAuto ? deps.t('autoDetectedFmt', { v: value }) : '';
+    // "Auto-detected" only when something was detected. A platform that reports
+    // no latency (0 = not measured) is running on the built-in default.
+    const detected = (deps.getAudioLatency?.()?.outMs ?? 0) > MIN_REPORTED_OUT_LATENCY_MS;
+    deps.dom.audioOffsetAuto.textContent = isAuto
+      ? deps.t(detected ? 'autoDetectedFmt' : 'defaultOffsetFmt', { v: value })
+      : '';
     // The measured hardware latency gets its OWN line directly under the value
     // it explains. It first shipped appended to the end of a long help
     // paragraph in small print, and only after a section had been played — so

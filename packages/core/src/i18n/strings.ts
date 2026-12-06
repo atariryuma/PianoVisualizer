@@ -36,6 +36,14 @@ export const T_STRINGS: TranslationTable = {
     jp: '自動検出値を使用中（現在: {v} ms）',
     de: 'Automatisch erkannter Wert aktiv (aktuell {v} ms)',
   },
+  /** The same line when nothing was detected: the value is the built-in
+   *  default, and calling it "auto-detected" contradicted the notice above it
+   *  ("this device can't be detected automatically"). */
+  defaultOffsetFmt: {
+    en: 'Using the standard value (currently {v} ms)',
+    jp: '標準の値を使用中（現在: {v} ms）',
+    de: 'Standardwert aktiv (aktuell {v} ms)',
+  },
   /** Raw AudioContext.outputLatency, when the platform actually reports one. */
   audioOffsetMeasuredFmt: {
     en: 'This device reports {v} ms of audio output delay',
@@ -983,6 +991,8 @@ export const T_STRINGS: TranslationTable = {
   // the kid leaves knowing *what* to work on, not just the outcome (KP > KR
   // for multi-dimensional tasks; EEF 2019 specific-strategy; Dweck process-
   // praise). {s}=strength clause, {f}=next-step clause.
+  /** The next step alone, when there is no strength to name honestly. */
+  sectionFocusNextFmt: { en: 'Next: {f}.', jp: '次は{f}。', de: 'Als Nächstes: {f}.' },
   sectionFocusFmt: {
     en: 'Nice — {s}. Next: {f}.',
     jp: 'いいですね、{s}。次は{f}。',

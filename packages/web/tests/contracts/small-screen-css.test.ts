@@ -145,3 +145,26 @@ describe('settings tabs', () => {
     expect((panel.match(/class="settings-section"(?! data-settings-pane)/g) ?? []).length).toBe(0);
   });
 });
+
+// Five actions on a 480 px card: the row wraps, a label does not.
+describe('result card actions', () => {
+  it('keeps each label on one line and lets the row wrap', () => {
+    expect(ruleBody('.result-actions')).toMatch(/flex-wrap:\s*wrap;/);
+    const btn = ruleBody('.result-actions button');
+    expect(btn).toMatch(/white-space:\s*nowrap;/);
+    expect(btn).not.toMatch(/min-width:\s*0;/);
+  });
+});
+
+// On a phone the bar spans the screen; it has to stop short of the gear in the
+// corner, which used to sit on top of the restart button.
+describe('practice top bar on a phone', () => {
+  it('reserves the top-right corner for the settings button', () => {
+    const phone = css.slice(css.indexOf('@media (max-width: 520px) {\n  #practiceTopBar {'));
+    const body = phone.slice(0, phone.indexOf('\n  }'));
+    expect(body).toMatch(
+      /right:\s*calc\(max\(16px, var\(--safe-right\)\) \+ var\(--tap-min\) \+ 8px\);/
+    );
+    expect(body).toMatch(/margin-inline:\s*0;/);
+  });
+});

@@ -286,12 +286,27 @@ describe('createSettingsPanel — audio offset slider', () => {
     expect(deps.practice?.audioOffsetMs).toBe(40);
   });
 
-  it('shows auto-detected text when prefs.audioOffsetMs is null', () => {
-    const deps = makeDeps({ prefs: { audioOffsetMs: null } });
+  it('shows auto-detected text when the device reported a latency', () => {
+    const deps = makeDeps({
+      prefs: { audioOffsetMs: null },
+      getAudioLatency: () => ({ outMs: 120, baseMs: 5 }),
+    });
     const panel = createSettingsPanel(deps);
     panel.open();
     // refreshAudioOffsetUI fires from refresh() inside open()
     expect(deps.dom.audioOffsetAuto.textContent).toContain('autoDetectedFmt');
+  });
+
+  it('calls the value the standard one when nothing was detected', () => {
+    // A reported 0 means "not measured": saying "auto-detected" next to the
+    // "cannot be detected automatically" notice contradicted it.
+    const deps = makeDeps({
+      prefs: { audioOffsetMs: null },
+      getAudioLatency: () => ({ outMs: 0, baseMs: 0 }),
+    });
+    createSettingsPanel(deps).open();
+    expect(deps.dom.audioOffsetAuto.textContent).toContain('defaultOffsetFmt');
+    expect(deps.dom.audioOffsetAuto.textContent).not.toContain('autoDetectedFmt');
   });
 
   it('shows nothing in auto-detected when prefs has explicit value', () => {

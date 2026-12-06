@@ -188,7 +188,13 @@ body:has(#practiceHud.visible) #encouragement {
     gap: 4px;
     padding: 4px 8px;
     flex-wrap: wrap;
-    max-width: 96vw;
+    /* The bar spans the screen here, so it must stop short of the ⚙ in the
+       top-right corner: it used to run underneath it, and ⚙ sat on top of ↻. */
+    left: 8px;
+    right: calc(max(16px, var(--safe-right)) + var(--tap-min) + 8px);
+    margin-inline: 0;
+    width: auto;
+    max-width: none;
   }
   /* Text read-outs absorb the width squeeze (min-width:0 lets them actually
      shrink inside the flex row) so the controls never have to. */

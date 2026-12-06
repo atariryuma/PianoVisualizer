@@ -917,6 +917,12 @@ describe('pickSectionFocus', () => {
     expect(50).toBeLessThan(SECTION_FOCUS_STRENGTH_FLOOR);
   });
 
+  it('names no strength when no note was played — "you played it through" would be untrue', () => {
+    const f = pickSectionFocus(0, 0, 0, 0);
+    expect(f!.strengthKey).toBeNull();
+    expect(f!.focusDim).toBe('accuracy');
+  });
+
   it('names a real strength when one axis clears the floor', () => {
     const f = pickSectionFocus(82, 40, 80, 2);
     // accuracy (82) and duration (80) both clear the floor; the strength is
