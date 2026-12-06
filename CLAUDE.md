@@ -639,6 +639,27 @@ meaning five things. **An icon slot is never the element `data-i18n` rewrites**
 sibling. In a test, read what a control shows with `iconsIn(el)`
 (`tests/support/icons.ts`), not `textContent`.
 
+### Wording (Japanese)
+
+One voice (2026-12-06), for a general audience — learners of any age, not
+children only. All player-facing text lives in
+[`strings.ts`](packages/core/src/i18n/strings.ts).
+
+- **Sentences to the player: polite です・ます**
+  (「〜しましょう」「〜できます」). Never 「〜だよ」「〜してね」「〜しよう」.
+- **Buttons, tabs, headings, labels: noun phrases or dictionary-form verbs**,
+  noです・ます, no trailing 。 (「練習を始める」「戻る」「記録を保存」).
+- **Standard kanji** as a mainstream app writes it (練習, 名前, 音量, 保存); no
+  all-hiragana baby talk. Keep ください / できる / もう一度 / すべて in their
+  usual forms.
+- **One term per concept**: 「聴く」/ ガイド / リズム (modes), セクション (the
+  generic noun; titles
+  stay 第N章), お手本, ループ練習, 接続, 削除, 測定, ずれ, 一時停止 / 続ける, 自己ベスト, タイミング (the
+  measured axis — not テンポ, which is the speed setting).
+- Judgement words stay English in every locale (see "Game Systems").
+- The kid-safety banned-list still governs meaning: no time pressure, no
+  streak-loss or "you got worse" copy, whatever the voice.
+
 ### Themes
 
 4 color themes selectable via dots in the settings panel:
