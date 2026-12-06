@@ -455,6 +455,13 @@ function drawJudgePanel(
   ctx.restore();
 }
 
+/** Notes drawn with full detail (glow, gloss, hand letter, pitch name): the
+ *  ones nearest the hit line, which are the ones being read. */
+export const LANE_DETAIL_NOTES = 25;
+/** Upper bound on tiles per frame, detail or not — a guard against a
+ *  pathological score, far above what a real passage puts on screen. */
+export const LANE_MAX_NOTES = 240;
+
 /**
  * Draw one frame of the practice lane. No-op when `view.enabled` is false.
  * Mutates `view.laneDrawFromIdx` forward as notes scroll off the bottom.
@@ -645,14 +652,24 @@ export function drawPracticeLane(
     view.laneDrawFromIdx++;
   }
 
-  // Cap notes per frame — dense passages can put 60+ in the visible window.
+  // Every note in the visible window is drawn; only the DETAIL is capped.
+  // The nearest LANE_DETAIL_NOTES get the full tile (glow, gloss, hand letter,
+  // pitch name). Notes further up are plain tiles — one fill each, no text.
+  //
+  // This used to `break` after 25 notes. In a dense piece (a 16th-note run,
+  // both hands) 25 notes is a fraction of a second, so the rest of the lane
+  // was empty and a note appeared only just before it had to be played — the
+  // opposite of what a falling-note lane is for. Text per note per frame is
+  // what costs (see CLAUDE.md "Load + render budget"), so that is what the
+  // far notes drop; they gain it as they come within reach.
   let drawnCount = 0;
   for (let i = view.laneDrawFromIdx; i < notes.length; i++) {
-    if (drawnCount >= 25) break;
+    if (drawnCount >= LANE_MAX_NOTES) break;
     const n = notes[i];
     if (n.timeMs > visibleMaxTimeMs) break;
     if (n._filtered) continue;
     drawnCount++;
+    const detailed = drawnCount <= LANE_DETAIL_NOTES;
     const dy = (n.timeMs - elapsed) * pxPerMs;
     const y = hitLineY - dy;
     const x = noteX(n);
@@ -671,6 +688,13 @@ export function drawPracticeLane(
     const tileX = x - noteW / 2;
     const tileY = y - noteH;
     const tileR = Math.min(10, noteH / 2);
+    if (!detailed) {
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = fill;
+      roundRect(ctx, tileX, tileY, noteW, noteH, tileR);
+      ctx.fill();
+      continue;
+    }
     ctx.shadowBlur = useShadow ? (n.hit ? 22 : 10) : 0;
     ctx.shadowColor = fill;
 
