@@ -54,6 +54,7 @@ const VOID_METHODS = [
   'stroke',
   'fillText',
   'strokeText',
+  'drawImage',
   'setTransform',
   'resetTransform',
 ];

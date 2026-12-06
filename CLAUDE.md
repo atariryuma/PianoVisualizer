@@ -390,6 +390,16 @@ Rules:
   gradient (now only the square the halo reaches — identical picture), and the
   two lane backgrounds (bands at level ≥ 1). **Never `fillRect` a screen-sized
   area with a gradient per frame**; bound it, band it, or cache it.
+- **Never draw text per particle per frame.** The ♪ particle set a new font size
+  and called `fillText` for every particle on every frame, so the browser shaped
+  and rasterized the glyph again each time: 47 % of the frame under dense
+  playing, WITH a GPU, and no quality level sheds it. It is now one sprite per
+  colour, scaled with `drawImage` (`getNoteSprite` in `particles.ts`). Measured
+  with a GPU at 6x CPU throttle, 2560x1600, a chord every 90 ms: 11 → 60 fps.
+  Idle free play never showed this — **measure the peak** (stage 6, aurora,
+  bursts), not the title screen.
+- the aurora bands close where their gradient ends (`H * 0.7`), not at the
+  bottom of the screen;
 - a first launch with a CPU rasterizer (`detectSoftwareRenderer`: llvmpipe /
   SwiftShader / a refused WebGL context) starts at level 3; a stored level,
   including a measured 0, outranks the guess;

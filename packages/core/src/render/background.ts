@@ -97,6 +97,9 @@ export interface DrawAuroraOptions {
   timeMs: number;
 }
 
+/** Where the aurora gradient reaches full transparency, as a share of H. */
+const AURORA_FADE_END = 0.7;
+
 // オーロラ用グラデーションキャッシュ — lane.ts の寸法タプルキー方式と同型。
 // 3本のバンドが毎フレーム createLinearGradient していた（3個/フレーム × 60fps）
 // のを、(ctx, H) が同じ間は色文字列キーで再利用する。ctx / H が変わったら
@@ -134,15 +137,19 @@ export function drawAurora(ctx: CanvasRenderingContext2D, opts: DrawAuroraOption
         Math.sin(x * 0.01 + opts.timeMs * 0.001) * 25 * intensity;
       ctx.lineTo(x, y);
     }
-    ctx.lineTo(W, H);
-    ctx.lineTo(0, H);
+    // Close the band where the gradient ends, not at the bottom of the screen.
+    // Below H * 0.7 the gradient is fully transparent, so the picture is the
+    // same, but a software rasterizer no longer evaluates it for the lower
+    // 30 % of the screen three times a frame.
+    ctx.lineTo(W, H * AURORA_FADE_END);
+    ctx.lineTo(0, H * AURORA_FADE_END);
     ctx.closePath();
     // 色ごとに1回だけ生成（グラデーション座標は H のみ依存 — ctx/H の
     // 変化は上のガードでキャッシュ全破棄済み）。
     const color = cols[band % cols.length] ?? '#fff';
     let grad = _auroraGradByColor.get(color);
     if (!grad) {
-      grad = ctx.createLinearGradient(0, H * 0.2, 0, H * 0.7);
+      grad = ctx.createLinearGradient(0, H * 0.2, 0, H * AURORA_FADE_END);
       grad.addColorStop(0, color);
       grad.addColorStop(1, 'transparent');
       _auroraGradByColor.set(color, grad);

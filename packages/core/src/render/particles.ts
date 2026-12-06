@@ -12,6 +12,8 @@
 //   - W / H derivation (caller passes them per-spawn)
 //   - shadowBlur gating policy (caller decides via shouldUseShadow callback)
 
+import { createScratchCanvas } from './scratch-canvas';
+
 // =====================================================================
 // 3D projection
 // =====================================================================
@@ -204,15 +206,26 @@ export class Particle {
         break;
       }
       case 'note': {
-        ctx.font = size * 2.5 + 'px serif';
-        ctx.fillStyle = this.color;
         if (opts.useShadow) {
           ctx.shadowColor = this.color;
           ctx.shadowBlur = 10 * p.scale;
         }
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText('♪', 0, 0);
+        const fontPx = size * 2.5;
+        const sprite = getNoteSprite(this.color);
+        if (sprite) {
+          // One glyph rasterized once per colour, then scaled. Setting a new
+          // font size per particle per frame made the browser shape and
+          // rasterize the glyph again every time: 47 % of the frame under
+          // dense playing (measured 2026-12-06).
+          const side = (fontPx * NOTE_SPRITE_PX) / NOTE_SPRITE_FONT_PX;
+          ctx.drawImage(sprite, -side / 2, -side / 2, side, side);
+        } else {
+          ctx.font = fontPx + 'px serif';
+          ctx.fillStyle = this.color;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('♪', 0, 0);
+        }
         break;
       }
       case 'flower': {
@@ -222,6 +235,45 @@ export class Particle {
     }
     ctx.restore();
   }
+}
+
+// =====================================================================
+// Note-glyph sprites
+// =====================================================================
+
+/** Font size the ♪ glyph is rasterized at. Particles draw it at up to about
+ *  60 CSS px, so 128 stays sharp on a 2x display. */
+const NOTE_SPRITE_FONT_PX = 128;
+/** Sprite side. Wider than the font so the glyph's flag and tail fit. */
+const NOTE_SPRITE_PX = 192;
+/** Colours come from a small palette; the cap only guards against a caller
+ *  that passes unbounded colour strings. */
+const NOTE_SPRITE_MAX = 48;
+
+const noteSprites = new Map<string, CanvasImageSource | null>();
+
+/** The ♪ glyph in `color`, drawn once. Returns null where no canvas can be
+ *  created (tests, workers without OffscreenCanvas): the caller then draws the
+ *  text directly. */
+function getNoteSprite(color: string): CanvasImageSource | null {
+  const hit = noteSprites.get(color);
+  if (hit !== undefined) return hit;
+  if (noteSprites.size >= NOTE_SPRITE_MAX) noteSprites.clear();
+  const sprite = makeNoteSprite(color);
+  noteSprites.set(color, sprite);
+  return sprite;
+}
+
+function makeNoteSprite(color: string): CanvasImageSource | null {
+  const scratch = createScratchCanvas(NOTE_SPRITE_PX, NOTE_SPRITE_PX);
+  if (!scratch) return null;
+  const c = scratch.ctx;
+  c.font = NOTE_SPRITE_FONT_PX + 'px serif';
+  c.fillStyle = color;
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  c.fillText('♪', NOTE_SPRITE_PX / 2, NOTE_SPRITE_PX / 2);
+  return scratch.canvas;
 }
 
 // =====================================================================
