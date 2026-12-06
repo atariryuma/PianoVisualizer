@@ -653,8 +653,8 @@ children only. All player-facing text lives in
   all-hiragana baby talk. Keep ください / できる / もう一度 / すべて in their
   usual forms.
 - **One term per concept**: 「聴く」/ ガイド / リズム (modes), セクション (the
-  generic noun; titles
-  stay 第N章), お手本, ループ練習, 接続, 削除, 測定, ずれ, 一時停止 / 続ける, 自己ベスト, タイミング (the
+  generic noun AND the titles: セクション1 主題 — not 第N章, which reads as a
+  movement), お手本, ループ練習, 接続, 削除, 測定, ずれ, 一時停止 / 続ける, 自己ベスト, タイミング (the
   measured axis — not テンポ, which is the speed setting).
 - Judgement words stay English in every locale (see "Game Systems").
 - The kid-safety banned-list still governs meaning: no time pressure, no

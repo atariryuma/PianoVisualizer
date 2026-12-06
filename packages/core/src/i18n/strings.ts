@@ -719,19 +719,27 @@ export const T_STRINGS: TranslationTable = {
   },
   // Songs (Für Elise)
   furElise: { en: 'Für Elise', jp: 'エリーゼのために', de: 'Für Elise' },
-  feA1: { en: 'Part 1: Theme', jp: '第1章 主題', de: 'Teil 1: Thema' },
+  feA1: { en: 'Part 1: Theme', jp: 'セクション1 主題', de: 'Teil 1: Thema' },
   feA1desc: {
     en: 'The famous melody. Start gently.',
     jp: '有名なあのメロディ。やさしく始めましょう。',
     de: 'Die berühmte Melodie. Fang sanft an.',
   },
-  feB: { en: 'Part 2: Gentle Middle', jp: '第2章 おだやかな中間', de: 'Teil 2: Sanfte Mitte' },
+  feB: {
+    en: 'Part 2: Gentle Middle',
+    jp: 'セクション2 おだやかな中間',
+    de: 'Teil 2: Sanfte Mitte',
+  },
   feBdesc: {
     en: 'A bright C-major section, then back to the theme.',
     jp: 'ハ長調の明るい部分→主題に戻ります。',
     de: 'Ein heller C-Dur-Teil, dann zurück zum Thema.',
   },
-  feA2: { en: 'Part 3: Storm & Finale', jp: '第3章 嵐とフィナーレ', de: 'Teil 3: Sturm & Finale' },
+  feA2: {
+    en: 'Part 3: Storm & Finale',
+    jp: 'セクション3 嵐とフィナーレ',
+    de: 'Teil 3: Sturm & Finale',
+  },
   feA2desc: {
     en: 'A D-minor storm, then back to the theme — the climax!',
     jp: 'ニ短調の嵐→主題に戻ってラストへ。ここがクライマックスです。',
@@ -739,7 +747,7 @@ export const T_STRINGS: TranslationTable = {
   },
   // Songs (Turkish March)
   turkishMarch: { en: 'Turkish March', jp: 'トルコ行進曲', de: 'Türkischer Marsch' },
-  taA1: { en: 'Part 1: Light Theme', jp: '第1章 軽やかな主題', de: 'Teil 1: Leichtes Thema' },
+  taA1: { en: 'Part 1: Light Theme', jp: 'セクション1 軽やかな主題', de: 'Teil 1: Leichtes Thema' },
   taA1desc: {
     en: 'The famous theme plus an A-major contrasting section. Right-hand scales feel great.',
     jp: '有名な主題＋イ長調の対比部。右手のスケールが気持ちよく弾けます。',
@@ -747,7 +755,7 @@ export const T_STRINGS: TranslationTable = {
   },
   taB: {
     en: 'Part 2: Theme Variations',
-    jp: '第2章 主題の変奏',
+    jp: 'セクション2 主題の変奏',
     de: 'Teil 2: Themen-Variationen',
   },
   taBdesc: {
@@ -755,7 +763,11 @@ export const T_STRINGS: TranslationTable = {
     jp: '主題が形を変えて戻ってきます。和音の練習になります。',
     de: 'Das Thema kehrt verwandelt zurück — Akkord-Übung.',
   },
-  taA2: { en: 'Part 3: March Festival', jp: '第3章 マルチアの祭り', de: 'Teil 3: Marsch-Fest' },
+  taA2: {
+    en: 'Part 3: March Festival',
+    jp: 'セクション3 マルチアの祭り',
+    de: 'Teil 3: Marsch-Fest',
+  },
   taA2desc: {
     en: "The coda's powerful octaves! Race to the finale.",
     jp: 'コーダの力強いオクターブ！フィナーレへ駆け上がりましょう。',
@@ -1314,11 +1326,15 @@ export const T_STRINGS: TranslationTable = {
     de: 'Die Grenzen müssen aufsteigend und im gültigen Bereich sein.',
   },
   // Auto-section names for user-added songs (no human-curated descriptions)
-  userSecA1: { en: 'Part 1', jp: '第1章', de: 'Teil 1' },
+  userSecA1: { en: 'Part 1', jp: 'セクション1', de: 'Teil 1' },
   userSecA1desc: { en: 'Opening section', jp: '冒頭の部分', de: 'Anfangsteil' },
-  userSecB: { en: 'Part 2', jp: '第2章', de: 'Teil 2' },
+  userSecB: { en: 'Part 2', jp: 'セクション2', de: 'Teil 2' },
   userSecBdesc: { en: 'Middle section', jp: '中間の部分', de: 'Mittelteil' },
-  userSecA2: { en: 'Part 3 (climax)', jp: '第3章（クライマックス）', de: 'Teil 3 (Höhepunkt)' },
+  userSecA2: {
+    en: 'Part 3 (climax)',
+    jp: 'セクション3（クライマックス）',
+    de: 'Teil 3 (Höhepunkt)',
+  },
   userSecA2desc: { en: 'Final section', jp: '終わりの部分', de: 'Schlussteil' },
 
   // ==== 0.14 — Practice journal (completion visualization) ====
