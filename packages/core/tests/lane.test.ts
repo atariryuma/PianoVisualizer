@@ -276,7 +276,7 @@ describe('drawPracticeLane', () => {
       (c) => c.method === 'set fillStyle' && c.args[0] === '#abcdef'
     );
     expect(noteFills).toHaveLength(60);
-    // Text is the per-frame cost, so only the nearest notes get it.
+    // The hand letter is detail: only the nearest notes get it.
     const handLabelCalls = stub.calls.filter(
       (c) => c.method === 'fillText' && (c.args[0] === 'L' || c.args[0] === 'R')
     );
@@ -284,19 +284,23 @@ describe('drawPracticeLane', () => {
     const pitchLabels = stub.calls.filter(
       (c) => c.method === 'fillText' && /^N\d+$/.test(String(c.args[0]))
     );
-    expect(pitchLabels).toHaveLength(25);
+    // The pitch name is not: a name that shows up only just before the note
+    // must be played cannot be read ahead. (In a browser the far ones are
+    // stamped from a sprite; with no canvas to make one they are drawn as text.)
+    expect(pitchLabels).toHaveLength(60);
   });
 
   it('the far, plain tiles are the LATER notes — the ones next to play keep full detail', () => {
     const notes: LaneNoteView[] = [];
-    for (let i = 0; i < 40; i++) notes.push(makeNote({ midi: 60 + i, timeMs: 5050 + i * 50 }));
+    for (let i = 0; i < 40; i++) {
+      notes.push(makeNote({ midi: 60 + i, timeMs: 5050 + i * 50, hand: i < 25 ? 'L' : 'R' }));
+    }
     drawPracticeLane(stub.ctx, baseView({ sectionNotes: notes }), baseTiming(), baseOpts());
-    const labelled = stub.calls
-      .filter((c) => c.method === 'fillText' && /^N\d+$/.test(String(c.args[0])))
+    const hands = stub.calls
+      .filter((c) => c.method === 'fillText' && (c.args[0] === 'L' || c.args[0] === 'R'))
       .map((c) => String(c.args[0]));
-    expect(labelled[0]).toBe('N60');
-    expect(labelled).toContain('N84');
-    expect(labelled).not.toContain('N85');
+    expect(hands).toHaveLength(25);
+    expect(hands.every((h) => h === 'L')).toBe(true);
   });
 
   it('advances laneDrawFromIdx past notes that have scrolled off the bottom', () => {
