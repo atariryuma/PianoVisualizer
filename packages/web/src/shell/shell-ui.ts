@@ -226,24 +226,24 @@ export function createShellUi(deps: ShellUiDeps): ShellUi {
     getProgress: () => deps.practice.progress as PianoCore.PracticeProgress,
     getSongs: () => buildJournalSongRefs(),
     saveProgress: () => deps.savePracticeProgress(),
-    getSessionPeakFlow: () => Number((deps.state as any).peakFlow ?? 0),
+    getSessionPeakFlow: () => Number(deps.state.peakFlow ?? 0),
     t,
     formatDateKey: PianoCore.formatDateKey,
     getPianistIdentity: () => ({
-      name: (deps.prefs as any).pianistName,
-      commitYear: (deps.prefs as any).pianistCommitYear,
+      name: deps.prefs.pianistName,
+      commitYear: deps.prefs.pianistCommitYear,
     }),
     setPianistIdentity: (id) => {
-      (deps.prefs as any).pianistName = id.name;
-      (deps.prefs as any).pianistCommitYear = id.commitYear;
-      (deps.prefs as any).pianistAvatar = id.avatar;
+      deps.prefs.pianistName = id.name;
+      deps.prefs.pianistCommitYear = id.commitYear;
+      deps.prefs.pianistAvatar = id.avatar;
       deps.savePrefs?.();
     },
     openPianistEditor: () => _pianistEditor.open(),
   });
 
   function getPianistIdentity(): JournalModal.PianistIdentity {
-    const p = deps.prefs as any;
+    const p = deps.prefs;
     const avatar = typeof p.pianistAvatar === 'string' ? p.pianistAvatar : undefined;
     return {
       name: p.pianistName,
@@ -281,9 +281,9 @@ export function createShellUi(deps: ShellUiDeps): ShellUi {
     ),
     getIdentity: getPianistIdentity,
     setIdentity: (id) => {
-      (deps.prefs as any).pianistName = id.name;
-      (deps.prefs as any).pianistCommitYear = id.commitYear;
-      (deps.prefs as any).pianistAvatar = id.avatar;
+      deps.prefs.pianistName = id.name;
+      deps.prefs.pianistCommitYear = id.commitYear;
+      deps.prefs.pianistAvatar = id.avatar;
       deps.savePrefs?.();
     },
     onSaved: () => {
@@ -300,12 +300,12 @@ export function createShellUi(deps: ShellUiDeps): ShellUi {
 
   // ── First-run welcome (onboarding) ──
   /** Any real progress at all → the app has been used, so the welcome is done. */
-  function hasAnyProgress(prog: any): boolean {
+  function hasAnyProgress(prog: PianoCore.PracticeProgress | null | undefined): boolean {
     if (!prog || typeof prog !== 'object') return false;
     if (Object.keys(prog.earnedStamps ?? {}).length > 0) return true;
     if ((prog.streakDays ?? []).length > 0) return true;
-    for (const sp of Object.values(prog.songs ?? {}) as any[]) {
-      for (const sec of Object.values(sp?.sections ?? {}) as any[]) {
+    for (const sp of Object.values(prog.songs ?? {})) {
+      for (const sec of Object.values(sp?.sections ?? {})) {
         if ((sec?.stars ?? 0) >= 1) return true;
       }
     }
@@ -315,15 +315,15 @@ export function createShellUi(deps: ShellUiDeps): ShellUi {
    *  the first registered song. */
   function recommendedFirstSong(): FirstRunWelcome.FirstRunRecommended | null {
     const songs = deps.songs as Record<string, any>;
-    const pick = songs['fur_elise'] ?? (Object.values(songs)[0] as any);
+    const pick = songs['fur_elise'] ?? Object.values(songs)[0];
     if (!pick || !pick.id || !pick.titleKey) return null;
     return { id: pick.id, titleKey: pick.titleKey };
   }
   const shouldShowWelcome = (): boolean => {
-    const p = deps.prefs as any;
+    const p = deps.prefs;
     if (p.welcomeDismissed) return false;
     if (p.pianistName) return false; // already engaged with the identity flow
-    const prog = (deps.practice as any).progress ?? deps.loadPracticeProgress();
+    const prog = deps.practice.progress ?? deps.loadPracticeProgress();
     return !hasAnyProgress(prog);
   };
   /** Add/remove the "👈 Start here" chip on the recommended song's button so a
@@ -349,7 +349,7 @@ export function createShellUi(deps: ShellUiDeps): ShellUi {
     selectSong: (id: string) => selectSong(id),
     openPianistEditor: () => _pianistEditor.open(),
     persistDismissed: () => {
-      (deps.prefs as any).welcomeDismissed = true;
+      deps.prefs.welcomeDismissed = true;
       deps.savePrefs?.();
     },
   });
@@ -511,7 +511,7 @@ export function createShellUi(deps: ShellUiDeps): ShellUi {
     songProg: deps.songProg,
     sectionIds: SECTION_IDS,
     stopPracticeAudio: deps.stopPracticeAudio,
-    releaseWakeLock: deps.releaseWakeLock as any,
+    releaseWakeLock: deps.releaseWakeLock,
     recordPracticeDay: deps.recordPracticeDay,
     recordPracticeMinutes: deps.recordPracticeMinutes,
     savePracticeProgress: deps.savePracticeProgress,
@@ -782,7 +782,7 @@ export function createShellUi(deps: ShellUiDeps): ShellUi {
     startPracticeSection: deps.startPracticeSection,
     renderSongPanel,
     stopPracticeAudio: deps.stopPracticeAudio,
-    releaseWakeLock: deps.releaseWakeLock as any,
+    releaseWakeLock: deps.releaseWakeLock,
     hideIntroHint: deps.hideIntroHint,
     stopMidiAutoRescan: deps.stopMidiAutoRescan,
     resetSession: deps.resetSession,
@@ -790,7 +790,7 @@ export function createShellUi(deps: ShellUiDeps): ShellUi {
     resumePractice: deps.resumePractice,
     isPracticePaused: deps.isPracticePaused,
     setShowScorePref: (visible: boolean) => {
-      (deps.prefs as any).showScore = visible;
+      deps.prefs.showScore = visible;
       deps.savePrefs?.();
     },
     // J4/J6: recap + continue-button refresh on every return-to-title path.

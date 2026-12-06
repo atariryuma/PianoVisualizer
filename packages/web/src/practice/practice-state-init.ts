@@ -50,6 +50,12 @@ export interface InitialPrefs {
   showScore: boolean;
   /** First-run welcome dismissed (persisted). Optional — absent on cold boot. */
   welcomeDismissed?: boolean;
+  /** The Pianist Card identity (journal + title badge). Optional — absent
+   *  until the player sets it. Same three keys `PrefsShape` persists; they
+   *  were missing here, so every reader went through `prefs as any`. */
+  pianistName?: string;
+  pianistCommitYear?: number;
+  pianistAvatar?: string;
   /** ノーツ落下速度（先読み倍率）: slow 1.45 / normal 1 / fast 0.7。
    *  判定窓・音は不変 — 視覚の降下速度だけ（音ゲーのハイスピード設定）。 */
   noteSpeed: 'slow' | 'normal' | 'fast';

@@ -429,7 +429,7 @@ export function createShellMidi(deps: ShellMidiDeps): ShellMidi {
     requestWakeLock: async () => {
       await deps.requestWakeLock();
     },
-    navigator: nav as any,
+    navigator: nav,
     midiInput,
     verifyMidiAlive: () => _ports.verifyAlive(_rescan.getAccess()),
     // devicechange の force-fresh: rescan の実キャッシュを onstatechange
