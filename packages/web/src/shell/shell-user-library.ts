@@ -138,7 +138,7 @@ export function createShellUserLibrary(deps: ShellUserLibraryDeps): ShellUserLib
   const userSongStore = UserSongsStore.createUserSongsStore({
     userDb: _userDb,
     userDbStoreName: USER_DB_STORE,
-    unzipMxlToXmlText: unzipMxlToXmlText as any,
+    unzipMxlToXmlText: unzipMxlToXmlText,
     fns: { parseMusicXmlMetadata, autoSectionDefs },
     songs: deps.songs,
     getPractice: deps.getPractice,

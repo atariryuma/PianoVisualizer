@@ -306,16 +306,15 @@ export function createShellPractice(deps: ShellPracticeDeps): ShellPractice {
   const n_state = (n: any) => ShellHelpers.noteStateLabel(n);
 
   // ── Section build + start ──
-  const _sectionNotesArgs = () =>
-    ({
-      song: deps.getCurrentSong(),
-      practice,
-      countInMs: COUNT_IN_MS,
-      // Mic mode = the mic is the ACTIVE input (no keyboard, or the player
-      // pinned the mic). Chords relax to their top note so the single-pitch
-      // detector can't rack up structural misses.
-      micMode: !deps.isMidiActive(),
-    }) as any;
+  const _sectionNotesArgs = () => ({
+    song: deps.getCurrentSong(),
+    practice,
+    countInMs: COUNT_IN_MS,
+    // Mic mode = the mic is the ACTIVE input (no keyboard, or the player
+    // pinned the mic). Chords relax to their top note so the single-pitch
+    // detector can't rack up structural misses.
+    micMode: !deps.isMidiActive(),
+  });
   const buildSectionNotes = (sectionIdx: number) =>
     SectionNotes.buildSectionNotes(sectionIdx, _sectionNotesArgs());
   const buildFullSongNotes = () => SectionNotes.buildFullSongNotes(_sectionNotesArgs());
@@ -428,7 +427,7 @@ export function createShellPractice(deps: ShellPracticeDeps): ShellPractice {
       PianoCore.resetJudgeTally(practice.judge);
       PianoCore.resetJudgeErrorRing(practice.judgeErrors);
     },
-    computeHandRanges: computeHandRanges as any,
+    computeHandRanges: computeHandRanges,
     osmdAdapter: deps.osmdAdapter,
     Tone: deps.Tone,
     ensureToneInstruments: () => _practiceToneAudio.ensureInstruments(),

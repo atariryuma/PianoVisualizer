@@ -323,7 +323,7 @@ export function wireAudioCtxDiag(
 
 /** Subset of `navigator` we touch. */
 export interface AudioLifecycleNavigator {
-  requestMIDIAccess?: (...args: unknown[]) => Promise<unknown>;
+  requestMIDIAccess?: (options?: MIDIOptions) => Promise<unknown>;
   mediaDevices?: {
     addEventListener?: (
       type: 'devicechange',

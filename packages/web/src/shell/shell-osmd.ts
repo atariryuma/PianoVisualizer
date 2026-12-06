@@ -135,9 +135,11 @@ export function createShellOsmd(deps: ShellOsmdDeps): ShellOsmd {
     buildMeasureTimingFromXml: PianoCore.buildMeasureTimingFromXml,
     extractNotesFromOsmd,
     getPracticePartIndex,
-    fetchPlaybackOrder: fetchPlaybackOrder as any,
+    fetchPlaybackOrder: fetchPlaybackOrder,
+    // The playback-order module returns `unknown[]`; typing it through to the
+    // section note is its own pass.
     expandNotesByPlaybackOrder: expandNotesByPlaybackOrder as any,
-    expandedMeasureStartSec: expandedMeasureStartSec as any,
+    expandedMeasureStartSec: expandedMeasureStartSec,
     buildSectionsFromDefs: deps.buildSectionsFromDefs,
     dumpLoadDiagnostics,
     remoteLogEnabled: deps.remoteLogEnabled,
