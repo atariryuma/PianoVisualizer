@@ -455,8 +455,63 @@ function drawJudgePanel(
   ctx.restore();
 }
 
-/** Notes drawn with full detail (glow, gloss, hand letter, pitch name): the
- *  ones nearest the hit line, which are the ones being read. */
+// ── Pitch-name sprites ──────────────────────────────────────────────────
+// Every tile carries its pitch name, including the far ones: a name that
+// appears only just before the note must be played cannot be read ahead.
+// Text per note per frame is the cost (CLAUDE.md "Load + render budget"), so
+// the far tiles stamp a cached picture of the name with `drawImage` instead of
+// shaping it again. One sprite per (name, size): a dozen names, five sizes.
+const LABEL_FONT_FAMILY = '"Hiragino Maru Gothic ProN", "Quicksand", sans-serif';
+const LABEL_COLOR = 'rgba(20, 10, 35, 0.92)';
+/** Sprites are drawn at 3x so they stay sharp on a high-DPR canvas. */
+const LABEL_SPRITE_SCALE = 3;
+interface LabelSprite {
+  img: CanvasImageSource;
+  w: number;
+  h: number;
+}
+const _labelSprites = new Map<string, LabelSprite | null>();
+
+/** The pitch name as a picture, or null where no canvas can be made (tests,
+ *  a non-browser host) — the caller then falls back to `fillText`. */
+function getLabelSprite(text: string, px: number): LabelSprite | null {
+  const key = px + '|' + text;
+  const cached = _labelSprites.get(key);
+  if (cached !== undefined) return cached;
+  let sprite: LabelSprite | null = null;
+  try {
+    if (typeof document !== 'undefined') {
+      const canvas = document.createElement('canvas');
+      const font = 'bold ' + px + 'px ' + LABEL_FONT_FAMILY;
+      const c0 = canvas.getContext('2d');
+      if (c0) {
+        c0.font = font;
+        const w = Math.ceil(c0.measureText(text).width) + 2;
+        const h = Math.ceil(px * 1.4);
+        canvas.width = w * LABEL_SPRITE_SCALE;
+        canvas.height = h * LABEL_SPRITE_SCALE;
+        const c = canvas.getContext('2d');
+        if (c && w > 2) {
+          c.scale(LABEL_SPRITE_SCALE, LABEL_SPRITE_SCALE);
+          c.font = font; // resizing a canvas resets its state
+          c.fillStyle = LABEL_COLOR;
+          c.textAlign = 'center';
+          c.textBaseline = 'middle';
+          c.fillText(text, w / 2, h / 2);
+          sprite = { img: canvas, w, h };
+        }
+      }
+    }
+  } catch {
+    sprite = null;
+  }
+  _labelSprites.set(key, sprite);
+  return sprite;
+}
+
+/** Notes drawn with full detail (glow, gloss, hand letter): the ones nearest
+ *  the hit line, which are the ones being read. Every note keeps its tile and
+ *  its pitch name. */
 export const LANE_DETAIL_NOTES = 25;
 /** Upper bound on tiles per frame, detail or not — a guard against a
  *  pathological score, far above what a real passage puts on screen. */
@@ -653,8 +708,9 @@ export function drawPracticeLane(
   }
 
   // Every note in the visible window is drawn; only the DETAIL is capped.
-  // The nearest LANE_DETAIL_NOTES get the full tile (glow, gloss, hand letter,
-  // pitch name). Notes further up are plain tiles — one fill each, no text.
+  // The nearest LANE_DETAIL_NOTES get the full tile (glow, gloss, hand
+  // letter). Notes further up are plain tiles — one fill and the pitch name,
+  // stamped from a cached sprite (see getLabelSprite).
   //
   // This used to `break` after 25 notes. In a dense piece (a 16th-note run,
   // both hands) 25 notes is a fraction of a second, so the rest of the lane
@@ -693,6 +749,27 @@ export function drawPracticeLane(
       ctx.fillStyle = fill;
       roundRect(ctx, tileX, tileY, noteW, noteH, tileR);
       ctx.fill();
+      if (!n.hit && !n.missed && noteH >= 10 && noteW >= 22) {
+        const name = opts.midiToPitchName(n.midi);
+        const px = Math.max(9, Math.min(13, Math.round(noteH * 0.7)));
+        const sprite = getLabelSprite(name, px);
+        if (sprite) {
+          ctx.drawImage(
+            sprite.img,
+            x - sprite.w / 2,
+            y - noteH / 2 - sprite.h / 2,
+            sprite.w,
+            sprite.h
+          );
+        } else {
+          ctx.fillStyle = LABEL_COLOR;
+          ctx.font = 'bold ' + px + 'px ' + LABEL_FONT_FAMILY;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(name, x, y - noteH / 2);
+          ctx.textBaseline = 'alphabetic';
+        }
+      }
       continue;
     }
     ctx.shadowBlur = useShadow ? (n.hit ? 22 : 10) : 0;
