@@ -141,7 +141,7 @@ export function createSessionSummary(deps: SessionSummaryDeps): SessionSummary {
       const q = sortedQuests[i];
       const done = s.completedQuests.includes(q.id);
       const cls = done ? 'sq-badge done' : 'sq-badge undone';
-      const icon = done ? '⭐' : '⬜';
+      const icon = done ? '★' : '☆';
       badgeHtml +=
         '<div class="' +
         cls +

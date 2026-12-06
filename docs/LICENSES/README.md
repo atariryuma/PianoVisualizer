@@ -183,4 +183,5 @@ MIT. See top-level `LICENSE` file.
 | OpenSheetMusicDisplay            | BSD-3-Clause        |
 | JSZip                            | MIT or GPLv3 (dual) |
 | Capacitor                        | MIT                 |
+| Lucide (icons)                   | ISC                 |
 | capacitor-piano-midi (this repo) | Apache-2.0          |

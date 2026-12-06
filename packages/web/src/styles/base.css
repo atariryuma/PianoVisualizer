@@ -282,3 +282,42 @@ body[data-layout='desktop'] .add-song-card {
     radial-gradient(ellipse 70% 60% at 80% 70%, rgba(255, 100, 180, 0.18), transparent 60%),
     radial-gradient(ellipse at center, #181838 0%, #0a0a14 100%);
 }
+
+/* ---- Icons (ui/icons.ts) ----
+   One size rule for every icon: it follows the text it sits beside (1.2em),
+   takes the text colour, and never shrinks in a flex row. A control that
+   holds only an icon is centred by its own flex; icon + label get a gap. */
+.icon {
+  width: 1.2em;
+  height: 1.2em;
+  flex: none;
+  vertical-align: -0.22em;
+  pointer-events: none;
+}
+.icon-slot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: -0.22em;
+}
+.icon-slot > .icon {
+  display: block;
+}
+.icon-slot + span,
+.icon + .icon-label,
+.icon + span {
+  margin-left: 0.45em;
+}
+.icon-loading {
+  animation: iconSpin 1.1s linear infinite;
+}
+@keyframes iconSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .icon-loading {
+    animation: none;
+  }
+}

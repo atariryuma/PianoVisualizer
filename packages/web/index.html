@@ -63,13 +63,7 @@
           data-difficulty="leaf"
         >
           <span class="mode-btn-label">
-            🌸 <span data-i18n="furElise">Für Elise</span>
-            <span
-              class="mode-btn-difficulty"
-              data-i18n-title="difficultyLeaf"
-              title="A leaf-level piece"
-              >🌿</span
-            >
+            <span data-i18n="furElise">Für Elise</span>
           </span>
           <span class="mode-btn-loading" data-i18n="starting">Starting...</span>
         </button>
@@ -79,26 +73,27 @@
           data-difficulty="tree"
         >
           <span class="mode-btn-label">
-            🥁 <span data-i18n="turkishMarch">Turkish March</span>
-            <span
-              class="mode-btn-difficulty"
-              data-i18n-title="difficultyTree"
-              title="A tree-level piece"
-              >🌳</span
-            >
+            <span data-i18n="turkishMarch">Turkish March</span>
           </span>
           <span class="mode-btn-loading" data-i18n="starting">Starting...</span>
         </button>
         <!-- User-added songs are injected here at runtime by renderUserSongButtons(). -->
         <div id="userSongList"></div>
-        <button id="addSongBtn" class="mode-btn" data-i18n="addSongBtn">➕ Add a song</button>
+        <button id="addSongBtn" class="mode-btn">
+          <span class="icon-slot" data-icon="add"></span
+          ><span data-i18n="addSongBtn">Add a song</span>
+        </button>
         <div class="title-secondary">
           <button id="startBtn" class="mode-btn">
-            <span class="mode-btn-label">🎨 <span data-i18n="freePlay">Free Play</span></span>
+            <span class="mode-btn-label"
+              ><span class="icon-slot" data-icon="freePlay"></span
+              ><span data-i18n="freePlay">Free Play</span></span
+            >
             <span class="mode-btn-loading" data-i18n="starting">Starting...</span>
           </button>
-          <button id="journalBtn" class="mode-btn journal-btn" data-i18n="journalBtn">
-            📔 Practice journal
+          <button id="journalBtn" class="mode-btn journal-btn">
+            <span class="icon-slot" data-icon="journal"></span
+            ><span data-i18n="journalBtn">Practice journal</span>
           </button>
         </div>
       </div>
@@ -123,15 +118,30 @@
       <div id="stageLabel" aria-live="polite" aria-atomic="true"></div>
     </div>
     <div id="themeBar">
-      <button id="settingsBtn" data-i18n-title="settings" title="Settings">⚙</button>
-      <button id="homeBtn" data-i18n-title="backToTitle" title="Back to title">🏠</button>
+      <button
+        id="settingsBtn"
+        data-i18n-title="settings"
+        title="Settings"
+        aria-label="Settings"
+        data-i18n-aria-label="settings"
+      >
+        <span class="icon-slot" data-icon="settings"></span>
+      </button>
+      <button
+        id="homeBtn"
+        data-i18n-title="backToTitle"
+        title="Back to title"
+        aria-label="Back to title"
+      >
+        <span class="icon-slot" data-icon="home"></span>
+      </button>
     </div>
 
     <div id="settingsPanel" role="dialog" aria-modal="true" aria-labelledby="settingsPanelTitle">
       <div class="settings-card">
         <div class="settings-header">
           <div class="settings-title" id="settingsPanelTitle">
-            ⚙ <span data-i18n="settings">Settings</span>
+            <span data-i18n="settings">Settings</span>
           </div>
           <button
             class="settings-close"
@@ -140,12 +150,12 @@
             title="Close"
             aria-label="Close"
           >
-            ✕
+            <span class="icon-slot" data-icon="close"></span>
           </button>
         </div>
 
         <div class="settings-section">
-          <div class="settings-section-label">🎨 <span data-i18n="display">Display</span></div>
+          <div class="settings-section-label"><span data-i18n="display">Display</span></div>
           <div class="settings-row">
             <div class="settings-theme-row" role="radiogroup" aria-label="Theme">
               <div
@@ -196,7 +206,7 @@
               aria-checked="false"
               aria-label="Synesthesia mode"
             >
-              🎨
+              <span class="icon-slot" data-icon="noteColors"></span>
             </div>
             <span style="font-size: 0.85rem" data-i18n="synesthesia"
               >Synesthesia mode (each note has its own color)</span
@@ -207,9 +217,7 @@
             <button class="settings-btn" id="langToggleBtn">EN / 日本語</button>
           </div>
           <div class="settings-row">
-            <span style="font-size: 0.85rem"
-              >🎵 <span data-i18n="noteNaming">Note names</span></span
-            >
+            <span style="font-size: 0.85rem"><span data-i18n="noteNaming">Note names</span></span>
             <div class="settings-seg" role="group">
               <button class="settings-seg-btn" id="noteNamingAuto" data-i18n="noteNamingAuto">
                 Auto
@@ -222,16 +230,16 @@
                kid-simple 3 steps. Visual approach time only; judgement
                windows + audio are untouched. -->
           <div class="settings-row">
-            <span style="font-size: 0.85rem">💫 <span data-i18n="noteSpeed">Note speed</span></span>
+            <span style="font-size: 0.85rem"><span data-i18n="noteSpeed">Note speed</span></span>
             <div class="settings-seg" role="group">
               <button class="settings-seg-btn" id="noteSpeedSlow" data-i18n="noteSpeedSlow">
-                🐢 Slow
+                Slow
               </button>
               <button class="settings-seg-btn" id="noteSpeedNormal" data-i18n="noteSpeedNormal">
                 Normal
               </button>
               <button class="settings-seg-btn" id="noteSpeedFast" data-i18n="noteSpeedFast">
-                🚀 Fast
+                Fast
               </button>
             </div>
           </div>
@@ -241,15 +249,15 @@
                when a MIDI keyboard is plugged in. -->
           <div class="settings-row">
             <span style="font-size: 0.85rem"
-              >🎯 <span data-i18n="judgeStrictness">Judgement</span></span
+              ><span data-i18n="judgeStrictness">Judgement</span></span
             >
             <div class="settings-seg" role="group">
-              <button class="settings-seg-btn" id="judgeEasy" data-i18n="judgeEasy">🍃 Easy</button>
+              <button class="settings-seg-btn" id="judgeEasy" data-i18n="judgeEasy">Easy</button>
               <button class="settings-seg-btn" id="judgeNormal" data-i18n="judgeNormal">
                 Normal
               </button>
               <button class="settings-seg-btn" id="judgeStrict" data-i18n="judgeStrict">
-                🎯 Strict
+                Strict
               </button>
             </div>
             <div class="settings-help" data-i18n="judgeStrictnessHelp"></div>
@@ -259,10 +267,10 @@
         <!-- Practice-audio volume balance (0.15). Percent of the tuned default
              level per layer; 0 mutes. Applies live via applyToneVolumes. -->
         <div class="settings-section">
-          <div class="settings-section-label">🔊 <span data-i18n="volumeSection">Volume</span></div>
+          <div class="settings-section-label"><span data-i18n="volumeSection">Volume</span></div>
           <div class="settings-slider-row">
             <div class="settings-slider-label" id="volGhostLabel">
-              <span data-i18n="volGhost">👻 Demo piano</span>
+              <span data-i18n="volGhost">Demo piano</span>
               <span class="val"><span id="volGhostVal">100</span>%</span>
             </div>
             <input
@@ -278,7 +286,7 @@
           </div>
           <div class="settings-slider-row">
             <div class="settings-slider-label" id="volBackingLabel">
-              <span data-i18n="volBacking">🎶 Melody guide</span>
+              <span data-i18n="volBacking">Melody guide</span>
               <span class="val"><span id="volBackingVal">100</span>%</span>
             </div>
             <input
@@ -294,7 +302,7 @@
           </div>
           <div class="settings-slider-row">
             <div class="settings-slider-label" id="volMetronomeLabel">
-              <span data-i18n="volMetronome">🥁 Metronome / count-in</span>
+              <span data-i18n="volMetronome">Metronome / count-in</span>
               <span class="val"><span id="volMetronomeVal">100</span>%</span>
             </div>
             <input
@@ -312,7 +320,7 @@
 
         <div class="settings-section">
           <div class="settings-section-label">
-            🎚 <span data-i18n="timingCalibration">Timing Calibration</span>
+            <span data-i18n="timingCalibration">Timing Calibration</span>
           </div>
           <div class="settings-slider-row">
             <div class="settings-slider-label" id="audioOffsetLabel">
@@ -349,7 +357,7 @@
             </div>
             <div style="margin-top: 6px">
               <button class="settings-btn" id="calibrateBtn" data-i18n="calibrateBtn">
-                🎯 Tap-along auto-set
+                Tap-along auto-set
               </button>
               <div class="settings-help" id="calibrateStatus" aria-live="polite"></div>
             </div>
@@ -357,7 +365,7 @@
         </div>
 
         <div class="settings-section">
-          <div class="settings-section-label">🎹 <span data-i18n="input">Input</span></div>
+          <div class="settings-section-label"><span data-i18n="input">Input</span></div>
           <div class="settings-row">
             <div class="settings-input-status" id="settingsInputStatus">Mic input</div>
           </div>
@@ -372,35 +380,38 @@
             <div class="settings-seg" role="group">
               <button class="settings-seg-btn" id="inputSrcAuto" data-i18n="inputAuto">Auto</button>
               <button class="settings-seg-btn" id="inputSrcMidi" data-i18n="inputMidiOnly">
-                🎹 Keyboard
+                Keyboard
               </button>
               <button class="settings-seg-btn" id="inputSrcMic" data-i18n="inputMicOnly">
-                🎙️ Mic
+                Mic
               </button>
             </div>
             <div class="settings-help" data-i18n="inputSourceHelp"></div>
           </div>
           <div class="settings-row">
             <button class="settings-btn" id="settingsRescanBtn">
-              🔄 <span data-i18n="scanMidi">Scan for MIDI keyboard</span>
+              <span class="icon-slot" data-icon="refresh"></span
+              ><span data-i18n="scanMidi">Scan for MIDI keyboard</span>
             </button>
             <button class="settings-btn" id="settingsBleBtn" style="display: none">
-              🔵 <span data-i18n="connectBluetooth">Connect Bluetooth</span>
+              <span class="icon-slot" data-icon="bluetooth"></span
+              ><span data-i18n="connectBluetooth">Connect Bluetooth</span>
             </button>
           </div>
         </div>
 
         <div class="settings-section">
-          <div class="settings-section-label">🛠 <span data-i18n="other">Other</span></div>
+          <div class="settings-section-label"><span data-i18n="other">Other</span></div>
           <div class="settings-row">
             <button class="settings-btn" id="settingsResetBtn">
-              📊 <span data-i18n="resetSession">Session results</span>
+              <span class="icon-slot" data-icon="results"></span
+              ><span data-i18n="resetSession">Session results</span>
             </button>
           </div>
           <div class="settings-row">
             <div id="settingsDebugToggle" class="opt-toggle"></div>
             <span style="font-size: 0.85rem"
-              >🐞 <span data-i18n="debugOverlay">Debug overlay</span></span
+              ><span data-i18n="debugOverlay">Debug overlay</span></span
             >
           </div>
           <!-- Progress backup (0.15): export/import stars + stamps + practice
@@ -408,10 +419,12 @@
                user-song library has its own export in the Add-a-song modal. -->
           <div class="settings-row">
             <button class="settings-btn" id="backupExportBtn">
-              ⬇️ <span data-i18n="backupProgress">Back up progress</span>
+              <span class="icon-slot" data-icon="download"></span
+              ><span data-i18n="backupProgress">Back up progress</span>
             </button>
             <button class="settings-btn" id="backupImportBtn">
-              ⬆️ <span data-i18n="restoreProgress">Restore progress</span>
+              <span class="icon-slot" data-icon="upload"></span
+              ><span data-i18n="restoreProgress">Restore progress</span>
             </button>
             <input
               type="file"
@@ -426,12 +439,13 @@
           <div class="settings-row">
             <button class="settings-btn" id="cloudConnectBtn">Connect Google Drive</button>
             <button class="settings-btn" id="cloudSyncNowBtn">
-              🔄 <span data-i18n="cloudSyncNow">Sync now</span>
+              <span class="icon-slot" data-icon="refresh"></span
+              ><span data-i18n="cloudSyncNow">Sync now</span>
             </button>
             <button class="settings-btn" id="cloudDisconnectBtn">
               <span data-i18n="cloudDisconnect">Disconnect</span>
             </button>
-            <button class="settings-btn danger" id="cloudDeleteBtn">🗑 Delete cloud copy</button>
+            <button class="settings-btn danger" id="cloudDeleteBtn">Delete cloud copy</button>
           </div>
           <div class="settings-help" id="cloudStatus" aria-live="polite"></div>
           <div class="settings-help" data-i18n="cloudHelp">
@@ -446,7 +460,7 @@
           <div class="settings-row settings-about">
             <span
               >Piano Visualizer v1.0<br /><span data-i18n="aboutPrivacy"
-                >🔒 No ads · No tracking · Audio stays on device</span
+                >No ads · No tracking · Audio stays on device</span
               ></span
             >
           </div>
@@ -456,17 +470,17 @@
     <div id="playTime"></div>
     <div id="sessionSummary" role="dialog" aria-modal="true" aria-labelledby="sumTitleHeading">
       <div class="summary-card">
-        <h2 id="sumTitleHeading" data-i18n="sumTitle">🎹 Session Results</h2>
+        <h2 id="sumTitleHeading" data-i18n="sumTitle">Session Results</h2>
         <div class="summary-stat">
-          <span class="summary-label" data-i18n="sumBestCombo">🎵 Best Combo</span
+          <span class="summary-label" data-i18n="sumBestCombo">Best Combo</span
           ><span class="summary-value" id="sumCombo">0</span>
         </div>
         <div class="summary-stat">
-          <span class="summary-label" data-i18n="sumStageReached">🏔 Stage Reached</span
+          <span class="summary-label" data-i18n="sumStageReached">Stage Reached</span
           ><span class="summary-value" id="sumStage">-</span>
         </div>
         <div class="summary-stat">
-          <span class="summary-label" data-i18n="sumPlayTime">⏱ Play Time</span
+          <span class="summary-label" data-i18n="sumPlayTime">Play Time</span
           ><span class="summary-value" id="sumTime">0:00</span>
         </div>
         <div class="summary-radar">
@@ -480,12 +494,12 @@
           ></canvas>
         </div>
         <div class="summary-quests">
-          <div class="summary-quests-title" data-i18n="sumQuests">⭐ Quests</div>
+          <div class="summary-quests-title" data-i18n="sumQuests">Quests</div>
           <div id="sumQuestList"></div>
         </div>
         <div class="summary-best" id="sumBest"></div>
         <div class="summary-actions">
-          <button id="sumHome" data-i18n="sumTitleBtn">🏠 Title</button>
+          <button id="sumHome" data-i18n="sumTitleBtn">Title</button>
           <button id="sumClose" class="primary" data-i18n="sumContinue">Continue →</button>
         </div>
       </div>
@@ -518,7 +532,8 @@
           <div class="song-title" id="songTitle">Für Elise</div>
           <div class="song-composer" id="songComposer">L. v. Beethoven</div>
           <div class="song-streak">
-            🔥 <span id="streakCount">0</span><span data-i18n="dayStreak"> day streak</span>
+            <span class="icon-slot" data-icon="streak"></span><span id="streakCount">0</span
+            ><span data-i18n="dayStreak"> day streak</span>
             <div class="streak-cal" id="streakCal"></div>
           </div>
         </div>
@@ -537,11 +552,11 @@
             <!-- Mode first: it decides which of the options below exist. -->
             <div class="song-section-label" data-i18n="modeLabel">Mode</div>
             <div class="hand-row" id="modeRow">
-              <button class="hand-btn" data-mode="listen" data-i18n="modeListen">🎧 Listen</button>
+              <button class="hand-btn" data-mode="listen" data-i18n="modeListen">Listen</button>
               <button class="hand-btn active" data-mode="guided" data-i18n="modeGuided">
-                ✨ Guided
+                Guided
               </button>
-              <button class="hand-btn" data-mode="rhythm" data-i18n="modeRhythm">🎵 Rhythm</button>
+              <button class="hand-btn" data-mode="rhythm" data-i18n="modeRhythm">Rhythm</button>
             </div>
             <!-- In-context, one-line explainer for the selected mode. Owned by
                  renderSongPanel (updates as the mode changes) — teaches the
@@ -550,11 +565,9 @@
 
             <div class="song-section-label" data-i18n="whichHand">Which hand?</div>
             <div class="hand-row" id="handRow">
-              <button class="hand-btn" data-hand="L" data-i18n="leftOnly">👈 Left only</button>
-              <button class="hand-btn active" data-hand="both" data-i18n="bothHands">
-                🤝 Both
-              </button>
-              <button class="hand-btn" data-hand="R" data-i18n="rightOnly">Right only 👉</button>
+              <button class="hand-btn" data-hand="L" data-i18n="leftOnly">Left only</button>
+              <button class="hand-btn active" data-hand="both" data-i18n="bothHands">Both</button>
+              <button class="hand-btn" data-hand="R" data-i18n="rightOnly">Right only</button>
             </div>
 
             <!-- Hidden as a block while the mode fixes the tempo (guided, and
@@ -570,22 +583,22 @@
 
             <div class="opt-row" id="ghostRow">
               <div class="opt-toggle" id="ghostToggle"></div>
-              <div data-i18n="ghostPlayback">👻 Ghost playback (demo)</div>
+              <div data-i18n="ghostPlayback">Ghost playback (demo)</div>
             </div>
             <div class="opt-row" id="metronomeRow">
               <div class="opt-toggle" id="metronomeToggle"></div>
-              <div data-i18n="metronome">🥁 Metronome</div>
+              <div data-i18n="metronome">Metronome</div>
             </div>
             <!-- Loop practice — kid-initiated toggle (banned-list: never forced).
                  Shown for guided + rhythm; hidden in listen. -->
             <div class="opt-row" id="loopRow">
               <div class="opt-toggle" id="loopToggle"></div>
-              <div data-i18n="loopPractice">🔁 Loop this part</div>
+              <div data-i18n="loopPractice">Loop this part</div>
             </div>
             <!-- Listen-mode only: play through every section back-to-back. -->
             <div class="opt-row" id="fullSongRow">
               <div class="opt-toggle" id="fullSongToggle"></div>
-              <div data-i18n="playFullSong">🎵 Play full song</div>
+              <div data-i18n="playFullSong">Play full song</div>
             </div>
           </div>
         </div>
@@ -611,11 +624,16 @@
     <div id="practiceHud">
       <div id="practiceTopBar">
         <span class="ptb-section" id="ptbSection">Part 1</span>
-        <span class="ptb-tempo" id="ptbTempo">100%</span>
-        <span class="ptb-progress" id="ptbProgress">0 / 0</span>
-        <span class="ptb-input" id="ptbInput" data-i18n-title="inputSource" title="Input source"
-          >🎙️</span
+        <span class="ptb-tempo"
+          ><span class="icon-slot" data-icon="tempo"></span><span id="ptbTempo">100%</span></span
         >
+        <span class="ptb-progress" id="ptbProgress">0 / 0</span>
+        <span
+          class="ptb-input"
+          id="ptbInput"
+          data-i18n-title="inputSource"
+          title="Input source"
+        ></span>
         <button
           id="ptbToggleOsmd"
           class="ptb-icon-btn"
@@ -623,7 +641,7 @@
           title="Score"
           aria-label="Score"
         >
-          📜
+          <span class="icon-slot" data-icon="sheet"></span>
         </button>
         <button
           id="ptbPause"
@@ -632,7 +650,7 @@
           title="Pause"
           aria-label="Pause"
         >
-          ⏸
+          <span class="icon-slot" data-icon="pause"></span>
         </button>
         <!-- Quick restart (A2) — the genre-standard one-tap retry mid-play,
              instead of quit → song panel → start (3 taps). -->
@@ -643,7 +661,7 @@
           title="Restart"
           aria-label="Restart"
         >
-          ↻
+          <span class="icon-slot" data-icon="restart"></span>
         </button>
         <button
           id="ptbQuit"
@@ -652,7 +670,7 @@
           title="Quit"
           aria-label="Quit"
         >
-          ✕
+          <span class="icon-slot" data-icon="close"></span>
         </button>
         <!-- Section progress gauge (B1) — thin fill along the pill's bottom
              edge; width is set by the practice tick (resolved / target). -->
@@ -775,17 +793,24 @@
              on milestone-clear attempts. -->
         <div class="result-stamps" id="resStampsEarned"></div>
         <div class="result-actions">
-          <button id="resHome" data-i18n-title="backToTitle" title="Back to title">🏠</button>
+          <button
+            id="resHome"
+            data-i18n-title="backToTitle"
+            title="Back to title"
+            aria-label="Back to title"
+          >
+            <span class="icon-slot" data-icon="home"></span>
+          </button>
           <button id="resQuit" data-i18n="songSelect">Song select</button>
           <button id="resRetry" data-i18n="tryAgainBtn">Try again</button>
           <!-- 0★のとき、スキャフォールド戦略（きく/片手/遅く）を適用して
                同セクションを再挑戦するワンタップ導線。常設・時間圧なし。 -->
-          <button id="resRetrySlow" class="primary" style="display: none">🐢</button>
+          <button id="resRetrySlow" class="primary" style="display: none"></button>
           <!-- Speed trainer: on a cleared run below 100%, climb to the next
                tempo tier in one tap. Achievement-gated, no time pressure. -->
-          <button id="resTempoShift" class="primary" style="display: none">🚀</button>
+          <button id="resTempoShift" class="primary" style="display: none"></button>
           <button id="resStretch" data-i18n="stretchBtn" style="display: none">
-            🌳 Try a stretch piece
+            Try a stretch piece
           </button>
           <button id="resTryPlay" class="primary" data-i18n="tryPlayingNow" style="display: none">
             ▶ Try playing
@@ -805,7 +830,7 @@
       <div class="settings-card journal-card">
         <div class="settings-header">
           <div class="settings-title" id="journalModalTitle">
-            📔 <span data-i18n="journalTitle">Practice journal</span>
+            <span data-i18n="journalTitle">Practice journal</span>
           </div>
           <button
             class="settings-close"
@@ -814,7 +839,7 @@
             title="Close"
             aria-label="Close"
           >
-            ✕
+            <span class="icon-slot" data-icon="close"></span>
           </button>
         </div>
 
@@ -834,13 +859,11 @@
 
         <div class="journal-tabs">
           <button class="journal-tab active" data-tab="repertoire" data-i18n="journalTabRepertoire">
-            📚 Repertoire
+            Repertoire
           </button>
-          <button class="journal-tab" data-tab="stamps" data-i18n="journalTabStamps">
-            🏅 Stamps
-          </button>
+          <button class="journal-tab" data-tab="stamps" data-i18n="journalTabStamps">Stamps</button>
           <button class="journal-tab" data-tab="calendar" data-i18n="journalTabCalendar">
-            📅 Calendar
+            Calendar
           </button>
         </div>
 
@@ -869,7 +892,7 @@
       <div class="settings-card pianist-edit-card">
         <div class="settings-header">
           <div class="settings-title" id="pianistEditModalTitle">
-            🎹 <span data-i18n="pianistEditTitle">Pianist card</span>
+            <span data-i18n="pianistEditTitle">Pianist card</span>
           </div>
           <button
             class="settings-close"
@@ -878,7 +901,7 @@
             title="Close"
             aria-label="Close"
           >
-            ✕
+            <span class="icon-slot" data-icon="close"></span>
           </button>
         </div>
         <div class="settings-section">
@@ -928,7 +951,7 @@
       <div class="settings-card add-song-card">
         <div class="settings-header">
           <div class="settings-title" id="addSongModalTitle">
-            ➕ <span data-i18n="addSongTitle">Add a song</span>
+            <span data-i18n="addSongTitle">Add a song</span>
           </div>
           <button
             class="settings-close"
@@ -937,16 +960,16 @@
             title="Close"
             aria-label="Close"
           >
-            ✕
+            <span class="icon-slot" data-icon="close"></span>
           </button>
         </div>
 
         <div class="add-song-tabs">
           <button class="add-song-tab active" data-tab="library" data-i18n="addSongTabLibrary">
-            📚 Library
+            Library
           </button>
-          <button class="add-song-tab" data-tab="file" data-i18n="addSongTabFile">📁 File</button>
-          <button class="add-song-tab" data-tab="url" data-i18n="addSongTabUrl">🔗 URL</button>
+          <button class="add-song-tab" data-tab="file" data-i18n="addSongTabFile">File</button>
+          <button class="add-song-tab" data-tab="url" data-i18n="addSongTabUrl">URL</button>
         </div>
 
         <div class="add-song-tab-body" data-tab-body="library">
@@ -1008,7 +1031,7 @@
             placeholder="https://cdn.jsdelivr.net/.../score.mxl"
           />
           <button class="settings-btn primary" id="addSongFetchBtn" data-i18n="addSongFetch">
-            ⬇ Download
+            Download
           </button>
           <!-- H3: URL imports are arbitrary user content and must carry the
                same public-domain attestation as file/drop (the file-tab
@@ -1031,10 +1054,10 @@
           <div id="addSongMyList"></div>
           <div style="display: flex; gap: 8px; margin-top: 8px">
             <button class="settings-btn" id="addSongExportBtn" data-i18n="addSongExport">
-              ⬇ Export library
+              Export library
             </button>
             <button class="settings-btn" id="addSongImportBtn" data-i18n="addSongImport">
-              ⬆ Import
+              Import
             </button>
             <input type="file" id="addSongImportInput" accept=".json,application/json" hidden />
           </div>
@@ -1052,7 +1075,7 @@
       <div class="settings-card">
         <div class="settings-header">
           <div class="settings-title" id="sectionEditModalTitle">
-            ✎ <span data-i18n="sectionEditTitle">Edit sections</span>
+            <span data-i18n="sectionEditTitle">Edit sections</span>
           </div>
           <button
             class="settings-close"
@@ -1061,7 +1084,7 @@
             title="Close"
             aria-label="Close"
           >
-            ✕
+            <span class="icon-slot" data-icon="close"></span>
           </button>
         </div>
         <div class="settings-help" id="sectionEditHelp"></div>

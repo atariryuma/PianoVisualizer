@@ -27,6 +27,7 @@
 import type { UserSongRecord } from '@piano/core';
 import type { BundledLibraryEntry } from './bundled-library';
 import { DIFFICULTY_ICON, libraryLevelToDifficulty } from '../score/built-in-songs';
+import { setIconLabel } from '../ui/icons';
 
 /** D3: import 経路のサイズ上限（shell-user-library の USER_SONG_MAX_BYTES と
  *  同値=20MB）。ファイル選択/URL 経路と同じ上限を import にも課す。 */
@@ -218,7 +219,7 @@ export function createUserSongsUi(deps: UserSongsUiDeps): UserSongsUi {
         timer = null;
       }
       btn.classList.remove('armed');
-      btn.textContent = '✕';
+      setIconLabel(btn, 'close');
       btn.title = deps.t('addSongRemove');
       btn.setAttribute('aria-label', deps.t('addSongRemove'));
     };
@@ -227,7 +228,7 @@ export function createUserSongsUi(deps: UserSongsUiDeps): UserSongsUi {
       if (!armed) {
         armed = true;
         btn.classList.add('armed');
-        btn.textContent = '🗑';
+        setIconLabel(btn, 'delete');
         btn.title = deps.t('addSongConfirmTap');
         btn.setAttribute('aria-label', deps.t('addSongConfirmTap'));
         timer = setTimeout(rest, 3500);
@@ -367,7 +368,7 @@ export function createUserSongsUi(deps: UserSongsUiDeps): UserSongsUi {
       // would execute it.
       const iconSpan = document.createElement('span');
       iconSpan.className = 'lib-icon';
-      iconSpan.textContent = item.icon || '🎼';
+      setIconLabel(iconSpan, 'song');
       const labelSpan = document.createElement('span');
       labelSpan.className = 'lib-label';
       labelSpan.textContent = libraryDisplayLabel(item);
@@ -439,22 +440,22 @@ export function createUserSongsUi(deps: UserSongsUiDeps): UserSongsUi {
       // tampered import file with HTML in `song.icon` can't execute.
       const iconEl = document.createElement('span');
       iconEl.className = 'my-icon';
-      iconEl.textContent = song.icon || '🎵';
+      setIconLabel(iconEl, 'song');
       const labelEl = document.createElement('span');
       labelEl.className = 'my-label';
       labelEl.textContent = song._userTitle || song.id;
       const renameBtn = document.createElement('button');
       renameBtn.className = 'my-action-btn my-rename';
       renameBtn.type = 'button';
-      renameBtn.textContent = '✎';
+      setIconLabel(renameBtn, 'edit');
       const editBtn = document.createElement('button');
       editBtn.className = 'my-action-btn my-edit';
       editBtn.type = 'button';
-      editBtn.textContent = '✂';
+      setIconLabel(editBtn, 'split');
       const removeBtn = document.createElement('button');
       removeBtn.className = 'my-action-btn my-delete';
       removeBtn.type = 'button';
-      removeBtn.textContent = '✕';
+      setIconLabel(removeBtn, 'close');
       row.appendChild(iconEl);
       row.appendChild(labelEl);
       row.appendChild(renameBtn);
@@ -524,7 +525,7 @@ export function createUserSongsUi(deps: UserSongsUiDeps): UserSongsUi {
       const btn = document.createElement('button');
       btn.className = 'mode-btn primary practice-song-btn';
       btn.setAttribute('data-song', song.id);
-      const labelText = (song.icon || '🎵') + ' ' + (song._userTitle || song.id);
+      const labelText = song._userTitle || song.id;
       btn.innerHTML =
         '<span class="mode-btn-label"></span>' +
         '<span class="mode-btn-loading" data-i18n="starting">Starting...</span>';
@@ -536,7 +537,7 @@ export function createUserSongsUi(deps: UserSongsUiDeps): UserSongsUi {
       removeBtn.className = 'my-remove';
       removeBtn.type = 'button';
       removeBtn.setAttribute('aria-label', 'delete');
-      removeBtn.textContent = '✕';
+      setIconLabel(removeBtn, 'close');
       removeBtn.title = deps.t('addSongRemove');
       wireTwoTapDelete(
         removeBtn,

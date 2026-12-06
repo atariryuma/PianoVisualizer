@@ -23,6 +23,7 @@ import { installNativeMidiPolyfill } from './midi/native-midi-polyfill';
 import { installNoZoomGuards } from './ui/no-zoom-guard';
 import { installTouchFeedback } from './ui/touch-feedback';
 import { warmVendorChunksWhenIdle } from './shell/vendor-lazy';
+import { hydrateIcons } from './ui/icons';
 
 // 「勝手に拡大しない」JS ガード（iOS Safari のピンチ抑止）は web ビルド限定。
 // ネイティブ（Capacitor WKWebView）は viewport の user-scalable=no / maximum-scale=1
@@ -120,6 +121,9 @@ if (typeof caches !== 'undefined') {
 // boot() が同期 throw すると全リスナー未設置の「見えるのに押せない」
 // 死画面になる。最低限の可視エラー + コンソール出力に degrade する。
 try {
+  // The static icons of index.html are `<span data-icon>` slots; draw them
+  // before the shell wires anything so no control is ever blank.
+  hydrateIcons(document);
   ShellBootstrap.boot();
   warmVendorChunksWhenIdle();
 } catch (e) {

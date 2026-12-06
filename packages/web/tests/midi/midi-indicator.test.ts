@@ -21,6 +21,7 @@ import {
   isVirtualMidiPort,
   type MidiIndicatorDeps,
 } from '../../src/midi/midi-indicator';
+import { iconsIn } from '../support/icons';
 
 // ─── pure helpers ───────────────────────────────────────────────────
 
@@ -182,7 +183,7 @@ describe('createMidiIndicator — refreshBadge', () => {
     });
     const ind = createMidiIndicator(deps);
     ind.refreshBadge();
-    expect(deps.dom.midiBadge!.textContent).toBe('🎹 Roland GO:PIANO 88');
+    expect(deps.dom.midiBadge!.textContent).toBe('Roland GO:PIANO 88');
     expect(deps.dom.midiBadge!.classList.contains('visible')).toBe(true);
   });
 
@@ -219,7 +220,7 @@ describe('createMidiIndicator — setInputIndicator', () => {
     });
     const ind = createMidiIndicator(deps);
     ind.setInputIndicator();
-    expect(deps.dom.ptbInput!.textContent).toBe('🎹');
+    expect(iconsIn(deps.dom.ptbInput!)).toEqual(['keyboard']);
     expect(deps.dom.ptbInput!.classList.contains('midi')).toBe(true);
     expect(deps.dom.ptbInput!.classList.contains('midi-waiting')).toBe(false);
     expect(deps.dom.ptbInput!.title).toContain('Roland GO');
@@ -234,7 +235,7 @@ describe('createMidiIndicator — setInputIndicator', () => {
     });
     const ind = createMidiIndicator(deps);
     ind.setInputIndicator();
-    expect(deps.dom.ptbInput!.textContent).toBe('🎹⏳');
+    expect(iconsIn(deps.dom.ptbInput!)).toEqual(['keyboard', 'loading']);
     expect(deps.dom.ptbInput!.classList.contains('midi-waiting')).toBe(true);
     expect(deps.dom.ptbInput!.classList.contains('midi')).toBe(false);
   });
@@ -247,7 +248,7 @@ describe('createMidiIndicator — setInputIndicator', () => {
     });
     const ind = createMidiIndicator(deps);
     ind.setInputIndicator();
-    expect(deps.dom.ptbInput!.textContent).toBe('🎙️');
+    expect(iconsIn(deps.dom.ptbInput!)).toEqual(['mic']);
   });
 
   it('rescan-running + Web MIDI present, but practice active → suppress 🎹⏳, show 🎙️', () => {
@@ -265,7 +266,7 @@ describe('createMidiIndicator — setInputIndicator', () => {
     });
     const ind = createMidiIndicator(deps);
     ind.setInputIndicator();
-    expect(deps.dom.ptbInput!.textContent).toBe('🎙️');
+    expect(iconsIn(deps.dom.ptbInput!)).toEqual(['mic']);
     expect(deps.dom.ptbInput!.classList.contains('midi-waiting')).toBe(false);
   });
 
@@ -280,7 +281,7 @@ describe('createMidiIndicator — setInputIndicator', () => {
     });
     const ind = createMidiIndicator(deps);
     ind.setInputIndicator();
-    expect(deps.dom.ptbInput!.textContent).toBe('🎹⏳');
+    expect(iconsIn(deps.dom.ptbInput!)).toEqual(['keyboard', 'loading']);
     expect(deps.dom.ptbInput!.classList.contains('midi-waiting')).toBe(true);
   });
 
@@ -305,7 +306,7 @@ describe('createMidiIndicator — setInputIndicator', () => {
       }),
     });
     createMidiIndicator(deps).setInputIndicator();
-    expect(deps.dom.ptbInput!.textContent).toBe('🎙️');
+    expect(iconsIn(deps.dom.ptbInput!)).toEqual(['mic']);
     expect(deps.dom.ptbInput!.classList.contains('midi-waiting')).toBe(false);
   });
 
@@ -340,7 +341,7 @@ describe('createMidiIndicator — setInputIndicator', () => {
       }),
     });
     createMidiIndicator(deps).setInputIndicator();
-    expect(deps.dom.ptbInput!.textContent).toBe('🎙️');
+    expect(iconsIn(deps.dom.ptbInput!)).toEqual(['mic']);
   });
 
   it('pinned to a keyboard that has not arrived → 🎹⏳ (genuinely waiting)', () => {
@@ -357,7 +358,7 @@ describe('createMidiIndicator — setInputIndicator', () => {
       }),
     });
     createMidiIndicator(deps).setInputIndicator();
-    expect(deps.dom.ptbInput!.textContent).toBe('🎹⏳');
+    expect(iconsIn(deps.dom.ptbInput!)).toEqual(['keyboard', 'loading']);
     expect(deps.dom.ptbInput!.classList.contains('midi-waiting')).toBe(true);
   });
 
@@ -372,7 +373,7 @@ describe('createMidiIndicator — setInputIndicator', () => {
       }),
     });
     createMidiIndicator(deps).setInputIndicator();
-    expect(deps.dom.ptbInput!.textContent).toBe('🎹');
+    expect(iconsIn(deps.dom.ptbInput!)).toEqual(['keyboard']);
     expect(deps.dom.midiBadge!.textContent).toContain('GO:PIANO88');
   });
 
@@ -380,7 +381,7 @@ describe('createMidiIndicator — setInputIndicator', () => {
     const deps = makeDeps();
     const ind = createMidiIndicator(deps);
     ind.setInputIndicator();
-    expect(deps.dom.ptbInput!.textContent).toBe('🎙️');
+    expect(iconsIn(deps.dom.ptbInput!)).toEqual(['mic']);
     expect(deps.dom.ptbInput!.classList.contains('midi')).toBe(false);
     expect(deps.dom.ptbInput!.classList.contains('midi-waiting')).toBe(false);
     expect(deps.dom.ptbInput!.title).toBe('T(tipMicMode)');
@@ -413,7 +414,7 @@ describe('createMidiIndicator — setInputIndicator', () => {
     });
     const ind = createMidiIndicator(deps);
     ind.setInputIndicator();
-    expect(deps.dom.midiBadge!.textContent).toBe('🎹 Roland');
+    expect(deps.dom.midiBadge!.textContent).toBe('Roland');
     expect(deps.dom.midiBadge!.classList.contains('visible')).toBe(true);
   });
 

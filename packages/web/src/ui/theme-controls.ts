@@ -99,9 +99,9 @@ export function createThemeControls(deps: ThemeControlsDeps): ThemeControls {
   // CURRENT language; tapping advances to the next.
   const LANG_CYCLE: Lang[] = ['en', 'jp', 'de'];
   const LANG_LABEL: Record<Lang, string> = {
-    en: '🇬🇧 EN',
-    jp: '🇯🇵 日本語',
-    de: '🇩🇪 Deutsch',
+    en: 'English',
+    jp: '日本語',
+    de: 'Deutsch',
   };
   const HTML_LANG: Record<Lang, string> = { en: 'en', jp: 'ja', de: 'de' };
 

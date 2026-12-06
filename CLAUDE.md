@@ -615,6 +615,30 @@ Key groups:
 `MAX_PARTICLES`, `SHADOW_BLUR_ENABLED`, `AMBIENT_PARTICLE_CHANCE`, and the
 background star count are overridden at runtime by the detected `PERF_PROFILE`.
 
+### Icons and emoji
+
+Three rules (2026-12-06), enforced by `icon-rule.test.ts`:
+
+1. **A control or a status mark is a line icon** from
+   [`packages/web/src/ui/icons.ts`](packages/web/src/ui/icons.ts) — one
+   registry, named by meaning (`sheet`, `tempo`, `delete`), drawn from Lucide
+   (ISC), coloured by `currentColor`. Static markup uses
+   `<span class="icon-slot" data-icon="name"></span>` (filled at boot by
+   `hydrateIcons`); code uses `createIcon` / `setIconLabel` / `iconHtml`.
+2. **A heading or a label carries no emoji** — not in `index.html`, not in
+   `strings.ts`.
+3. **Emoji stay only where the emoji is the content**: stamps, seals, avatars,
+   celebration lines, the difficulty scale, the 👑 finale mark, the
+   self-assessment faces. Each such place is listed in the test; a new one is
+   added there on purpose.
+
+Why: an emoji cannot take the text colour (so it cannot show on / off /
+disabled), is drawn differently by every OS, and the same picture had ended up
+meaning five things. **An icon slot is never the element `data-i18n` rewrites**
+(the i18n pass sets `textContent` and would erase it): put the icon in a
+sibling. In a test, read what a control shows with `iconsIn(el)`
+(`tests/support/icons.ts`), not `textContent`.
+
 ### Themes
 
 4 color themes selectable via dots in the settings panel:

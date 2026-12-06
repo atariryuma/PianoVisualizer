@@ -51,9 +51,9 @@ export const T_STRINGS: TranslationTable = {
    *  path that works on this platform is the tap-along calibration, so say so
    *  and point at it. */
   audioOffsetUnmeasurable: {
-    en: "This device doesn't report its audio delay, so it can't be detected automatically — use 🎯 Tap-along auto-set below to measure it.",
-    jp: 'この端末は音声遅延を報告しないため、自動検出できません — 下の 🎯 タップで自動そくてい で測ってください。',
-    de: 'Dieses Gerät meldet seine Audioverzögerung nicht, also ist keine automatische Erkennung möglich — nutze unten 🎯 Antippen zum Einmessen.',
+    en: "This device doesn't report its audio delay, so it can't be detected automatically — use Tap-along auto-set below to measure it.",
+    jp: 'この端末は音声遅延を報告しないため、自動検出できません — 下の「タップで自動測定」で測ってください。',
+    de: 'Dieses Gerät meldet seine Audioverzögerung nicht, also ist keine automatische Erkennung möglich — nutze unten „Antippen zum Einmessen“.',
   },
   resetToAuto: {
     en: 'Use auto-detected value',
@@ -68,8 +68,8 @@ export const T_STRINGS: TranslationTable = {
   // @piano/core state/input-source.ts for why this has to be selectable.
   inputSource: { en: 'Listen to', jp: '音を拾う入力', de: 'Eingabequelle' },
   inputAuto: { en: 'Auto', jp: 'おまかせ', de: 'Auto' },
-  inputMidiOnly: { en: '🎹 Keyboard', jp: '🎹 キーボード', de: '🎹 Keyboard' },
-  inputMicOnly: { en: '🎙️ Mic', jp: '🎙️ マイク', de: '🎙️ Mikrofon' },
+  inputMidiOnly: { en: 'Keyboard', jp: 'キーボード', de: 'Keyboard' },
+  inputMicOnly: { en: 'Mic', jp: 'マイク', de: 'Mikrofon' },
   inputSourceHelp: {
     en: 'Auto uses your keyboard when one is connected, otherwise the microphone. Pick one to keep it fixed — handy when a keyboard is plugged in but you want to play an acoustic piano.',
     jp: '「おまかせ」はキーボードが繋がっていればキーボード、無ければマイクを使います。固定したいときはどちらかを選んでください — キーボードを繋いだままアコースティックピアノを弾きたいときに便利です。',
@@ -96,7 +96,7 @@ export const T_STRINGS: TranslationTable = {
   connectBluetooth: { en: 'Connect Bluetooth', jp: 'Bluetooth接続', de: 'Bluetooth verbinden' },
   other: { en: 'Other', jp: 'その他', de: 'Sonstiges' },
   // このボタンはフリープレイ専用の「セッション結果」(combo/stage/quest/レーダー)
-  // を開くだけで、セッションを終了しない（終了は 🏠/やめる が担う）。過去に
+  // を開くだけで、セッションを終了しない（終了は /やめる が担う）。過去に
   // 「リセット」「終了」と誤ったラベルを付けたが、実挙動＝サマリー表示に合わせ、
   // カード見出し sumTitle「セッション結果」と同じ語彙に統一。キーは互換で据置。
   resetSession: { en: 'Session results', jp: 'セッションの結果', de: 'Sitzungsergebnis' },
@@ -104,45 +104,45 @@ export const T_STRINGS: TranslationTable = {
   language: { en: 'Language', jp: '言語', de: 'Sprache' },
   // Intro hint / MIDI diagnostics
   introNeedMidi: {
-    en: '🎹 Please connect a MIDI keyboard<br>(microphone unavailable)',
-    jp: '🎹 MIDIキーボードを接続してください<br>（マイクが使えません）',
-    de: '🎹 Bitte ein MIDI-Keyboard anschließen<br>(kein Mikrofon verfügbar)',
+    en: 'Please connect a MIDI keyboard<br>(microphone unavailable)',
+    jp: 'MIDIキーボードを接続してください<br>（マイクが使えません）',
+    de: 'Bitte ein MIDI-Keyboard anschließen<br>(kein Mikrofon verfügbar)',
   },
   diagWebMidiUnsupported: {
-    en: '🎹 This browser does not support Web MIDI',
-    jp: '🎹 このブラウザは Web MIDI 非対応',
-    de: '🎹 Dieser Browser unterstützt Web MIDI nicht',
+    en: 'This browser does not support Web MIDI',
+    jp: 'このブラウザは Web MIDI 非対応',
+    de: 'Dieser Browser unterstützt Web MIDI nicht',
   },
   diagNoMidiPort: {
-    en: '🎹 No MIDI port found',
-    jp: '🎹 MIDIポートが見つかりません',
-    de: '🎹 Kein MIDI-Anschluss gefunden',
+    en: 'No MIDI port found',
+    jp: 'MIDIポートが見つかりません',
+    de: 'Kein MIDI-Anschluss gefunden',
   },
   diagWmbHint: {
-    en: 'In WMB, disconnect → reconnect the keyboard, then tap 🔄 again',
-    jp: 'WMBの設定でキーボードを一度切断→再接続してから🔄を再度タップ',
-    de: 'In WMB das Keyboard trennen → neu verbinden, dann wieder auf 🔄 tippen',
+    en: 'In WMB, disconnect → reconnect the keyboard, then tap Scan again',
+    jp: 'WMBの設定でキーボードを一度切断→再接続してから、もう一度スキャンしてください',
+    de: 'In WMB das Keyboard trennen → neu verbinden, dann erneut suchen',
   },
   diagConnectHint: {
-    en: 'Connect the keyboard via USB/Bluetooth, then tap 🔄',
-    jp: 'キーボードをUSB/Bluetoothで接続してから🔄をタップ',
-    de: 'Keyboard per USB/Bluetooth anschließen, dann auf 🔄 tippen',
+    en: 'Connect the keyboard via USB/Bluetooth, then tap Scan',
+    jp: 'キーボードをUSB/Bluetoothで接続してから、スキャンしてください',
+    de: 'Keyboard per USB/Bluetooth anschließen, dann suchen',
   },
   // ネイティブ iOS（Capacitor）: アプリ内の OS ペアリング画面への実手順。
   diagNativeBleHint: {
-    en: 'Tap ⚙ then 🔵 to connect a Bluetooth keyboard',
-    jp: '⚙ → 🔵 でBluetoothキーボードをつなげるよ',
-    de: 'Tippe ⚙ und dann 🔵, um ein Bluetooth-Keyboard zu verbinden',
+    en: 'Open Settings → Connect Bluetooth to pair a Bluetooth keyboard',
+    jp: '設定 →「Bluetooth接続」でBluetoothキーボードを接続できます',
+    de: 'Einstellungen → Bluetooth verbinden, um ein Bluetooth-Keyboard zu koppeln',
   },
-  diagDetectedFmt: { en: '🎹 Detected: {v}', jp: '🎹 認識中: {v}', de: '🎹 Erkannt: {v}' },
+  diagDetectedFmt: { en: 'Detected: {v}', jp: '認識中: {v}', de: 'Erkannt: {v}' },
   diagCouldNotConnect: {
     en: 'Could not connect',
     jp: '接続できませんでした',
     de: 'Verbindung fehlgeschlagen',
   },
-  diagMidiError: { en: '🎹 MIDI error', jp: '🎹 MIDIエラー', de: '🎹 MIDI-Fehler' },
-  diagMidiWaiting: { en: '🎹 Waiting for MIDI…', jp: '🎹 MIDI待機中…', de: '🎹 Warte auf MIDI…' },
-  midiConnectedFmt: { en: '🎹 Connected: {v}', jp: '🎹 接続: {v}', de: '🎹 Verbunden: {v}' },
+  diagMidiError: { en: 'MIDI error', jp: 'MIDIエラー', de: 'MIDI-Fehler' },
+  diagMidiWaiting: { en: 'Waiting for MIDI…', jp: 'MIDI待機中…', de: 'Warte auf MIDI…' },
+  midiConnectedFmt: { en: 'Connected: {v}', jp: '接続: {v}', de: 'Verbunden: {v}' },
   // Alerts
   alertWebBluetoothUnsupported: {
     en: 'This browser does not support Web Bluetooth.\n\nAndroid Chrome / Mac Chrome / Linux Chrome are supported.\niPad Safari is not — use the "Web MIDI Browser" app instead.',
@@ -178,9 +178,9 @@ export const T_STRINGS: TranslationTable = {
   },
   // Session summary
   sumBestFmt: {
-    en: '✨ All-time best: {combo} combo / Flow {flow}% (session #{n})',
-    jp: '✨ 歴代ベスト: {combo}コンボ / フロー{flow}% (第{n}回セッション)',
-    de: '✨ Bestleistung: {combo} Combo / Flow {flow}% (Sitzung #{n})',
+    en: 'All-time best: {combo} combo / Flow {flow}% (session #{n})',
+    jp: '歴代ベスト: {combo}コンボ / フロー{flow}% (第{n}回セッション)',
+    de: 'Bestleistung: {combo} Combo / Flow {flow}% (Sitzung #{n})',
   },
   sumAllClear: { en: '🎉 ALL CLEAR! 🎉', jp: '🎉 全クリア！ 🎉', de: '🎉 ALLES GESCHAFFT! 🎉' },
   sumQuestProgressFmt: {
@@ -221,7 +221,7 @@ export const T_STRINGS: TranslationTable = {
   // First-run welcome card — a gentle, dismissible "start here" on the title
   // screen when there's no progress yet. Not a blocking tutorial (kid-safe:
   // no forced gate); a single CTA to the recommended first song + a name nudge.
-  welcomeTitle: { en: 'Welcome! 🎹', jp: 'ようこそ！ 🎹', de: 'Willkommen! 🎹' },
+  welcomeTitle: { en: 'Welcome!', jp: 'ようこそ！', de: 'Willkommen!' },
   welcomeBody: {
     en: 'Play the piano and the screen lights up. Ready to try your first song together?',
     jp: 'ピアノを弾くと画面が光るよ。まずは1曲、いっしょに弾いてみよう。',
@@ -233,26 +233,26 @@ export const T_STRINGS: TranslationTable = {
     de: '▶ Mit „{song}“ starten',
   },
   welcomeSetName: {
-    en: '🎹 Set my pianist name',
-    jp: '🎹 なまえをきめる',
-    de: '🎹 Meinen Namen setzen',
+    en: 'Set my pianist name',
+    jp: 'なまえをきめる',
+    de: 'Meinen Namen setzen',
   },
   welcomeDismiss: { en: 'Maybe later', jp: 'あとで', de: 'Später' },
   // "Start here" chip on the recommended first (easiest untouched) song button.
-  startHereChip: { en: '👈 Start here', jp: '👈 はじめてはここから', de: '👈 Fang hier an' },
+  startHereChip: { en: 'Start here', jp: 'はじめてはここから', de: 'Fang hier an' },
   // Song panel
   // Leading space lives in EN so JP renders "1日れんしゅう中" without a half-width gap.
   dayStreak: { en: ' day streak', jp: '日れんしゅう中', de: ' Tage in Folge' },
   tempo: { en: 'Tempo', jp: 'テンポ', de: 'Tempo' },
   startFrom: { en: 'Start from', jp: 'どこからはじめる？', de: 'Wo starten?' },
   whichHand: { en: 'Which hand?', jp: 'どの手で弾く？', de: 'Welche Hand?' },
-  leftOnly: { en: '👈 Left only', jp: '👈 左手だけ', de: '👈 Nur links' },
-  bothHands: { en: '🤝 Both', jp: '🤝 両手', de: '🤝 Beide' },
-  rightOnly: { en: 'Right only 👉', jp: '右手だけ 👉', de: 'Nur rechts 👉' },
+  leftOnly: { en: 'Left only', jp: '左手だけ', de: 'Nur links' },
+  bothHands: { en: 'Both', jp: '両手', de: 'Beide' },
+  rightOnly: { en: 'Right only', jp: '右手だけ', de: 'Nur rechts' },
   modeLabel: { en: 'Mode', jp: 'モード', de: 'Modus' },
-  modeListen: { en: '🎧 Listen', jp: '🎧 きく', de: '🎧 Hören' },
-  modeGuided: { en: '✨ Guided', jp: '✨ ガイド', de: '✨ Geführt' },
-  modeRhythm: { en: '🎵 Rhythm', jp: '🎵 リズム', de: '🎵 Rhythmus' },
+  modeListen: { en: 'Listen', jp: 'きく', de: 'Hören' },
+  modeGuided: { en: 'Guided', jp: 'ガイド', de: 'Geführt' },
+  modeRhythm: { en: 'Rhythm', jp: 'リズム', de: 'Rhythmus' },
   // One-line, in-context explainer that updates under the mode row as the
   // kid taps a mode. Teaches the modes where the choice is made (no separate
   // tutorial); intentionally reassuring, never a warning.
@@ -272,31 +272,31 @@ export const T_STRINGS: TranslationTable = {
     de: 'Das Original — spiel im Takt mit und sammle Sterne.',
   },
   ghostPlayback: {
-    en: '👻 Ghost playback (demo)',
-    jp: '👻 おてほん再生（ゴースト）',
-    de: '👻 Vorspiel (Demo)',
+    en: 'Ghost playback (demo)',
+    jp: 'おてほん再生（ゴースト）',
+    de: 'Vorspiel (Demo)',
   },
-  metronome: { en: '🥁 Metronome', jp: '🥁 メトロノーム', de: '🥁 Metronom' },
+  metronome: { en: 'Metronome', jp: 'メトロノーム', de: 'Metronom' },
   loopPractice: {
-    en: '🔁 Loop this part',
-    jp: '🔁 くりかえし練習',
-    de: '🔁 Diesen Teil wiederholen',
+    en: 'Loop this part',
+    jp: 'くりかえし練習',
+    de: 'Diesen Teil wiederholen',
   },
   // Settings — note-name notation + practice-audio volume balance.
   noteNaming: { en: 'Note names', jp: 'おんめいの表示', de: 'Notennamen' },
   noteNamingAuto: { en: 'Auto', jp: 'じどう', de: 'Auto' },
   // Note fall speed (lane lookahead) — the rhythm-game hi-speed setting.
   noteSpeed: { en: 'Note speed', jp: 'ノーツの速さ', de: 'Noten-Tempo' },
-  noteSpeedSlow: { en: '🐢 Slow', jp: '🐢 ゆっくり', de: '🐢 Langsam' },
+  noteSpeedSlow: { en: 'Slow', jp: 'ゆっくり', de: 'Langsam' },
   noteSpeedNormal: { en: 'Normal', jp: 'ふつう', de: 'Normal' },
-  noteSpeedFast: { en: '🚀 Fast', jp: '🚀 はやい', de: '🚀 Schnell' },
+  noteSpeedFast: { en: 'Fast', jp: 'はやい', de: 'Schnell' },
   volumeSection: { en: 'Volume', jp: 'おんりょう', de: 'Lautstärke' },
-  volGhost: { en: '👻 Demo piano', jp: '👻 おてほんピアノ', de: '👻 Demo-Klavier' },
-  volBacking: { en: '🎶 Melody guide', jp: '🎶 おともパート', de: '🎶 Melodie-Begleitung' },
+  volGhost: { en: 'Demo piano', jp: 'おてほんピアノ', de: 'Demo-Klavier' },
+  volBacking: { en: 'Melody guide', jp: 'おともパート', de: 'Melodie-Begleitung' },
   volMetronome: {
-    en: '🥁 Metronome / count-in',
-    jp: '🥁 メトロノーム・カウント',
-    de: '🥁 Metronom / Einzähler',
+    en: 'Metronome / count-in',
+    jp: 'メトロノーム・カウント',
+    de: 'Metronom / Einzähler',
   },
   backupProgress: { en: 'Back up progress', jp: 'きろくをほぞん', de: 'Fortschritt sichern' },
   restoreProgress: { en: 'Restore progress', jp: 'きろくをもどす', de: 'Fortschritt laden' },
@@ -384,14 +384,14 @@ export const T_STRINGS: TranslationTable = {
     de: 'Die Cloud-Kopie konnte nicht gelöscht werden und ist noch vorhanden. Bitte versuche es erneut.',
   },
   calibrateBtn: {
-    en: '🎯 Tap-along auto-set',
-    jp: '🎯 タップで自動そくてい',
-    de: '🎯 Mittippen & automatisch einstellen',
+    en: 'Tap-along auto-set',
+    jp: 'タップで自動そくてい',
+    de: 'Mittippen & automatisch einstellen',
   },
   calibrateTapHere: {
-    en: '👆 Tap here with the click!',
-    jp: '👆 クリックに合わせてここをタップ！',
-    de: '👆 Tippe hier im Takt des Klicks!',
+    en: 'Tap here with the click!',
+    jp: 'クリックに合わせてここをタップ！',
+    de: 'Tippe hier im Takt des Klicks!',
   },
   /** Shown instead of the above when a keyboard is connected. Calibrating on the
    *  instrument you actually play is the standard (Rocksmith calibrates from the
@@ -399,9 +399,9 @@ export const T_STRINGS: TranslationTable = {
    *  by touch and then playing on the keys bakes that difference in — and the
    *  player's own bias only cancels if the same input measured it. */
   calibratePlayHere: {
-    en: '🎹 Play any key with the click!',
-    jp: '🎹 クリックに合わせて鍵盤をおして！',
-    de: '🎹 Spiele im Takt des Klicks eine Taste!',
+    en: 'Play any key with the click!',
+    jp: 'クリックに合わせて鍵盤をおして！',
+    de: 'Spiele im Takt des Klicks eine Taste!',
   },
   /** Names which input the measurement was taken on, so a later result is
    *  interpretable — a touch-measured offset does not apply to keyboard play. */
@@ -418,14 +418,14 @@ export const T_STRINGS: TranslationTable = {
   /** Wrong-input nudges. A tap that does nothing with no explanation reads as a
    *  broken button, so the run says which input it locked onto. */
   calibrateUseKeyboard: {
-    en: '🎹 Use the keyboard for this measurement',
-    jp: '🎹 いまは鍵盤をおしてね',
-    de: '🎹 Nutze für diese Messung das Keyboard',
+    en: 'Use the keyboard for this measurement',
+    jp: 'いまは鍵盤をおしてね',
+    de: 'Nutze für diese Messung das Keyboard',
   },
   calibrateUseTouch: {
-    en: '👆 Use the pad for this measurement',
-    jp: '👆 いまは画面をタップしてね',
-    de: '👆 Nutze für diese Messung das Feld',
+    en: 'Use the pad for this measurement',
+    jp: 'いまは画面をタップしてね',
+    de: 'Nutze für diese Messung das Feld',
   },
   /** Rejected run. Storing the median of taps that were not locked to the click
    *  would put the player permanently off-beat with no clue why. */
@@ -471,9 +471,9 @@ export const T_STRINGS: TranslationTable = {
   restartSection: { en: 'Restart', jp: 'さいしょから', de: 'Neu starten' },
   back: { en: 'Back', jp: 'もどる', de: 'Zurück' },
   startPractice: { en: '▶ Start practice', jp: '▶ れんしゅうスタート', de: '▶ Üben starten' },
-  startListening: { en: '🎧 Start listening', jp: '🎧 きいてみる', de: '🎧 Anhören' },
+  startListening: { en: 'Start listening', jp: 'きいてみる', de: 'Anhören' },
   // Listen-mode "play the whole song through" toggle (only shown when mode === 'listen')
-  playFullSong: { en: '🎵 Play full song', jp: '🎵 全曲再生', de: '🎵 Ganzes Stück abspielen' },
+  playFullSong: { en: 'Play full song', jp: '全曲再生', de: 'Ganzes Stück abspielen' },
   fullSongLabel: { en: 'Full song', jp: '曲全体', de: 'Ganzes Stück' },
   // Full-song challenge — the "play the whole song" finale row at the end of
   // the section list (guided / rhythm). Unlocks once every part has ★1.
@@ -493,9 +493,9 @@ export const T_STRINGS: TranslationTable = {
     de: 'Spiel es von Anfang bis Ende!',
   },
   startChallenge: {
-    en: '🏆 Start the challenge!',
-    jp: '🏆 チャレンジスタート！',
-    de: '🏆 Challenge starten!',
+    en: 'Start the challenge!',
+    jp: 'チャレンジスタート！',
+    de: 'Challenge starten!',
   },
   // Scored full-song result card (★1+ replaces the section-tier title).
   songClearTitle: { en: '🏆 Song clear!', jp: '🏆 1曲クリア！', de: '🏆 Stück geschafft!' },
@@ -506,9 +506,9 @@ export const T_STRINGS: TranslationTable = {
   },
   // Listen-mode result (per-section vs full song variants)
   listenedTitle: {
-    en: '🎧 Nicely listened!',
-    jp: '🎧 さいごまで聴けたね！',
-    de: '🎧 Gut zugehört!',
+    en: 'Nicely listened!',
+    jp: 'さいごまで聴けたね！',
+    de: 'Gut zugehört!',
   },
   listenedMsg: {
     en: 'Now try playing along.',
@@ -516,9 +516,9 @@ export const T_STRINGS: TranslationTable = {
     de: 'Jetzt spiel mal mit.',
   },
   listenedFullTitle: {
-    en: '🎧 You heard the whole song!',
-    jp: '🎧 曲を聴き終わりました！',
-    de: '🎧 Du hast das ganze Stück gehört!',
+    en: 'You heard the whole song!',
+    jp: '曲を聴き終わりました！',
+    de: 'Du hast das ganze Stück gehört!',
   },
   listenedFullMsg: {
     en: 'Try playing it now.',
@@ -530,38 +530,38 @@ export const T_STRINGS: TranslationTable = {
   // better answered by "play it clean one step slower" than by pushing on.
   // Framed as a choice, never as a demotion (banned-list: no loss copy).
   tempoDownBtnFmt: {
-    en: '🐢 Clean it up at {v}%',
-    jp: '🐢 {v}% でキレイに',
-    de: '🐢 Sauber bei {v} %',
+    en: 'Clean it up at {v}%',
+    jp: '{v}% でキレイに',
+    de: 'Sauber bei {v} %',
   },
   // Non-scored run (listen / guided): the one fact such a run genuinely
   // produces. It was already being banked into today's minutes and never shown,
   // so the card had nothing true to say and fell back to a score of 0 %.
   // Framed as a credit, never as a target — there is no goal to fall short of.
   listenTimeFmt: {
-    en: '🎧 Listened {t} — listening is practice too',
-    jp: '🎧 {t}きいたよ ・ きくのも練習のうち',
-    de: '🎧 {t} zugehört — Zuhören ist auch Üben',
+    en: 'Listened {t} — listening is practice too',
+    jp: '{t}きいたよ ・ きくのも練習のうち',
+    de: '{t} zugehört — Zuhören ist auch Üben',
   },
   guidedTimeFmt: {
-    en: '✨ Practised {t}',
-    jp: '✨ {t}練習したよ',
-    de: '✨ {t} geübt',
+    en: 'Practised {t}',
+    jp: '{t}練習したよ',
+    de: '{t} geübt',
   },
   /** Durations on the result card. Seconds under a minute — a 40-second section
    *  rounded to "1 min" would be the app inventing practice time. */
   durSecFmt: { en: '{v}s', jp: '{v}秒', de: '{v}s' },
   durMinSecFmt: { en: '{m}m {s}s', jp: '{m}分{s}秒', de: '{m}m {s}s' },
   stretchBtn: {
-    en: '🌳 Try a stretch piece',
-    jp: '🌳 ちがう曲に挑戦',
-    de: '🌳 Schwereres Stück testen',
+    en: 'Try a stretch piece',
+    jp: 'ちがう曲に挑戦',
+    de: 'Schwereres Stück testen',
   },
   // Guided-mode completion (no scoring — pure practice)
   guidedCompleteTitle: {
-    en: '✨ Practice complete!',
-    jp: '✨ 練習おつかれさま！',
-    de: '✨ Übung geschafft!',
+    en: 'Practice complete!',
+    jp: '練習おつかれさま！',
+    de: 'Übung geschafft!',
   },
   guidedCompleteMsg: {
     en: 'Try again, or move to the next part.',
@@ -569,7 +569,7 @@ export const T_STRINGS: TranslationTable = {
     de: 'Nochmal üben oder zum nächsten Teil.',
   },
   // Kid-friendly difficulty bands (challenge axis, separate from stars).
-  // 🌱 sprout / 🌿 leaf / 🌳 tree / 🏔️ mountain — visible self-calibration.
+  //  sprout /  leaf /  tree /  mountain — visible self-calibration.
   difficultySprout: {
     en: '🌱 Sprout (beginner)',
     jp: '🌱 ふたば（はじめてさん）',
@@ -600,7 +600,7 @@ export const T_STRINGS: TranslationTable = {
   // translated, for two reasons:
   //   1. Consistency. The set used to be half-translated — a JP player saw
   //      "Perfect!" / "Great!" (loanwords, no `jp` entry) mixed with
-  //      「⏱ ちょっと早いよ」「弾いた音: C4」 inside the same passage, which
+  //      「 ちょっと早いよ」「弾いた音: C4」 inside the same passage, which
   //      reads as a bug rather than as a system.
   //   2. It is the genre convention. Japanese rhythm games (beatmania, DDR,
   //      SDVX, CHUNITHM, maimai) all label judgements in short English caps
@@ -671,19 +671,19 @@ export const T_STRINGS: TranslationTable = {
   // scaffold strategy (listen / one-hand / slower tempo) and restarts the
   // same section. Always available, no time pressure (banned-list safe).
   resRetryListen: {
-    en: '🎧 Listen, then retry',
-    jp: '🎧 きいてから もう一度',
-    de: '🎧 Hören, dann nochmal',
+    en: 'Listen, then retry',
+    jp: 'きいてから もう一度',
+    de: 'Hören, dann nochmal',
   },
   // Speed trainer — one-tap "climb to the next tempo" button on a cleared
   // result card (planTempoStepUp). Achievement-gated, no time pressure.
-  resTempoUpFmt: { en: '🚀 Try {v}%', jp: '🚀 {v}% で挑戦', de: '🚀 {v}% probieren' },
+  resTempoUpFmt: { en: 'Try {v}%', jp: '{v}% で挑戦', de: '{v}% probieren' },
   resRetryOneHand: {
-    en: '👉 Retry right hand only',
-    jp: '👉 右手だけで もう一度',
-    de: '👉 Nochmal nur rechte Hand',
+    en: 'Retry right hand only',
+    jp: '右手だけで もう一度',
+    de: 'Nochmal nur rechte Hand',
   },
-  resRetrySlowFmt: { en: '🐢 Retry at {v}%', jp: '🐢 {v}%で もう一度', de: '🐢 Nochmal mit {v}%' },
+  resRetrySlowFmt: { en: 'Retry at {v}%', jp: '{v}%で もう一度', de: 'Nochmal mit {v}%' },
   // Practice-minute stats (journal calendar tab). Cumulative-only — never
   // framed as a goal or a shortfall (banned-list).
   calendarTodayMinutes: { en: 'Today', jp: 'きょうの練習', de: 'Heute' },
@@ -761,15 +761,15 @@ export const T_STRINGS: TranslationTable = {
   },
   // C3: gentle chip when audio couldn't start (session stays playable, silent).
   audioStartWarn: {
-    en: '🔇 Sound couldn’t start — you can still play',
-    jp: '🔇 音が出せなかったけど、そのまま弾けるよ',
-    de: '🔇 Ton ging nicht — du kannst trotzdem spielen',
+    en: 'Sound couldn’t start — you can still play',
+    jp: '音が出せなかったけど、そのまま弾けるよ',
+    de: 'Ton ging nicht — du kannst trotzdem spielen',
   },
   // C1: persistent banner when records can't be saved (private mode / quota).
   storageWarning: {
-    en: '⚠️ Records can’t be saved right now (private mode?). Progress will only last this session.',
-    jp: '⚠️ いま記録がほぞんできません（プライベートモード？）。がんばりは今回だけになるよ。',
-    de: '⚠️ Fortschritt kann gerade nicht gespeichert werden (Privatmodus?). Nur diese Sitzung bleibt erhalten.',
+    en: 'Records can’t be saved right now (private mode?). Progress will only last this session.',
+    jp: 'いま記録がほぞんできません（プライベートモード？）。がんばりは今回だけになるよ。',
+    de: 'Fortschritt kann gerade nicht gespeichert werden (Privatmodus?). Nur diese Sitzung bleibt erhalten.',
   },
   // C2: restore aborted because the write didn't persist (quota/blocked).
   restoreFailedStorage: {
@@ -779,9 +779,9 @@ export const T_STRINGS: TranslationTable = {
   },
   // a11y: settings "About" privacy line (was hardcoded EN+JP, no German).
   aboutPrivacy: {
-    en: '🔒 No ads · No tracking · Audio stays on device',
-    jp: '🔒 広告なし · トラッキングなし · 音は端末内でのみ処理',
-    de: '🔒 Keine Werbung · Kein Tracking · Audio bleibt auf dem Gerät',
+    en: 'No ads · No tracking · Audio stays on device',
+    jp: '広告なし · トラッキングなし · 音は端末内でのみ処理',
+    de: 'Keine Werbung · Kein Tracking · Audio bleibt auf dem Gerät',
   },
   // a11y: canvas chart alt-text for screen readers.
   radarChartLabel: {
@@ -799,15 +799,15 @@ export const T_STRINGS: TranslationTable = {
   composerMozart: { en: 'W. A. Mozart', jp: 'モーツァルト', de: 'W. A. Mozart' },
   // Result-screen unlock messages
   tempoUnlockedFmt: {
-    en: '🚀 Tempo {v}% unlocked!  ',
-    jp: '🚀 テンポ {v}% 解放！  ',
-    de: '🚀 Tempo {v}% freigeschaltet!  ',
+    en: 'Tempo {v}% unlocked!',
+    jp: 'テンポ {v}% 解放！',
+    de: 'Tempo {v}% freigeschaltet!',
   },
-  sectionUnlockedFmt: { en: '🔓 {v} unlocked!', jp: '🔓 {v} 解放！', de: '🔓 {v} freigeschaltet!' },
+  sectionUnlockedFmt: { en: '{v} unlocked!', jp: '{v} 解放！', de: '{v} freigeschaltet!' },
   streakDaysFmt: {
-    en: ' ✨ {v}-day streak!',
-    jp: ' ✨ ストリーク {v}日！',
-    de: ' ✨ {v} Tage in Folge!',
+    en: '{v}-day streak!',
+    jp: 'ストリーク {v}日！',
+    de: '{v} Tage in Folge!',
   },
   // Result-screen growth chart
   growthChartFmt: {
@@ -821,7 +821,7 @@ export const T_STRINGS: TranslationTable = {
   // A new personal best, else gain-since-first, else a neutral encouragement.
   trendBestYet: { en: '🌟 Best yet!', jp: '🌟 自己ベスト！', de: '🌟 Bestleistung!' },
   trendUpFmt: { en: '↑ +{v}% vs. first', jp: '↑ 最初より +{v}%', de: '↑ +{v}% seit dem Start' },
-  trendKeepGoing: { en: 'Keep going 🌱', jp: 'この調子 🌱', de: 'Weiter so 🌱' },
+  trendKeepGoing: { en: 'Keep going', jp: 'この調子', de: 'Weiter so' },
   // Two-line chart legend (accuracy = gold, timing = cyan).
   legendAccuracy: { en: 'Acc', jp: '正確さ', de: 'Treffer' },
   legendTiming: { en: 'Time', jp: 'テンポ', de: 'Tempo' },
@@ -862,9 +862,9 @@ export const T_STRINGS: TranslationTable = {
     de: 'Deine Töne kommen etwas vor dem Schlag (−{v} ms) — warte einen Hauch länger.',
   },
   judgeTendencyEven: {
-    en: 'Centred on the beat — no lean either way. ✨',
-    jp: '拍のまん中！ どちらにもズレていないよ ✨',
-    de: 'Genau auf dem Schlag — keine Tendenz. ✨',
+    en: 'Centred on the beat — no lean either way.',
+    jp: '拍のまん中！ どちらにもズレていないよ',
+    de: 'Genau auf dem Schlag — keine Tendenz.',
   },
   /** Shown INSTEAD of the lean line when the offset looks like a SETUP problem
    *  (JudgeSummary.looksLikeSetupIssue): big, and almost every press off the
@@ -873,9 +873,9 @@ export const T_STRINGS: TranslationTable = {
    *  when the early/late balance is skewed), and both are our settings, not the
    *  player's playing. */
   judgeSetupSuspectFmt: {
-    en: 'Every note is off by about the same {v} ms. That usually means a setting, not your playing — try ⚙ Note speed first, then ⚙ Timing Calibration.',
-    jp: 'どの音もほぼ同じだけ（約{v} ms）ズレてるよ。演奏ではなく設定かも — ⚙ の「ノーツ速度」、次に「タイミング調整」を見てみて。',
-    de: 'Alle Töne sind um fast dieselben {v} ms verschoben — das ist meist eine Einstellung, nicht dein Spiel. Probiere ⚙ Notengeschwindigkeit, dann ⚙ Timing einstellen.',
+    en: 'Every note is off by about the same {v} ms. That usually means a setting, not your playing — open Settings and try Note speed first, then Timing Calibration.',
+    jp: 'どの音もほぼ同じだけ（約{v} ms）ズレてるよ。演奏ではなく設定が原因かもしれません。設定の「ノーツ速度」、次に「タイミング調整」を確認してください。',
+    de: 'Alle Töne sind um fast dieselben {v} ms verschoben — das ist meist eine Einstellung, nicht dein Spiel. Öffne die Einstellungen: erst Notengeschwindigkeit, dann Timing einstellen.',
   },
   judgeHoldShort: {
     en: 'Most notes let go a little early — hold until the next one.',
@@ -905,9 +905,9 @@ export const T_STRINGS: TranslationTable = {
   // TimingWindowScale, beatmania's per-chart windows). Without it the windows
   // would still change silently when a MIDI keyboard is plugged in.
   judgeStrictness: { en: 'Judgement', jp: '判定の厳しさ', de: 'Bewertung' },
-  judgeEasy: { en: '🍃 Easy', jp: '🍃 やさしい', de: '🍃 Leicht' },
+  judgeEasy: { en: 'Easy', jp: 'やさしい', de: 'Leicht' },
   judgeNormal: { en: 'Normal', jp: 'ふつう', de: 'Normal' },
-  judgeStrict: { en: '🎯 Strict', jp: '🎯 きびしい', de: '🎯 Streng' },
+  judgeStrict: { en: 'Strict', jp: 'きびしい', de: 'Streng' },
   judgeStrictnessHelp: {
     en: 'How close to the beat a note has to be. Mic input is always given a little more room than MIDI — it cannot be measured as precisely.',
     jp: 'どれだけ拍に近ければ良い判定になるか。マイク入力は MIDI より少し広め — 検出の精度が原理的に落ちるため。',
@@ -1035,56 +1035,56 @@ export const T_STRINGS: TranslationTable = {
   targetChipWeakest: { en: 'WORK ON THIS', jp: 'ここを練習', de: 'HIER ÜBEN' },
   targetChipFullSong: { en: 'READY', jp: 'いけるよ', de: 'BEREIT' },
   targetHintUnplayed: {
-    en: '👉 Not played yet — good place to start.',
-    jp: '👉 まだ弾いてないところ。ここから始めよう。',
-    de: '👉 Noch nicht gespielt — ein guter Anfang.',
+    en: 'Not played yet — good place to start.',
+    jp: 'まだ弾いてないところ。ここから始めよう。',
+    de: 'Noch nicht gespielt — ein guter Anfang.',
   },
   targetHintWeakest: {
-    en: '👉 This part has the most room to grow. Best done while you are fresh.',
-    jp: '👉 いちばん伸びしろがある場所。元気なうちにここから。',
-    de: '👉 Hier ist am meisten zu holen. Am besten, solange du frisch bist.',
+    en: 'This part has the most room to grow. Best done while you are fresh.',
+    jp: 'いちばん伸びしろがある場所。元気なうちにここから。',
+    de: 'Hier ist am meisten zu holen. Am besten, solange du frisch bist.',
   },
   targetHintFullSong: {
-    en: '👉 Every part is starred — try the whole song.',
-    jp: '👉 全部に星がついた。1曲まるごといってみよう。',
-    de: '👉 Alle Teile haben Sterne — probier das ganze Stück.',
+    en: 'Every part is starred — try the whole song.',
+    jp: '全部に星がついた。1曲まるごといってみよう。',
+    de: 'Alle Teile haben Sterne — probier das ganze Stück.',
   },
   // Pre-flight scaffold (feed-forward) — shown on the song panel BEFORE the kid
   // re-attempts a section they recently got stuck on. Kid-initiated, gentle, no
   // shame (Hattie & Timperley 2007 "where to next?").
   preflightHint: {
-    en: '💡 Tricky last time? Tap 🎧 Listen to hear it first.',
-    jp: '💡 前回は難しかったかな？🎧 リッスンで先に聴いてみよう。',
-    de: '💡 Letztes Mal knifflig? Tippe auf 🎧 Hören und hör erst rein.',
+    en: 'Tricky last time? Use Listen to hear it first.',
+    jp: '前回は難しかったですか？ 先に「聴く」で確かめてみましょう。',
+    de: 'Letztes Mal knifflig? Hör mit „Hören“ erst rein.',
   },
   // Escalated variants — shown when the struggle runs deeper (3+ misses),
   // matched to the bottleneck: notes (one hand) vs timing (slower tempo).
   preflightHintOneHand: {
-    en: '💡 Still tricky? Try one hand (👈 / 👉) slowly, then 🎧 Listen.',
-    jp: '💡 まだ難しい？片手（👈 / 👉）でゆっくり→🎧 リッスンもしてみよう。',
-    de: '💡 Immer noch knifflig? Nimm eine Hand (👈 / 👉) langsam, dann 🎧 Hören.',
+    en: 'Still tricky? Try one hand slowly, then Listen.',
+    jp: 'まだ難しいですか？ 片手でゆっくり弾いてから、「聴く」も試してみましょう。',
+    de: 'Immer noch knifflig? Nimm eine Hand, langsam, dann „Hören“.',
   },
   preflightHintSlow: {
-    en: '💡 Still tricky? Pick a slower tempo, then 🎧 Listen first.',
-    jp: '💡 まだ難しい？テンポを下げて、🎧 リッスンで先に聴こう。',
-    de: '💡 Immer noch knifflig? Wähl ein langsameres Tempo, dann erst 🎧 Hören.',
+    en: 'Still tricky? Pick a slower tempo, then Listen first.',
+    jp: 'まだ難しいですか？ テンポを下げて、先に「聴く」で確かめましょう。',
+    de: 'Immer noch knifflig? Wähl ein langsameres Tempo, dann erst „Hören“.',
   },
   // One-tap "set it up for me" button on the pre-flight nudge. Applies the
   // suggested strategy (the kid can still change it by hand — autonomy kept).
   preflightApplyListen: {
-    en: '🎧 Switch to Listen',
-    jp: '🎧 リッスンにする',
-    de: '🎧 Auf Hören umstellen',
+    en: 'Switch to Listen',
+    jp: 'リッスンにする',
+    de: 'Auf Hören umstellen',
   },
   preflightApplyOneHand: {
-    en: '👉 Right hand only',
-    jp: '👉 右手だけにする',
-    de: '👉 Nur rechte Hand',
+    en: 'Right hand only',
+    jp: '右手だけにする',
+    de: 'Nur rechte Hand',
   },
   preflightApplySlowFmt: {
-    en: '🐢 Slow to {v}%',
-    jp: '🐢 {v}% にする',
-    de: '🐢 Auf {v}% verlangsamen',
+    en: 'Slow to {v}%',
+    jp: '{v}% にする',
+    de: 'Auf {v}% verlangsamen',
   },
   // Self-assessment (self-regulated-learning reflection phase). One optional,
   // non-persisted tap on the result card. The *act* of self-rating is the
@@ -1174,8 +1174,8 @@ export const T_STRINGS: TranslationTable = {
     jp: '🎉 {n}/{n} 全クリア！',
     de: '🎉 {n}/{n} Alles geschafft!',
   },
-  questTargetFmt: { en: '🎯 {v}', jp: '🎯 {v}', de: '🎯 {v}' },
-  questClearedFmt: { en: '✅ {v} CLEARED!', jp: '✅ {v} クリア！', de: '✅ {v} GESCHAFFT!' },
+  questTargetFmt: { en: '{v}', jp: '{v}', de: '{v}' },
+  questClearedFmt: { en: '{v} CLEARED!', jp: '{v} クリア！', de: '{v} GESCHAFFT!' },
   // Free-play quest reward taglines (were hardcoded English; now localized).
   qstReward1: { en: 'Nice start!', jp: 'いいスタート！', de: 'Guter Start!' },
   qstReward2: { en: 'Good flow!', jp: 'ながれに乗ってる！', de: 'Guter Flow!' },
@@ -1189,19 +1189,19 @@ export const T_STRINGS: TranslationTable = {
   qstReward10: { en: 'Full focus!', jp: 'しゅうちゅう満点！', de: 'Volle Konzentration!' },
   qstReward11: { en: 'LEGENDARY!', jp: 'でんせつ級！', de: 'LEGENDÄR!' },
   // Session summary (post free-play)
-  sumTitle: { en: '🎹 Session Results', jp: '🎹 セッション結果', de: '🎹 Sitzungs-Ergebnis' },
-  sumBestCombo: { en: '🎵 Best Combo', jp: '🎵 ベストコンボ', de: '🎵 Beste Combo' },
-  sumStageReached: { en: '🏔 Stage Reached', jp: '🏔 到達ステージ', de: '🏔 Erreichte Stufe' },
-  sumPlayTime: { en: '⏱ Play Time', jp: '⏱ 演奏時間', de: '⏱ Spielzeit' },
-  sumQuests: { en: '⭐ Quests', jp: '⭐ クエスト', de: '⭐ Quests' },
-  sumTitleBtn: { en: '🏠 Title', jp: '🏠 タイトル', de: '🏠 Start' },
+  sumTitle: { en: 'Session Results', jp: 'セッション結果', de: 'Sitzungs-Ergebnis' },
+  sumBestCombo: { en: 'Best Combo', jp: 'ベストコンボ', de: 'Beste Combo' },
+  sumStageReached: { en: 'Stage Reached', jp: '到達ステージ', de: 'Erreichte Stufe' },
+  sumPlayTime: { en: 'Play Time', jp: '演奏時間', de: 'Spielzeit' },
+  sumQuests: { en: 'Quests', jp: 'クエスト', de: 'Quests' },
+  sumTitleBtn: { en: 'Title', jp: 'タイトル', de: 'Start' },
   sumContinue: { en: 'Continue →', jp: 'つづける →', de: 'Weiter →' },
   // User-song UI
-  addSongBtn: { en: '➕ Add a song', jp: '➕ 曲を追加', de: '➕ Stück hinzufügen' },
+  addSongBtn: { en: 'Add a song', jp: '曲を追加', de: 'Stück hinzufügen' },
   addSongTitle: { en: 'Add a song', jp: '曲を追加', de: 'Stück hinzufügen' },
-  addSongTabLibrary: { en: '📚 Library', jp: '📚 ライブラリ', de: '📚 Bibliothek' },
-  addSongTabFile: { en: '📁 File', jp: '📁 ファイル', de: '📁 Datei' },
-  addSongTabUrl: { en: '🔗 URL', de: '🔗 URL' },
+  addSongTabLibrary: { en: 'Library', jp: 'ライブラリ', de: 'Bibliothek' },
+  addSongTabFile: { en: 'File', jp: 'ファイル', de: 'Datei' },
+  addSongTabUrl: { en: 'URL', de: 'URL' },
   addSongLibraryHelp: {
     en: 'Free public-domain pieces, bundled with the app. Tap to add.',
     jp: 'アプリ内蔵のパブリックドメイン曲。タップでついか。',
@@ -1247,7 +1247,7 @@ export const T_STRINGS: TranslationTable = {
     jp: '.mxl / .musicxml の直リンク（CORS対応URL、例: jsDelivr）。',
     de: 'Füge eine direkte .mxl / .musicxml-URL ein (muss CORS-fähig sein, z. B. jsDelivr).',
   },
-  addSongFetch: { en: '⬇ Download', jp: '⬇ ダウンロード', de: '⬇ Herunterladen' },
+  addSongFetch: { en: 'Download', jp: 'ダウンロード', de: 'Herunterladen' },
   addSongAdded: { en: 'Added!', jp: '追加しました！', de: 'Hinzugefügt!' },
   addSongFailed: { en: 'Failed: {v}', jp: '失敗: {v}', de: 'Fehlgeschlagen: {v}' },
   myLibrary: { en: 'My library', jp: 'マイライブラリ', de: 'Meine Bibliothek' },
@@ -1273,15 +1273,15 @@ export const T_STRINGS: TranslationTable = {
     jp: 'カタログ取得失敗 — 既定リストを表示',
     de: 'Katalog offline — Standardliste wird angezeigt',
   },
-  addSongExport: { en: '⬇ Export library', jp: '⬇ エクスポート', de: '⬇ Bibliothek exportieren' },
-  addSongImport: { en: '⬆ Import', jp: '⬆ インポート', de: '⬆ Importieren' },
+  addSongExport: { en: 'Export library', jp: 'エクスポート', de: 'Bibliothek exportieren' },
+  addSongImport: { en: 'Import', jp: 'インポート', de: 'Importieren' },
   addSongImportDone: {
     en: 'Imported {n} song(s)',
     jp: '{n} 曲をインポートしました',
     de: '{n} Stück(e) importiert',
   },
-  addSongEditSections: { en: '✎ Edit sections', jp: '✎ 章を編集', de: '✎ Teile bearbeiten' },
-  addSongRename: { en: '✎ Rename', jp: '✎ 名前を変更', de: '✎ Umbenennen' },
+  addSongEditSections: { en: 'Edit sections', jp: '章を編集', de: 'Teile bearbeiten' },
+  addSongRename: { en: 'Rename', jp: '名前を変更', de: 'Umbenennen' },
   addSongRenamePromptTitle: { en: 'New title:', jp: '新しい曲名：', de: 'Neuer Titel:' },
   addSongRenamePromptComposer: {
     en: 'New composer:',
@@ -1311,12 +1311,12 @@ export const T_STRINGS: TranslationTable = {
 
   // ==== 0.14 — Practice journal (completion visualization) ====
   // Title screen button + library strip
-  journalBtn: { en: '📔 Practice journal', jp: '📔 練習ジャーナル', de: '📔 Übungstagebuch' },
+  journalBtn: { en: 'Practice journal', jp: '練習ジャーナル', de: 'Übungstagebuch' },
   // Pianist Card — identity primer per McPherson 10-yr longitudinal.
   pianistCardCta: {
-    en: '🎹 Tap to set your pianist name',
-    jp: '🎹 ピアニスト名を決める',
-    de: '🎹 Tippe, um deinen Pianistennamen festzulegen',
+    en: 'Tap to set your pianist name',
+    jp: 'ピアニスト名を決める',
+    de: 'Tippe, um deinen Pianistennamen festzulegen',
   },
   pianistCommitFmt: {
     en: 'Playing until {y}',
@@ -1325,9 +1325,9 @@ export const T_STRINGS: TranslationTable = {
   },
   pianistDaysLeftFmt: { en: '{n} days to go', jp: 'あと{n}日', de: 'Noch {n} Tage' },
   pianistGoalReached: {
-    en: '🎯 You reached your goal year!',
-    jp: '🎯 目標の年に到達!',
-    de: '🎯 Du hast dein Zieljahr erreicht!',
+    en: 'You reached your goal year!',
+    jp: '目標の年に到達!',
+    de: 'Du hast dein Zieljahr erreicht!',
   },
   pianistEditTitle: { en: 'Pianist card', jp: 'ピアニストカード', de: 'Pianisten-Karte' },
   pianistAvatarLabel: { en: 'Choose an avatar', jp: 'アバターを選ぶ', de: 'Wähle einen Avatar' },
@@ -1369,9 +1369,9 @@ export const T_STRINGS: TranslationTable = {
   libStripStampsFmt: { en: '{n} stamps', jp: 'スタンプ {n} 個', de: '{n} Stempel' },
   libStripDaysFmt: { en: '{n} days', jp: '{n} 日', de: '{n} Tage' },
   libStripNearFmt: {
-    en: '⭐ {n} more star{n,plural} to level up "{song}"!',
+    en: '{n} more star{n,plural} to level up "{song}"!',
     jp: 'あと{n}星で「{song}」がレベルアップ！',
-    de: '⭐ Noch {n} Stern bis „{song}“ aufsteigt!',
+    de: 'Noch {n} Stern bis „{song}“ aufsteigt!',
   },
   // Modal chrome
   // J6: title-screen "Continue" back into the last practiced song.
@@ -1387,11 +1387,11 @@ export const T_STRINGS: TranslationTable = {
     de: '{n} geschafft',
   },
   journalTitle: { en: 'Practice journal', jp: '練習ジャーナル', de: 'Übungstagebuch' },
-  journalTabRepertoire: { en: '📚 Repertoire', jp: '📚 レパートリー', de: '📚 Repertoire' },
-  journalTabStamps: { en: '🏅 Stamps', jp: '🏅 スタンプ', de: '🏅 Stempel' },
-  journalTabCalendar: { en: '📅 Calendar', jp: '📅 カレンダー', de: '📅 Kalender' },
+  journalTabRepertoire: { en: 'Repertoire', jp: 'レパートリー', de: 'Repertoire' },
+  journalTabStamps: { en: 'Stamps', jp: 'スタンプ', de: 'Stempel' },
+  journalTabCalendar: { en: 'Calendar', jp: 'カレンダー', de: 'Kalender' },
   // Per-song self-best line (accuracy % + combo). "Best" prefix; the icons
-  // (🎯 / 🔥) carry the meaning so the label stays short in every language.
+  // ( / ) carry the meaning so the label stays short in every language.
   journalBestLabel: { en: 'Best', jp: '自己ベスト', de: 'Beste' },
   journalEmptyRepertoire: {
     en: 'No songs yet — add one from the title screen.',
@@ -1415,11 +1415,11 @@ export const T_STRINGS: TranslationTable = {
   // own past week.
   rollupGrowthLabel: { en: 'This week', jp: '今週', de: 'Diese Woche' },
   rollupGrowthAccFmt: {
-    en: 'Accuracy +{v}pt 📈',
-    jp: '正確さ +{v}pt 📈',
-    de: 'Genauigkeit +{v} Pkt 📈',
+    en: 'Accuracy +{v}pt',
+    jp: '正確さ +{v}pt',
+    de: 'Genauigkeit +{v} Pkt',
   },
-  rollupGrowthTimeFmt: { en: 'Timing +{v}pt 📈', jp: 'テンポ +{v}pt 📈', de: 'Timing +{v} Pkt 📈' },
+  rollupGrowthTimeFmt: { en: 'Timing +{v}pt', jp: 'テンポ +{v}pt', de: 'Timing +{v} Pkt' },
   // Library seals row — surfaces gold/platinum song counts (previously
   // computed but never shown). Always visible once the kid has any songs.
   rollupSealsLabel: { en: 'Medals', jp: 'メダル', de: 'Medaillen' },
@@ -1469,9 +1469,9 @@ export const T_STRINGS: TranslationTable = {
   // touched song is maxed out, so the practice path routes to new content
   // instead of hiding the button (the old endgame dead-end).
   stretchAddSong: {
-    en: '➕ Add more free songs',
-    jp: '➕ もっと曲をふやす',
-    de: '➕ Mehr Stücke hinzufügen',
+    en: 'Add more free songs',
+    jp: 'もっと曲をふやす',
+    de: 'Mehr Stücke hinzufügen',
   },
   // Repertoire tab
   sealNone: { en: 'Just starting', jp: 'これから', de: 'Frisch dabei' },
