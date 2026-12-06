@@ -27,8 +27,11 @@ items, none yet confirmed against Apple's current text:
 - `docs/SUBMISSION.md` holds the paste-ready App Review note, including sync.
   "No third-party SDKs" stays true: no SDK is linked, and sign-in and Drive use
   plain HTTPS.
-- The Google OAuth app is in Testing until published: only listed test users can
-  sign in, and their sign-in expires every 7 days. Publish it before release.
+- The Google OAuth app is **In production** (published 2026-12-06): any Google
+  account can sign in and sign-in no longer expires after 7 days. The only scope
+  is `drive.appdata`, which needs no Google verification. Branding (the app name
+  on the consent screen) is not verified; that is optional and needs the domain
+  verified in Search Console.
 
 **What this relaxes** (items below marked "Kids-only" no longer block us):
 

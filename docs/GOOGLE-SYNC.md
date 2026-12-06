@@ -24,10 +24,12 @@ same Google account. The iOS client ID stays unchanged in `cloud-config.ts`.
    model, with no redirect callback or server token exchange.
 6. Check the existing Branding, Audience, and Data Access settings. Keep the iOS
    consent configuration; the only requested scope is
-   `https://www.googleapis.com/auth/drive.appdata`. If the audience is External
-   / Testing, add the testing Google accounts to Test users. Testing grants can
-   expire after seven days; publishing the OAuth app is a separate console step
-   from deploying the website.
+   `https://www.googleapis.com/auth/drive.appdata`. The audience is External /
+   **In production** since 2026-12-06 (Audience → Publish app; it needs the home
+   page and privacy policy links filled in under Branding first). In Testing,
+   only listed test users can sign in and their grants expire after seven days.
+   Publishing the OAuth app is a separate console step from deploying the
+   website.
 7. Copy the Web **client ID** (`163258338551-….apps.googleusercontent.com`). A
    Web client secret may also be generated: **do not copy it into source,
    Actions variables, the website, or chat**. The browser does not use it.

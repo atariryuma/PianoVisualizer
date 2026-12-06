@@ -238,8 +238,8 @@ actor GoogleDriveBridge {
             adopt(body)
             return accessToken
         } catch GoogleDriveBridgeError.badResponse(let reason) where reason.contains("invalid_grant") {
-            // Revoked by the player, or expired: while the OAuth app is in Testing,
-            // Google expires these after 7 days.
+            // Revoked by the player, or expired: a grant made while the OAuth app
+            // was in Testing (before 2026-12-06) expires after 7 days.
             RefreshTokenStore.delete()
             return nil
         }
