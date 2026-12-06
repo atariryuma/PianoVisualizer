@@ -154,8 +154,48 @@
           </button>
         </div>
 
-        <div class="settings-section">
-          <div class="settings-section-label"><span data-i18n="display">Display</span></div>
+        <!-- One screen per topic instead of one long scroll. A section belongs
+             to the tab its data-settings-pane names (settings-panel.ts). -->
+        <div class="settings-tabs" role="tablist">
+          <button
+            class="settings-tab active"
+            role="tab"
+            aria-selected="true"
+            data-settings-tab="display"
+            data-i18n="display"
+          >
+            Display
+          </button>
+          <button
+            class="settings-tab"
+            role="tab"
+            aria-selected="false"
+            data-settings-tab="sound"
+            data-i18n="settingsTabSound"
+          >
+            Sound
+          </button>
+          <button
+            class="settings-tab"
+            role="tab"
+            aria-selected="false"
+            data-settings-tab="input"
+            data-i18n="input"
+          >
+            Input
+          </button>
+          <button
+            class="settings-tab"
+            role="tab"
+            aria-selected="false"
+            data-settings-tab="data"
+            data-i18n="settingsTabData"
+          >
+            Data
+          </button>
+        </div>
+
+        <div class="settings-section" data-settings-pane="display">
           <div class="settings-row">
             <div class="settings-theme-row" role="radiogroup" aria-label="Theme">
               <div
@@ -205,9 +245,8 @@
               tabindex="0"
               aria-checked="false"
               aria-label="Synesthesia mode"
-            >
-              <span class="icon-slot" data-icon="noteColors"></span>
-            </div>
+              class="opt-toggle"
+            ></div>
             <span style="font-size: 0.85rem" data-i18n="synesthesia"
               >Synesthesia mode (each note has its own color)</span
             >
@@ -266,7 +305,7 @@
 
         <!-- Practice-audio volume balance (0.15). Percent of the tuned default
              level per layer; 0 mutes. Applies live via applyToneVolumes. -->
-        <div class="settings-section">
+        <div class="settings-section" data-settings-pane="sound" hidden>
           <div class="settings-section-label"><span data-i18n="volumeSection">Volume</span></div>
           <div class="settings-slider-row">
             <div class="settings-slider-label" id="volGhostLabel">
@@ -318,7 +357,7 @@
           </div>
         </div>
 
-        <div class="settings-section">
+        <div class="settings-section" data-settings-pane="sound" hidden>
           <div class="settings-section-label">
             <span data-i18n="timingCalibration">Timing Calibration</span>
           </div>
@@ -364,8 +403,7 @@
           </div>
         </div>
 
-        <div class="settings-section">
-          <div class="settings-section-label"><span data-i18n="input">Input</span></div>
+        <div class="settings-section" data-settings-pane="input" hidden>
           <div class="settings-row">
             <div class="settings-input-status" id="settingsInputStatus">Mic input</div>
           </div>
@@ -400,8 +438,7 @@
           </div>
         </div>
 
-        <div class="settings-section">
-          <div class="settings-section-label"><span data-i18n="other">Other</span></div>
+        <div class="settings-section" data-settings-pane="data" hidden>
           <div class="settings-row">
             <button class="settings-btn" id="settingsResetBtn">
               <span class="icon-slot" data-icon="results"></span

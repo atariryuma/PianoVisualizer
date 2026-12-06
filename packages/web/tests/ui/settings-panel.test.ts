@@ -93,6 +93,29 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+describe('createSettingsPanel — tabs', () => {
+  it('shows only the sections of the tapped tab', () => {
+    const deps = makeDeps();
+    deps.dom.settingsPanel.innerHTML =
+      '<button class="settings-tab active" data-settings-tab="display"></button>' +
+      '<button class="settings-tab" data-settings-tab="sound"></button>' +
+      '<div data-settings-pane="display"></div>' +
+      '<div data-settings-pane="sound" hidden></div>' +
+      '<div data-settings-pane="sound" hidden></div>';
+    createSettingsPanel(deps);
+    const root = deps.dom.settingsPanel;
+    (root.querySelector('[data-settings-tab="sound"]') as HTMLElement).click();
+    const shown = [...root.querySelectorAll<HTMLElement>('[data-settings-pane]')]
+      .filter((p) => !p.hidden)
+      .map((p) => p.dataset.settingsPane);
+    expect(shown).toEqual(['sound', 'sound']);
+    const sound = root.querySelector('[data-settings-tab="sound"]')!;
+    expect(sound.classList.contains('active')).toBe(true);
+    expect(sound.getAttribute('aria-selected')).toBe('true');
+    expect(root.classList.contains('visible')).toBe(false); // a tab tap is not a backdrop tap
+  });
+});
+
 describe('createSettingsPanel — open/close', () => {
   it('open() adds visible class, calls modalFocus.open, refreshes UI', () => {
     const deps = makeDeps();

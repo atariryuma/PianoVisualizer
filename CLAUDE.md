@@ -671,7 +671,7 @@ children only. All player-facing text lives in
 
 ### Debug Mode
 
-Enable in the settings panel (⚙ → その他 → デバッグ表示) to toggle a debug
+Enable in the settings panel (⚙ → データ → デバッグ表示) to toggle a debug
 overlay showing real-time values for all detection layers (flux, flatness,
 crest, harmonicity, AGC gain, session state, pitch, RMS, etc.).
 

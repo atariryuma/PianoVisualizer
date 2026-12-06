@@ -156,9 +156,8 @@ export function createJournalModal(deps: JournalModalDeps): JournalModal {
       '<span class="rollup-value">' +
       deps.t('rollupStarsFmt', { earned: lib.starsEarned, total: lib.starsPossible }) +
       '</span>' +
-      '<span class="rollup-percent">' +
-      lib.percent +
-      '%</span>' +
+      // Positive numbers only: no "0%" before the first star.
+      (lib.starsEarned > 0 ? '<span class="rollup-percent">' + lib.percent + '%</span>' : '') +
       '</div>' +
       '<div class="rollup-row">' +
       '<span class="rollup-icon">' +

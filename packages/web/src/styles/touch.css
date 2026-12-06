@@ -46,6 +46,7 @@ label,
 .theme-dot,
 .opt-toggle,
 .journal-tab,
+.settings-tab,
 .add-song-tab,
 /* Non-semantic clickables — divs with a click listener. They have to be named
    individually because there is no attribute to match on; the generic
@@ -118,6 +119,7 @@ label,
 .settings-btn,
 .settings-seg-btn,
 .journal-tab,
+.settings-tab,
 .add-song-tab,
 .hand-btn,
 .tempo-btn,
@@ -141,8 +143,7 @@ label,
 #addSongMyList .my-row .my-action-btn,
 #addSongMyList .my-row .my-remove,
 .practice-song-tile-wrap > .my-remove,
-.theme-dot,
-#synesthesiaToggle {
+.theme-dot {
   min-width: var(--tap-min);
 }
 
@@ -152,8 +153,7 @@ label,
   height: var(--tap-min);
 }
 
-.theme-dot,
-#synesthesiaToggle {
+.theme-dot {
   width: var(--tap-min);
   height: var(--tap-min);
 }
@@ -190,6 +190,7 @@ label,
 /* Segmented / tab controls center their label once the box is 44 px tall. */
 .settings-seg-btn,
 .journal-tab,
+.settings-tab,
 .add-song-tab {
   display: inline-flex;
   align-items: center;

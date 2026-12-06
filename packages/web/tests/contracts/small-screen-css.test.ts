@@ -123,3 +123,25 @@ describe('title screen shelf', () => {
     expect(at('id="startBtn"')).toBeLessThan(at('id="journalBtn"'));
   });
 });
+
+// During a section the top bar's ✕ is the way out (back to the song panel). The
+// corner Home button beside it was a second, different exit two centimetres
+// away; it stays everywhere else.
+describe('one exit from a practice section', () => {
+  it('hides the corner Home button while the practice HUD is up', () => {
+    expect(css).toMatch(/body:has\(#practiceHud\.visible\) #homeBtn \{\s*display: none;/);
+  });
+});
+
+// Every settings section belongs to exactly one tab, and every tab has one.
+describe('settings tabs', () => {
+  const html = readFileSync(join(__dirname, '../../index.html'), 'utf8');
+  const panel = html.slice(html.indexOf('id="settingsPanel"'), html.indexOf('id="playTime"'));
+  it('leaves no section outside a tab and no tab empty', () => {
+    const tabs = [...panel.matchAll(/data-settings-tab="(\w+)"/g)].map((m) => m[1]);
+    const panes = [...panel.matchAll(/data-settings-pane="(\w+)"/g)].map((m) => m[1]);
+    expect(tabs).toEqual(['display', 'sound', 'input', 'data']);
+    expect([...new Set(panes)].sort()).toEqual([...tabs].sort());
+    expect((panel.match(/class="settings-section"(?! data-settings-pane)/g) ?? []).length).toBe(0);
+  });
+});

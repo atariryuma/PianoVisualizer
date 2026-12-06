@@ -61,33 +61,13 @@ body.title-screen #homeBtn {
   background: linear-gradient(135deg, #e0e0ff, #a0a0ff);
 }
 
-#synesthesiaToggle {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.08);
-  border: 2px solid rgba(255, 255, 255, 0.2);
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 18px;
-  transition:
-    transform var(--t-base) var(--ease-spring),
-    background var(--t-base) var(--ease-out),
-    border-color var(--t-base) var(--ease-out),
-    box-shadow var(--t-base) var(--ease-out);
-  -webkit-tap-highlight-color: transparent;
-}
-
-#synesthesiaToggle:hover {
-  transform: scale(1.06);
-}
-
+/* The note-colour switch is an ordinary `.opt-toggle` (song-panel.css). It was
+   a round icon button, the only switch in the app that did not look like one. */
 #synesthesiaToggle.active {
-  background: linear-gradient(135deg, #fff, #ffd9ee);
-  color: #1a1030;
-  border-color: #fff;
-  transform: scale(1.1);
-  box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+  background: linear-gradient(135deg, rgba(255, 140, 200, 0.65), rgba(160, 100, 230, 0.65));
+  border-color: rgba(255, 200, 230, 0.55);
+  box-shadow: var(--shadow-glow-pink);
+}
+#synesthesiaToggle.active::after {
+  transform: translateX(20px);
 }

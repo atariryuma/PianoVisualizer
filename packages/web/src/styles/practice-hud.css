@@ -209,3 +209,11 @@ body:has(#practiceHud.visible) #encouragement {
     white-space: nowrap;
   }
 }
+
+/* One way out of a section. During practice the bar's ✕ (back to the song) is
+   the exit; the corner Home sat 60 px from it and did nearly the same thing,
+   so a player had two unlabelled "leave" buttons side by side. Home stays on
+   every other screen, and the result card has its own. */
+body:has(#practiceHud.visible) #homeBtn {
+  display: none;
+}
