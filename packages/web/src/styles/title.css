@@ -195,16 +195,23 @@
   padding: 0 14px;
   border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, 0.16);
-  background: rgba(255, 255, 255, 0.06);
-  color: rgba(255, 255, 255, 0.62);
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
   font: inherit;
   font-size: 0.78rem;
   white-space: nowrap;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
+/* Icon alone: the same disc, colour and icon size as the ⚙ beside it. It was
+   fainter (62 % white on a 6 % fill) and read as disabled next to it. */
 .title-cloud-chip.quiet {
   padding: 0;
+  border-color: transparent;
+}
+.title-cloud-chip.quiet .icon {
+  width: 24px;
+  height: 24px;
 }
 .title-cloud-chip.quiet .icon-label {
   position: absolute;
