@@ -154,6 +154,11 @@ describe('result card actions', () => {
     expect(btn).toMatch(/white-space:\s*nowrap;/);
     expect(btn).not.toMatch(/min-width:\s*0;/);
   });
+
+  it('does the same for the self-assessment faces', () => {
+    expect(ruleBody('.self-assess-btns')).toMatch(/flex-wrap:\s*wrap;/);
+    expect(ruleBody('.self-assess-btns button')).toMatch(/white-space:\s*nowrap;/);
+  });
 });
 
 // On a phone the bar spans the screen; it has to stop short of the gear in the
