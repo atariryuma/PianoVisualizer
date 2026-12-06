@@ -207,6 +207,54 @@ export function createMidiRender(deps: MidiRenderDeps): MidiRender {
     });
   }
 
+  // One sprite: the chord name on screen. Replaced when the name, the size or
+  // the glow changes — a few times a second at most, not sixty.
+  let chordSprite: { key: string; canvas: HTMLCanvasElement; w: number; h: number } | null = null;
+  let chordSpriteUnavailable = false;
+  /** Backing-store scale of the sprite, so it stays sharp on a 2x display and
+   *  at the top of the pulse (1.08x). */
+  const CHORD_SPRITE_SCALE = 2;
+
+  function getChordSprite(
+    name: string,
+    fontPx: number,
+    glow: boolean
+  ): { canvas: HTMLCanvasElement; w: number; h: number } | null {
+    if (chordSpriteUnavailable) return null;
+    const key = name + '|' + fontPx + '|' + (glow ? 1 : 0);
+    if (chordSprite && chordSprite.key === key) return chordSprite;
+    try {
+      const canvas = chordSprite?.canvas ?? document.createElement('canvas');
+      const font = 'bold ' + fontPx + 'px -apple-system, sans-serif';
+      const probe = canvas.getContext('2d');
+      if (!probe) throw new Error('no 2d context');
+      probe.font = font;
+      const pad = glow ? 48 : 8;
+      const w = Math.ceil(probe.measureText(name).width) + pad * 2;
+      const h = Math.ceil(fontPx * 1.3) + pad * 2;
+      canvas.width = w * CHORD_SPRITE_SCALE; // resizing also clears it
+      canvas.height = h * CHORD_SPRITE_SCALE;
+      const c = canvas.getContext('2d');
+      if (!c || w <= pad * 2) throw new Error('no 2d context');
+      c.scale(CHORD_SPRITE_SCALE, CHORD_SPRITE_SCALE);
+      c.font = font;
+      c.fillStyle = 'rgb(255, 230, 150)';
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      if (glow) {
+        c.shadowColor = 'rgba(255, 200, 80, 0.8)';
+        c.shadowBlur = 24 * CHORD_SPRITE_SCALE;
+      }
+      c.fillText(name, w / 2, h / 2);
+      chordSprite = { key, canvas, w, h };
+      return chordSprite;
+    } catch {
+      // No canvas here (tests, an exotic host): draw the text directly.
+      chordSpriteUnavailable = true;
+      return null;
+    }
+  }
+
   function drawChordDisplay(timeMs: number): void {
     const ms = deps.midiState;
     if (!ms.lastChordName) return;
@@ -240,10 +288,24 @@ export function createMidiRender(deps: MidiRenderDeps): MidiRender {
     }
     // Free-play celebration variant: big centered + scale-pulse.
     const scale = 0.9 + 0.18 * Math.sin(Math.min(t, 1) * Math.PI);
+    const fontPx = Math.round(Math.min(72, layout.W * 0.06));
+    // The name is drawn ONCE into a sprite and stamped at the pulsing scale.
+    // As text it had a different scale on every frame, so the browser shaped
+    // and rasterized 72 px glyphs again each time: 13 % of the frame under
+    // dense playing with no GPU (measured 2026-12-06).
+    const sprite = getChordSprite(ms.lastChordName, fontPx, useShadow);
+    if (sprite) {
+      const w = sprite.w * scale;
+      const h = sprite.h * scale;
+      ctx.globalAlpha = alpha;
+      ctx.drawImage(sprite.canvas, layout.W / 2 - w / 2, layout.H * 0.42 - h / 2, w, h);
+      ctx.restore();
+      return;
+    }
     ctx.translate(layout.W / 2, layout.H * 0.42);
     ctx.scale(scale, scale);
     ctx.fillStyle = 'rgba(255, 230, 150, ' + alpha + ')';
-    ctx.font = 'bold ' + Math.round(Math.min(72, layout.W * 0.06)) + 'px -apple-system, sans-serif';
+    ctx.font = 'bold ' + fontPx + 'px -apple-system, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     if (useShadow) {

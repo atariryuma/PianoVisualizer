@@ -402,6 +402,25 @@ Rules:
   with a GPU at 6x CPU throttle, 2560x1600, a chord every 90 ms: 11 → 60 fps.
   Idle free play never showed this — **measure the peak** (stage 6, aurora,
   bursts), not the title screen.
+- **A shape drawn many times a frame is one picture, stamped.** Stars, flowers
+  and the ♪ are sprites per colour (`drawShapeSprite`, `getNoteSprite`); the
+  resting keyboard is one picture and only pressed or hinted keys are painted
+  over it (`getRestingKeyboard`); the free-play chord name is a sprite. No
+  `save()` / `restore()` per particle: one pair wraps the loop.
+- **Never build a gradient per object per frame.** A new gradient makes the
+  rasterizer build its colour ramp again: four key beams 20 px wide cost more
+  than the aurora. A beam is one stretched picture per colour (`getBeamSprite`).
+- **A big soft layer is repainted 20 times a second and copied 1:1 in between**
+  (`cached` on `drawAurora` / `drawCenterGlow`, on at level ≥ 1). Measured
+  without a GPU, per full-screen layer and frame: a 1:1 copy 0.8 ms, a gradient
+  fill 4–5 ms, **a small picture stretched with smoothing 6 ms**. So the cached
+  picture has the canvas's own pixel density (`deviceScaleOf`) — a quarter-size
+  one stretched to fit was tried and cost more than the gradients it replaced.
+  Two layers never repaint on the same frame (`claimLayerRepaint`).
+- Together (2026-12-06, no GPU, 6x CPU throttle, a chord every 90 ms at the top
+  stage): 1366x768 33 → 59 fps, 1920x1080 25 → 44 fps; with a GPU the frame's
+  work fell by a third. When measuring, read the main thread's task time per
+  frame, not only fps: fps moves in whole missed frames and hides a 3 ms win.
 - the aurora bands close where their gradient ends (`H * 0.7`), not at the
   bottom of the screen;
 - a first launch with a CPU rasterizer (`detectSoftwareRenderer`: llvmpipe /

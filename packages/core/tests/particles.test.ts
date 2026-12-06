@@ -191,13 +191,26 @@ describe('Particle.draw', () => {
     expect(stub.calls).toHaveLength(0);
   });
 
-  it('saves/restores ctx state and translates to projected position', () => {
+  it('moves to the projected position with one transform and undoes it, with no state save', () => {
     const stub = makeCanvasStub();
     const p = new Particle(0, 0, 0, '#abc', 10, 0, 0, 0, 100, 'circle');
     p.draw(stub.ctx, { ...SCREEN, useShadow: false });
-    expect(stub.countCalls('save')).toBe(1);
-    expect(stub.countCalls('restore')).toBe(1);
-    expect(stub.countCalls('translate')).toBe(1);
+    // save()/restore() per particle was a tenth of the frame on a machine with
+    // no GPU; the caller saves once around the whole loop instead.
+    expect(stub.countCalls('save')).toBe(0);
+    expect(stub.countCalls('restore')).toBe(0);
+    const tf = stub.calls.filter((c) => c.method === 'transform').map((c) => c.args as number[]);
+    expect(tf).toHaveLength(2);
+    // The second is the inverse of the first: together they are the identity.
+    const [a, b, c, d, e, f] = tf[0];
+    const [a2, b2, c2, d2, e2, f2] = tf[1];
+    expect(a * a2 + c * b2).toBeCloseTo(1);
+    expect(b * a2 + d * b2).toBeCloseTo(0);
+    expect(a * c2 + c * d2).toBeCloseTo(0);
+    expect(b * c2 + d * d2).toBeCloseTo(1);
+    expect(a * e2 + c * f2 + e).toBeCloseTo(0);
+    expect(b * e2 + d * f2 + f).toBeCloseTo(0);
+    expect(stub.props.globalAlpha).toBe(1);
     expect(stub.countCalls('arc')).toBe(1);
     expect(stub.countCalls('fill')).toBe(1);
     expect(stub.props.fillStyle).toBe('#abc');
@@ -216,7 +229,11 @@ describe('Particle.draw', () => {
       ...SCREEN,
       useShadow: true,
     });
-    expect(stubOn.props.shadowBlur).toBeGreaterThan(0);
+    // Glow is on for the fill and switched off again afterwards (the particle
+    // no longer save()/restore()s, so it tidies up what it turned on).
+    const blurs = stubOn.calls.filter((c) => c.method === 'set shadowBlur').map((c) => c.args[0]);
+    expect(blurs[0]).toBeGreaterThan(0);
+    expect(blurs[blurs.length - 1]).toBe(0);
     expect(stubOn.props.shadowColor).toBe('#abc');
   });
 

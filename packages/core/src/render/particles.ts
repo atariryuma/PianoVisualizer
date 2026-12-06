@@ -172,10 +172,15 @@ export class Particle {
     const size = p.size * (0.4 + 0.6 * a);
     if (size < 0.5) return;
 
-    ctx.save();
+    // One transform in, its inverse out — no save()/restore() per particle.
+    // Those two calls were a tenth of the frame under dense playing on a
+    // machine with no GPU (measured 2026-12-06): a state save copies the whole
+    // canvas state, hundreds of times a frame. The caller wraps the particle
+    // loop in ONE save/restore, which is what contains the style changes below.
+    const cos = Math.cos(this.angle);
+    const sin = Math.sin(this.angle);
     ctx.globalAlpha = a;
-    ctx.translate(p.x, p.y);
-    ctx.rotate(this.angle);
+    ctx.transform(cos, sin, -sin, cos, p.x, p.y);
 
     switch (this.type) {
       case 'circle': {
@@ -202,7 +207,13 @@ export class Particle {
         break;
       }
       case 'star': {
-        drawStar(ctx, 0, 0, 5, size, size * 0.45, this.color, opts.useShadow);
+        if (opts.useShadow) {
+          ctx.shadowColor = this.color;
+          ctx.shadowBlur = size * 1.5;
+        }
+        if (!drawShapeSprite(ctx, 'star', this.color, size)) {
+          drawStar(ctx, 0, 0, 5, size, size * 0.45, this.color, opts.useShadow);
+        }
         break;
       }
       case 'note': {
@@ -229,12 +240,83 @@ export class Particle {
         break;
       }
       case 'flower': {
-        drawFlower(ctx, 0, 0, size, this.color, a, opts.useShadow);
+        if (opts.useShadow) {
+          ctx.shadowColor = this.color;
+          ctx.shadowBlur = size;
+        }
+        if (!drawShapeSprite(ctx, 'flower', this.color, size)) {
+          drawFlower(ctx, 0, 0, size, this.color, a, opts.useShadow);
+        }
         break;
       }
     }
-    ctx.restore();
+    if (opts.useShadow) ctx.shadowBlur = 0;
+    ctx.transform(cos, -sin, sin, cos, -(cos * p.x + sin * p.y), sin * p.x - cos * p.y);
+    ctx.globalAlpha = 1;
   }
+}
+
+// =====================================================================
+// Shape sprites (star, flower)
+// =====================================================================
+//
+// A flower is six path fills (five rotated ellipses and a disc) and a star a
+// ten-point path. Built and rasterized again for every particle on every
+// frame, those two shapes were about a quarter of the frame under dense
+// playing with no GPU. Each is now drawn once per colour and stamped with
+// `drawImage`, like the ♪ glyph below. The flower's cream centre is baked in
+// at full strength and fades with the particle (it used to fade twice).
+
+/** Radius the shapes are rasterized at. Particles draw them at up to about
+ *  40 CSS px, so 48 stays sharp without a large source to scale down. */
+const SHAPE_SPRITE_R = 48;
+/** Sprite side: the shape's reach (1 radius) plus a margin for anti-aliasing. */
+const SHAPE_SPRITE_PX = SHAPE_SPRITE_R * 2 + 8;
+const SHAPE_SPRITE_MAX = 96;
+
+type SpriteShape = 'star' | 'flower';
+const shapeSprites = new Map<string, CanvasImageSource | null>();
+
+function getShapeSprite(shape: SpriteShape, color: string): CanvasImageSource | null {
+  const key = shape + '|' + color;
+  const hit = shapeSprites.get(key);
+  if (hit !== undefined) return hit;
+  if (shapeSprites.size >= SHAPE_SPRITE_MAX) shapeSprites.clear();
+  const scratch = createScratchCanvas(SHAPE_SPRITE_PX, SHAPE_SPRITE_PX);
+  let sprite: CanvasImageSource | null = null;
+  if (scratch) {
+    const c = scratch.ctx as unknown as CanvasRenderingContext2D;
+    const mid = SHAPE_SPRITE_PX / 2;
+    if (shape === 'star') {
+      drawStar(c, mid, mid, 5, SHAPE_SPRITE_R, SHAPE_SPRITE_R * 0.45, color, false);
+    } else {
+      drawFlower(c, mid, mid, SHAPE_SPRITE_R, color, 1, false);
+    }
+    sprite = scratch.canvas;
+  }
+  shapeSprites.set(key, sprite);
+  return sprite;
+}
+
+/**
+ * Stamp a star or a flower of radius `size`, centred on the origin of the
+ * current transform. Returns false where no sprite can be made (tests, a host
+ * with no canvas); the caller then draws the path. Alpha, rotation and glow
+ * come from the context, as for any `drawImage`.
+ */
+export function drawShapeSprite(
+  ctx: CanvasRenderingContext2D,
+  shape: SpriteShape,
+  color: string,
+  size: number,
+  cx = 0,
+  cy = 0
+): boolean {
+  const sprite = getShapeSprite(shape, color);
+  if (!sprite) return false;
+  const side = (SHAPE_SPRITE_PX * size) / SHAPE_SPRITE_R;
+  ctx.drawImage(sprite, cx - side / 2, cy - side / 2, side, side);
+  return true;
 }
 
 // =====================================================================

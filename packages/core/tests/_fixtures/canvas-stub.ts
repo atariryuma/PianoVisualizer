@@ -37,6 +37,7 @@ const VOID_METHODS = [
   'save',
   'restore',
   'translate',
+  'transform',
   'rotate',
   'scale',
   'beginPath',

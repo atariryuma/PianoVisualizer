@@ -40,6 +40,8 @@
  *  Mirrors @piano/core/render/ripples `Ripple` (closure-deps patched
  *  onto the prototype in particle-effects.ts); we just need .update /
  *  .draw / .life. update は dtNorm（16.67ms=1 の正規化係数）を受け取る。 */
+import { getQualitySpec } from './render-quality';
+
 export interface RippleEl {
   update: (dtNorm?: number) => void;
   draw: (ctx: CanvasRenderingContext2D) => void;
@@ -109,9 +111,18 @@ export interface RenderLateDeps {
 /** R3: リップルのハードキャップ。通常 <15、速い区間でも数十なので実プレイは
  *  切らず、最悪ケース（連続オンセット）だけ有界化する。 */
 const MAX_RIPPLES = 64;
+/** On a device that has stepped quality down, the cap comes down with the
+ *  particle pool. A ripple is a stroked circle, and stroking is the most
+ *  expensive canvas call per use without a GPU (measured 2026-12-06: dropping
+ *  the strokes alone took dense free play from 34 to 51 fps). */
+const MIN_RIPPLES = 16;
 
 export function runRenderLate(timeMs: number, deps: RenderLateDeps, dtNorm: number = 1): void {
   const skipDraw = deps.skipDraw === true;
+  const maxRipples = Math.max(
+    MIN_RIPPLES,
+    Math.round(MAX_RIPPLES * getQualitySpec().particleScale)
+  );
 
   // 1. MIDI sustained beams — between background and particles.
   //    Skipped during practice (the lane takes over visual priority).
@@ -136,19 +147,23 @@ export function runRenderLate(timeMs: number, deps: RenderLateDeps, dtNorm: numb
     const r = deps.ripples[i];
     r.update(dtNorm);
     if (!skipDraw) r.draw(deps.ctx);
-    if (r.life > 0 && alive < MAX_RIPPLES) deps.ripples[alive++] = r;
+    if (r.life > 0 && alive < maxRipples) deps.ripples[alive++] = r;
   }
   deps.ripples.length = alive;
 
   // 3. Particles — same shape; cap at maxParticles so a long-running
   //    session that's spawning fast can't blow past the budget.
+  //    ONE save/restore around the loop: a particle sets styles (fill, stroke,
+  //    line width, shadow colour) and undoes only its transform and alpha.
   alive = 0;
+  if (!skipDraw) deps.ctx.save();
   for (let i = 0; i < deps.particles.length; i++) {
     const p = deps.particles[i];
     p.update(dtNorm);
     if (!skipDraw) p.draw(deps.ctx);
     if (p.life > 0 && alive < deps.maxParticles) deps.particles[alive++] = p;
   }
+  if (!skipDraw) deps.ctx.restore();
   deps.particles.length = alive;
 
   // 4-6. canvas 描画ブロック — タイトル表示中は丸ごとスキップ。

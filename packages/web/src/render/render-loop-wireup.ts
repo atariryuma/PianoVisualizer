@@ -131,6 +131,13 @@ export interface RenderLoopWireupDeps {
  *  can call its `tick()` from `loop(timeMs)`. */
 export function wireRenderLoop(deps: RenderLoopWireupDeps): { tick: (timeMs: number) => void } {
   const log = deps.log ?? ((m: string) => console.log(m));
+  // The halo is a copied picture at the reduced quality levels: a radial
+  // gradient over most of the screen is what a machine with no GPU cannot
+  // afford per frame.
+  const drawCenterGlow: RenderFrameModule.RenderFrameDeps['drawCenterGlow'] = (c, o) => {
+    o.cached = RenderQuality.getQualitySpec().flatFills;
+    deps.pianoCore.drawCenterGlow(c, o);
+  };
   return deps.renderLoop.createRenderLoop({
     state: deps.state,
     isTitleVisible: deps.isTitleVisible,
@@ -153,7 +160,7 @@ export function wireRenderLoop(deps: RenderLoopWireupDeps): { tick: (timeMs: num
           drawAurora: deps.drawAurora,
           drawGroundFlowers: deps.drawGroundFlowers,
           decayWakeUpFlash: deps.pianoCore.decayWakeUpFlash,
-          drawCenterGlow: deps.pianoCore.drawCenterGlow,
+          drawCenterGlow,
           wufOpts: deps.wufOpts,
           getEnergy: deps.getEnergy,
         };

@@ -9,6 +9,7 @@ import type { InitialGameState } from '../game/game-state-init';
 import type { PianoConfig } from './piano-config';
 import type { Particle, Ripple } from '@piano/core';
 import * as ParticleEffects from '../render/particle-effects';
+import { getQualitySpec } from '../render/render-quality';
 
 export interface ShellEffectsDeps {
   pianoCore: any;
@@ -100,9 +101,17 @@ export function createShellEffects(deps: ShellEffectsDeps): ShellEffects {
     drawBgStars: (_time: number) => {
       const bg = deps.getBgStars();
       if (!bg) return;
-      pianoCore.drawBgStars(ctx, bg, { flow: state.flow, themeColors: _themeColors() });
+      pianoCore.drawBgStars(ctx, bg, {
+        flow: state.flow,
+        themeColors: _themeColors(),
+        starScale: getQualitySpec().particleScale,
+      });
     },
-    drawAurora: (time: number) => pianoCore.drawAurora(ctx, _bgOpts(time)),
+    drawAurora: (time: number) => {
+      const o: ReturnType<typeof _bgOpts> & { cached?: boolean } = _bgOpts(time);
+      o.cached = getQualitySpec().flatFills;
+      pianoCore.drawAurora(ctx, o);
+    },
     drawGroundFlowers: (time: number) => pianoCore.drawGroundFlowers(ctx, _bgOpts(time)),
   };
 }
