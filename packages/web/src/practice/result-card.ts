@@ -133,10 +133,9 @@ export function createResultCard(deps: ResultCardDeps): ResultCard {
   /** Paint the strength + next-step line and tint the matching stat row. */
   const applyFocus = (focus: SectionFocus): void => {
     if (deps.dom.resFocus) {
-      deps.dom.resFocus.textContent = deps.t('sectionFocusFmt', {
-        s: deps.t(focus.strengthKey),
-        f: deps.t(focus.focusKey),
-      });
+      deps.dom.resFocus.textContent = focus.strengthKey
+        ? deps.t('sectionFocusFmt', { s: deps.t(focus.strengthKey), f: deps.t(focus.focusKey) })
+        : deps.t('sectionFocusNextFmt', { f: deps.t(focus.focusKey) });
       deps.dom.resFocus.style.display = '';
     }
     focusRowFor(focus.focusDim)?.classList.add('focus-row');

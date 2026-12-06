@@ -1027,8 +1027,10 @@ export type SectionFocusDim = 'accuracy' | 'timing' | 'duration';
 
 export interface SectionFocus {
   /** i18n key naming a genuine strength to lead with (process-praise,
-   *  competence-protecting). 'sfEffort' when nothing cleared the floor. */
-  strengthKey: string;
+   *  competence-protecting). 'sfEffort' when nothing cleared the floor;
+   *  null when no note was played at all — "you played it through" would be
+   *  untrue then, so the card gives the next step alone. */
+  strengthKey: string | null;
   /** i18n key for the one specific, actionable next-step strategy. */
   focusKey: string;
   /** Which stat row the focus refers to — for the UI emphasis. */
@@ -1116,9 +1118,11 @@ export function pickSectionFocus(
     }
   }
   const strengthKey =
-    strengthDim != null && best >= SECTION_FOCUS_STRENGTH_FLOOR
-      ? SECTION_FOCUS_STRENGTH_KEYS[strengthDim]
-      : 'sfEffort';
+    accPct <= 0
+      ? null
+      : strengthDim != null && best >= SECTION_FOCUS_STRENGTH_FLOOR
+        ? SECTION_FOCUS_STRENGTH_KEYS[strengthDim]
+        : 'sfEffort';
 
   return { strengthKey, focusKey: SECTION_FOCUS_NEXT_KEYS[focus.dim], focusDim: focus.dim };
 }

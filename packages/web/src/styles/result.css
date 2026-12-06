@@ -412,9 +412,12 @@
   flex-wrap: wrap;
 }
 
+/* A label never breaks inside a word: with five actions the row used to squeeze
+   each button until 「もう一度」 became two lines and 「聴いてからもう一度」 three.
+   The buttons keep their text on one line and the ROW wraps instead. */
 .result-actions button {
-  flex: 1;
-  min-width: 0;
+  flex: 1 1 auto;
+  white-space: nowrap;
   padding: 10px 12px;
   border-radius: 20px;
   border: 1px solid rgba(255, 255, 255, 0.2);

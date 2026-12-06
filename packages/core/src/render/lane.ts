@@ -509,6 +509,10 @@ function getLabelSprite(text: string, px: number): LabelSprite | null {
   return sprite;
 }
 
+/** At or below this lane width the top bar spans the screen (the stylesheet's
+ *  phone breakpoint), so the judgement panel must clear it. */
+export const JUDGE_PANEL_NARROW_W = 520;
+
 /** Notes drawn with full detail (glow, gloss, hand letter): the ones nearest
  *  the hit line, which are the ones being read. Every note keeps its tile and
  *  its pitch name. */
@@ -893,7 +897,14 @@ export function drawPracticeLane(
   // draw while the tally is empty: the `--` opening state is deliberate (a run
   // must not open on a discouraging 0%), so it has to stay on screen.
   if (opts.judge) {
-    drawJudgePanel(ctx, opts.judge, W - padX - 10, laneTop + 34, useShadow);
+    // On a phone the top bar spans the screen and wraps to two rows, so it
+    // covered this panel. There it drops below the bar, like the hand labels;
+    // on a wider screen the bar is a centred pill and the panel sits beside it.
+    const judgeTopY =
+      W <= JUDGE_PANEL_NARROW_W && opts.handLabelMinY != null
+        ? Math.max(laneTop + 34, opts.handLabelMinY + 4)
+        : laneTop + 34;
+    drawJudgePanel(ctx, opts.judge, W - padX - 10, judgeTopY, useShadow);
   }
 
   // Hit-error bar — the direction/consistency read-out, just below the hit
