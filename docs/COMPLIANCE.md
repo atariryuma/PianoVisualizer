@@ -114,11 +114,9 @@ minimum to get a first build submitted.
 - [ ] Privacy Nutrition Label: "Data Not Collected"
 - [ ] App Privacy Manifest (`PrivacyInfo.xcprivacy`) — written + target
       membership (see below). NOTE: Tone.js / OSMD / JSZip are **JS bundled into
-      the web assets**, not native SDKs, so they carry no `.xcprivacy`. The pods
-      that ship bundled privacy manifests are the **Capacitor plugins**
-      (`@capacitor-community/bluetooth-le`, `haptics`, `preferences`,
-      `filesystem`, `splash-screen`, `status-bar`, `app`) — CocoaPods copies
-      their manifests automatically; nothing to author for them.
+      the web assets**, not native SDKs, so they carry no `.xcprivacy`. The only
+      third-party pods are Capacitor core and `@capacitor/splash-screen`;
+      CocoaPods copies their manifests automatically.
 - [ ] Per-score license documentation PDF(s) → see `docs/LICENSES/`
 - [ ] Screenshots: iPad Pro 12.9" (req'd), iPad 11", iPhone 6.7" (the 3
       mandatory sizes as of 2025)
@@ -138,11 +136,12 @@ minimum to get a first build submitted.
   (skips the per-upload export-compliance question; jsDelivr HTTPS is exempt).
 - **The manifest file is written** at
   `packages/mobile/ios/App/App/PrivacyInfo.xcprivacy` (NSPrivacyTracking=false,
-  no collected data). Required-reason APIs declared: UserDefaults `CA92.1`
-  (Capacitor Preferences plugin), **FileTimestamp `C617.1` + DiskSpace `E174.1`
-  (added 2026-07-25** — the bundled `@capacitor/filesystem` plugin reads file
-  metadata / free space for the on-device user-song library; declared
-  proactively to avoid an `ITMS-91053` upload flag). `plutil -lint` passes.
+  no collected data). **No required-reason APIs are declared (2026-12-06)**: the
+  six Capacitor plugins that were never called from JS (`bluetooth-le`, `app`,
+  `filesystem`, `haptics`, `preferences`, `status-bar`) were removed, and no
+  remaining native code calls UserDefaults, file-timestamp or disk-space APIs.
+  If an upload returns `ITMS-91053`, it names the category to add back.
+  `plutil -lint` passes.
 - It is a member of the App target (in the Resources build phase).
 
 ### Code-review follow-ups (from the 2026-07-21 full audit)

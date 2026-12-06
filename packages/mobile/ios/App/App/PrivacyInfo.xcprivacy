@@ -9,47 +9,15 @@
 	<array/>
 	<key>NSPrivacyCollectedDataTypes</key>
 	<array/>
-	<!-- Required-reason APIs the app relies on. UserDefaults is used by the
-	     bundled Capacitor Preferences plugin (and Capacitor bridge state).
-	     Reason CA92.1 = "Access info from the app itself / same app group",
-	     which is exactly how it's used (local settings only, never sent off
-	     device).
-
-	     FileTimestamp (C617.1) + DiskSpace (E174.1) are declared because the
-	     bundled @capacitor/filesystem plugin reads file metadata / free space
-	     for user-imported scores stored on-device. C617.1 = "display file
-	     timestamps to the person using the device / access for the app
-	     itself"; E174.1 = "write/optimise using available space for the app
-	     itself". Both are local-only (on-device score library), never sent
-	     off device — matching the "audio stays on device / no tracking"
-	     posture. Declared proactively to avoid the ITMS upload flag rather
-	     than reacting to a rejection. -->
+	<!-- Required-reason APIs: none. No native code in the app (Capacitor
+	     core, the splash-screen plugin, our own MIDI / Google Drive plugin)
+	     calls UserDefaults, file-timestamp or disk-space APIs. The three
+	     entries that used to be here covered the Capacitor Preferences and
+	     Filesystem plugins, which were never called from JS and were removed
+	     on 2026-12-06. Settings live in the WebView's own storage, which is
+	     not a required-reason API. If a native plugin is added, re-check its
+	     sources and declare what it uses here. -->
 	<key>NSPrivacyAccessedAPITypes</key>
-	<array>
-		<dict>
-			<key>NSPrivacyAccessedAPIType</key>
-			<string>NSPrivacyAccessedAPICategoryUserDefaults</string>
-			<key>NSPrivacyAccessedAPITypeReasons</key>
-			<array>
-				<string>CA92.1</string>
-			</array>
-		</dict>
-		<dict>
-			<key>NSPrivacyAccessedAPIType</key>
-			<string>NSPrivacyAccessedAPICategoryFileTimestamp</string>
-			<key>NSPrivacyAccessedAPITypeReasons</key>
-			<array>
-				<string>C617.1</string>
-			</array>
-		</dict>
-		<dict>
-			<key>NSPrivacyAccessedAPIType</key>
-			<string>NSPrivacyAccessedAPICategoryDiskSpace</string>
-			<key>NSPrivacyAccessedAPITypeReasons</key>
-			<array>
-				<string>E174.1</string>
-			</array>
-		</dict>
-	</array>
+	<array/>
 </dict>
 </plist>
