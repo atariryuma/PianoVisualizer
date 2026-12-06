@@ -107,7 +107,7 @@ export function createShellPracticeLane(deps: ShellPracticeLaneDeps): ShellPract
     laneLabelL: t('laneLeft'),
     laneLabelR: t('laneRight'),
     countInGoLabel: t('countInGo'),
-  } as any);
+  });
 
   // langchange — refresh the i18n labels. setLabels mutates the cached
   // strings the per-frame draw reads, so this stays out of the hot path.

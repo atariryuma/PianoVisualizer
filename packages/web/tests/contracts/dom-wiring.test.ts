@@ -176,4 +176,14 @@ describe('DOM wiring audit', () => {
     expect(ids.length).toBeGreaterThan(50);
     expect(ids.filter((id) => !html.includes(`id="${id}"`))).toEqual([]);
   });
+
+  it('no call site casts its whole deps object', () => {
+    // `createXxx({ ... } as any)` switches off type-checking for every
+    // dependency at once. Removing the last 29 (2026-12-06) surfaced two
+    // arguments no module read, a perf tier typed as a number, and two charts
+    // that would have thrown on a refused 2D context. Narrow one property if
+    // you must (`x: y as Z`); never the object.
+    const offenders = sourceFiles.filter((f) => /\}\s*as any\s*\)/.test(readSrc(f)));
+    expect(offenders).toEqual([]);
+  });
 });

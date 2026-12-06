@@ -88,6 +88,7 @@ export function drawHistoryChart(
   const w = Math.max(240, Math.round(canvas.clientWidth) || 280);
   const h = 104;
   const c = deps.setupHiDPICanvas(canvas, w, h);
+  if (!c) return;
   c.clearRect(0, 0, w, h);
   if (!history || history.length < 2) return;
 

@@ -159,8 +159,8 @@ export interface UserSongsStoreDeps {
    *  pass thin stubs without polluting globalThis. */
   fetch: typeof fetch;
   AbortController: typeof AbortController;
-  setTimeout: (fn: () => void, ms: number) => unknown;
-  clearTimeout: (id: unknown) => void;
+  setTimeout: (fn: () => void, ms: number) => ReturnType<typeof setTimeout>;
+  clearTimeout: (id: ReturnType<typeof setTimeout>) => void;
   /** Production: `URL`. Test passes a stub with createObjectURL +
    *  revokeObjectURL spies. */
   url: {

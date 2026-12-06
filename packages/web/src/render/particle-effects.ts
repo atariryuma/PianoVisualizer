@@ -42,14 +42,10 @@
  *  module — we only push them into the `particles` array. */
 import * as RenderQuality from './render-quality';
 
-export interface ParticleLike {
-  [k: string]: unknown;
-}
+export type ParticleLike = object;
 
 /** Ripple shape — same opaqueness. */
-export interface RippleLike {
-  [k: string]: unknown;
-}
+export type RippleLike = object;
 
 /** Subset of @piano/core's prototype-bearing types we touch. */
 export interface PianoCoreLike {

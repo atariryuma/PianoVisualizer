@@ -78,7 +78,7 @@ export function createShellI18n(deps: ShellI18nDeps): ShellI18n {
     savePrefs: deps.savePrefs,
     t: (key: string) => t(key),
     refreshSettingsPanel: () => deps.refreshSettingsPanel(),
-  } as any);
+  });
 
   const applyI18n = () => _themeControls.applyI18n();
 

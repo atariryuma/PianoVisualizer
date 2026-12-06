@@ -67,7 +67,7 @@ export function createShellViewport(deps: ShellViewportDeps): ShellViewport {
     getStarCount: () => perfProfile.bgStarCount,
     getDprCap: () => RenderQuality.getQualitySpec().dprCap,
     initBackground: (opts: any) => deps.pianoCore.initBackground(opts),
-  } as any);
+  });
 
   function resize(): void {
     const d = _canvasResize.resize();
@@ -83,7 +83,7 @@ export function createShellViewport(deps: ShellViewportDeps): ShellViewport {
     dom: deps.dom,
     getKbHeight: () => kbHeight,
     cachedOsmdRect,
-  } as any);
+  });
 
   // Boot-time resize + layout-sync runs.
   resize();

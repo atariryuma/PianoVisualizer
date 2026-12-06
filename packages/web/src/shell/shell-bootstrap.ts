@@ -289,7 +289,6 @@ export function boot(): void {
     remoteLog,
     getScreen: _vp.getScreen,
     getPractice: () => practice,
-    getMidiInput: () => midiInput,
     isMidiActive: () => _midi.isMidiActive(),
   });
   const {

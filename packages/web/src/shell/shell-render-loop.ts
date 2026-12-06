@@ -78,7 +78,7 @@ export interface ShellRenderLoopDeps {
    *  省略時は常に描画（従来挙動）。 */
   isTitleVisible?: () => boolean;
   /** 一期一会演出 — mic-pipeline へのパススルー（optional）。 */
-  freeplayMoments?: unknown;
+  freeplayMoments?: RenderLoopWireup.RenderLoopWireupDeps['freeplayMoments'];
   wufOpts: any;
   remoteLogEnabled: boolean;
   /** Tone — read at frame-drop watchdog time. */
@@ -158,7 +158,7 @@ export function createShellRenderLoop(deps: ShellRenderLoopDeps): ShellRenderLoo
     getTone: deps.getTone,
     isTitleVisible: deps.isTitleVisible,
     freeplayMoments: deps.freeplayMoments,
-  } as any);
+  });
 
   return {
     loop: (timeMs: number) => _renderLoop.tick(timeMs),

@@ -80,7 +80,7 @@ export function createShellSessionState(deps: ShellSessionStateDeps): ShellSessi
     formatTime: deps.formatTime,
     t: deps.t,
     setupHiDPICanvas: deps.setupHiDPICanvas,
-  } as any);
+  });
 
   const _sessionReset = SessionReset.createSessionReset({
     refs: {
@@ -118,7 +118,7 @@ export function createShellSessionState(deps: ShellSessionStateDeps): ShellSessi
     resetMidiDispatch: deps.resetMidiDispatch,
     remoteLog: deps.remoteLog,
     now: () => performance.now(),
-  } as any);
+  });
 
   return {
     saveBestScores: _sessionSummary.saveBestScores,

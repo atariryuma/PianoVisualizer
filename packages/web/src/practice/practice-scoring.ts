@@ -131,7 +131,7 @@ const LENGTH_OFF_COLOR = LENGTH_TIER_STYLE.short.color;
 export interface PracticeScoringStateRef {
   /** Mic-onset pitch ring buffer the median walks.
    *  R2-3: `{ hz, t }` エントリ — t は書き込み時の tick 時刻。 */
-  recentPitches?: RecentPitchEntry[];
+  recentPitches?: RecentPitchEntry[] | null;
   flow: number;
   combo: number;
   bestCombo: number;
