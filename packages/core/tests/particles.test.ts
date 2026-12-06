@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import {
   project3D,
   Particle,
@@ -228,6 +228,78 @@ describe('Particle.draw', () => {
       p.draw(stub.ctx, { ...SCREEN, useShadow: false });
       expect(stub.calls.length, `type ${t} should draw`).toBeGreaterThan(0);
     }
+  });
+});
+
+// =====================================================================
+// Note-glyph sprites
+// =====================================================================
+
+describe('note particle glyph', () => {
+  const g = globalThis as { OffscreenCanvas?: unknown };
+  const original = g.OffscreenCanvas;
+  let created: ReturnType<typeof makeCanvasStub>[];
+
+  beforeEach(() => {
+    created = [];
+    g.OffscreenCanvas = class {
+      width: number;
+      height: number;
+      constructor(w: number, h: number) {
+        this.width = w;
+        this.height = h;
+      }
+      getContext() {
+        const stub = makeCanvasStub();
+        created.push(stub);
+        return stub.ctx;
+      }
+    };
+  });
+  afterEach(() => {
+    g.OffscreenCanvas = original;
+  });
+
+  const drawNote = (color: string, size = 10) => {
+    const stub = makeCanvasStub();
+    new Particle(0, 0, 0, color, size, 0, 0, 0, 100, 'note').draw(stub.ctx, {
+      ...SCREEN,
+      useShadow: false,
+    });
+    return stub;
+  };
+
+  it('draws the glyph as an image, not as text, on the play canvas', () => {
+    const stub = drawNote('#sprite-a');
+    expect(stub.countCalls('drawImage')).toBe(1);
+    expect(stub.countCalls('fillText')).toBe(0);
+  });
+
+  it('rasterizes the glyph once per colour, whatever the size', () => {
+    for (const size of [6, 9, 12, 15, 18]) drawNote('#sprite-b', size);
+    drawNote('#sprite-b');
+    expect(created).toHaveLength(1);
+    expect(created[0].countCalls('fillText')).toBe(1);
+    drawNote('#sprite-c');
+    expect(created).toHaveLength(2);
+  });
+
+  it('scales the image with the particle and keeps it centred', () => {
+    const small = drawNote('#sprite-d', 8).calls.find((c) => c.method === 'drawImage')!;
+    const large = drawNote('#sprite-d', 16).calls.find((c) => c.method === 'drawImage')!;
+    const [, sx, sy, sw, sh] = small.args as [unknown, number, number, number, number];
+    const [, , , lw] = large.args as [unknown, number, number, number];
+    expect(sx).toBeCloseTo(-sw / 2);
+    expect(sy).toBeCloseTo(-sh / 2);
+    expect(sw).toBe(sh);
+    expect(lw).toBeCloseTo(sw * 2);
+  });
+
+  it('falls back to text where no canvas can be created', () => {
+    g.OffscreenCanvas = undefined;
+    const stub = drawNote('#sprite-e');
+    expect(stub.countCalls('fillText')).toBe(1);
+    expect(stub.countCalls('drawImage')).toBe(0);
   });
 });
 

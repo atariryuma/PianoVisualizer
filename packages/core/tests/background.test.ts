@@ -116,6 +116,15 @@ describe('drawAurora', () => {
     expect(stub.countCalls('closePath')).toBe(3);
   });
 
+  it('closes each band where its gradient ends, not at the bottom of the screen', () => {
+    drawAurora(stub.ctx, { screenW: 800, screenH: 600, flow: 80, themeColors, timeMs: 1000 });
+    const ys = stub.calls.filter((c) => c.method === 'lineTo').map((c) => c.args[1] as number);
+    // Nothing is filled below the point the gradient is fully transparent.
+    expect(Math.max(...ys)).toBeCloseTo(600 * 0.7);
+    const grad = stub.calls.find((c) => c.method === 'createLinearGradient')!;
+    expect(grad.args[3]).toBeCloseTo(600 * 0.7);
+  });
+
   it('applies intensity * 0.15 as global alpha', () => {
     drawAurora(stub.ctx, { screenW: 800, screenH: 600, flow: 100, themeColors, timeMs: 1000 });
     // intensity = (100-40)/60 = 1.0 → globalAlpha = 0.15
