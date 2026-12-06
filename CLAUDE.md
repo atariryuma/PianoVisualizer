@@ -65,13 +65,12 @@ DOM-free engine, and `packages/web/src/shell/shell-*.ts` holds the typed browser
 composition layer. `pnpm verify` covers lint, typecheck, the core and web test
 suites, and the Vite web build.
 
-**Type-narrowing status (2026-05-12)**: `osmd-cursor.ts` and
-`shell-bootstrap.ts` are zero `any` references. Across
-`packages/web/src/shell/shell-*.ts` the count is 235 (down from 331 — ~29%
-reduction). The remaining `any`s are mostly factory result pass-throughs
-(`Tone: any`, `osmdAdapter: any`, `audioScheduler: any`) and single-property
-casts. The whole-object `} as any);` casts at createXxx() call sites are gone
-(2026-12-06; `dom-wiring.test.ts` keeps it at zero).
+**Type-narrowing status (2026-12-06)**: `packages/web/src/shell/shell-*.ts`
+contains no `as any` and no `as never` (`dom-wiring.test.ts` keeps it at zero):
+a cast in the composition layer hides a mismatch between two modules, so fix the
+declaration on one side instead. What remains loose is `any` in declared types,
+mostly factory result pass-throughs (`Tone: any`, `osmdAdapter: any`,
+`audioScheduler: any`).
 
 ```text
 piano-visualizer/

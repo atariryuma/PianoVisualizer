@@ -253,7 +253,7 @@ export function boot(): void {
     spawnStream,
     ripples,
     Ripple,
-    getBgStars: _vp.getBgStars as never,
+    getBgStars: _vp.getBgStars,
     getScreen: _vp.getScreen,
   });
 
@@ -554,7 +554,7 @@ export function boot(): void {
     isMidiActive: () => _midi.isMidiActive(),
     // 測定時の出力経路を記録するため（イヤホン交換後の「測り直して」検出）。
     getAudioRoute: () => _settings?.getAudioRoute?.(),
-    getTone: () => Tone as never,
+    getTone: () => Tone,
     ensureInstruments: () => _practice.ensureToneInstruments(),
     getMetronome: () => _practice.getToneInstruments().metronome,
     t,
@@ -760,7 +760,7 @@ export function boot(): void {
   function recordPracticeMinutesImpl(): number {
     try {
       const prog = (practice.progress ?? loadPracticeProgress()) as PianoCore.PracticeProgress;
-      practice.progress = prog as never;
+      practice.progress = prog;
       const added = PianoCore.recordPracticeMinutes(
         prog,
         PianoCore.formatDateKey(new Date()),

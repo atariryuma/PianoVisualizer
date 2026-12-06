@@ -42,7 +42,8 @@ import type { ScoreTiming, MeasureTimingResult, MeasureGridEntry } from '@piano/
  *  Same fields the legacy `OsmdLikeNote` JSDoc typedef declares. */
 export interface OsmdLikeNote {
   midi: number;
-  hand: string;
+  /** 'B' = a backing-part note (never practised; see note-extractor). */
+  hand: 'L' | 'R' | 'B';
   timeSec: number;
   durSec: number;
   measureIdx: number;

@@ -82,13 +82,17 @@ export function createShellOsmd(deps: ShellOsmdDeps): ShellOsmd {
     return plan.practiceInstrumentIdx ?? 0;
   };
 
-  const _playbackOrder = PlaybackOrder.createPlaybackOrder({
+  // Named type arguments: left to inference they collapse to `unknown`, which
+  // is what three casts here (and one at the score loader) used to paper over.
+  const _playbackOrder = PlaybackOrder.createPlaybackOrder<
+    ScoreLoader.OsmdLikeNote,
+    ScoreLoader.OsmdLikeNote,
+    number[]
+  >({
     fns: {
       parsePlaybackOrderFromXml: PianoCore.parsePlaybackOrderFromXml,
-      // PianoCore's signature is generically narrower than PlaybackOrder's
-      // expected `unknown[]`; cast at the boundary.
-      expandNotesByPlaybackOrder: PianoCore.expandNotesByPlaybackOrder as never,
-      expandedMeasureStartSec: PianoCore.expandedMeasureStartSec as never,
+      expandNotesByPlaybackOrder: PianoCore.expandNotesByPlaybackOrder,
+      expandedMeasureStartSec: PianoCore.expandedMeasureStartSec,
     },
     fetch: (...args: Parameters<typeof fetch>) => fetch(...args),
   });
@@ -97,32 +101,7 @@ export function createShellOsmd(deps: ShellOsmdDeps): ShellOsmd {
       forSong || deps.getCurrentSong(),
       partIndex ?? getPracticePartIndex()
     );
-  const expandNotesByPlaybackOrder = (
-    baseNotes: any,
-    order: any,
-    measures: any,
-    sourceMeasureStartSec?: number[],
-    sourceMeasureDurSec?: number[]
-  ) =>
-    _playbackOrder.expandNotesByPlaybackOrder(
-      baseNotes,
-      order,
-      measures,
-      sourceMeasureStartSec,
-      sourceMeasureDurSec
-    );
-  const expandedMeasureStartSec = (
-    order: any,
-    measures: any,
-    sourceMeasureStartSec?: number[],
-    sourceMeasureDurSec?: number[]
-  ) =>
-    _playbackOrder.expandedMeasureStartSec(
-      order,
-      measures,
-      sourceMeasureStartSec,
-      sourceMeasureDurSec
-    );
+  const { expandNotesByPlaybackOrder, expandedMeasureStartSec } = _playbackOrder;
 
   // @piano/core/library/diag-load. The shim threads the shell remoteLog.
   const dumpLoadDiagnostics = (p: any) => PianoCore.dumpLoadDiagnostics(p, deps.remoteLog);
@@ -136,10 +115,8 @@ export function createShellOsmd(deps: ShellOsmdDeps): ShellOsmd {
     extractNotesFromOsmd,
     getPracticePartIndex,
     fetchPlaybackOrder: fetchPlaybackOrder,
-    // The playback-order module returns `unknown[]`; typing it through to the
-    // section note is its own pass.
-    expandNotesByPlaybackOrder: expandNotesByPlaybackOrder as any,
-    expandedMeasureStartSec: expandedMeasureStartSec,
+    expandNotesByPlaybackOrder,
+    expandedMeasureStartSec,
     buildSectionsFromDefs: deps.buildSectionsFromDefs,
     dumpLoadDiagnostics,
     remoteLogEnabled: deps.remoteLogEnabled,

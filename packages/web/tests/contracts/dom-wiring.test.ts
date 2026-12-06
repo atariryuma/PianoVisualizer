@@ -24,7 +24,7 @@
 // preferred shape.
 
 import { describe, it, expect } from 'vitest';
-import { listSrc, readSrc, readPkg, balancedBody } from '../support/source';
+import { listSrc, readSrc, readPkg, balancedBody, stripBlockComments } from '../support/source';
 
 // Bare file names (`shell-ui.ts`), whatever folder each lives in.
 const sourceFiles = listSrc()
@@ -188,6 +188,19 @@ describe('DOM wiring audit', () => {
     // that would have thrown on a refused 2D context. Narrow one property if
     // you must (`x: y as Z`); never the object.
     const offenders = sourceFiles.filter((f) => /\}\s*as any\s*\)/.test(readSrc(f)));
+    expect(offenders).toEqual([]);
+  });
+
+  it('the shell casts nothing to any or never', () => {
+    // The composition layer is where every module's contract meets its caller,
+    // so a cast here hides a mismatch between two modules. The last ones went
+    // on 2026-12-06 (the playback-order wrapper, left to inference, had typed
+    // its notes `unknown`). Fix the declaration on one side instead.
+    const offenders = shellFiles.filter((f) =>
+      stripBlockComments(readSrc(f))
+        .split('\n')
+        .some((line) => !line.trim().startsWith('//') && /\bas (any|never)\b/.test(line))
+    );
     expect(offenders).toEqual([]);
   });
 

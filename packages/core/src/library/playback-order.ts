@@ -54,7 +54,9 @@ export interface MeasureMarkers {
  *  subtyping. */
 export interface PlaybackOrderNote {
   midi: number;
-  hand: 'L' | 'R';
+  /** 'B' is a backing-part note (a voice line over the piano): it is expanded
+   *  on the same playback order as the practice part, but never practised. */
+  hand: 'L' | 'R' | 'B';
   /** Onset in seconds at the score's authored tempo, relative to score start. */
   timeSec: number;
   /** Duration in seconds at the authored tempo. */

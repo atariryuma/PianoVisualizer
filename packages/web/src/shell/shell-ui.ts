@@ -703,9 +703,8 @@ export function createShellUi(deps: ShellUiDeps): ShellUi {
       // defaults to guided.
       const song = deps.getCurrentSong() as { id?: string } | null;
       if (!song?.id) return undefined;
-      const progress =
-        (deps.practice as { progress?: unknown }).progress ?? deps.loadPracticeProgress();
-      const sp = PianoCore.getSongProgress(progress as never, song.id) as {
+      const progress = deps.practice.progress ?? deps.loadPracticeProgress();
+      const sp = PianoCore.getSongProgress(progress, song.id) as {
         lastSettings?: {
           mode?: string;
           tempoPct?: number;
