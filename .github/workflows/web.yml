@@ -74,7 +74,7 @@ jobs:
       id-token: write
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deploy3.outputs.page_url || steps.deploy2.outputs.page_url || steps.deploy1.outputs.page_url }}
     steps:
       - name: Download web-dist artifact
         uses: actions/download-artifact@v4
@@ -90,6 +90,34 @@ jobs:
         with:
           path: _site
 
-      - name: Deploy to GitHub Pages
-        id: deployment
+      # The deploy step fails now and then for reasons on GitHub's side
+      # ("Deployment failed, try again later", "Fetching artifact metadata
+      # failed"): four times by 2026-12-06, each fixed by running it again.
+      # Re-running the whole job by hand also needed the github-pages artifact
+      # deleted first, or the second upload made two artifacts of that name.
+      # So the step is retried here, inside the job, against the one artifact
+      # uploaded above: up to three attempts, 30 s and then 90 s apart. Only the
+      # last attempt may fail the job.
+      - name: Deploy to GitHub Pages (attempt 1)
+        id: deploy1
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+
+      - name: Wait before attempt 2
+        if: steps.deploy1.outcome == 'failure'
+        run: sleep 30
+
+      - name: Deploy to GitHub Pages (attempt 2)
+        id: deploy2
+        if: steps.deploy1.outcome == 'failure'
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+
+      - name: Wait before attempt 3
+        if: steps.deploy2.outcome == 'failure'
+        run: sleep 90
+
+      - name: Deploy to GitHub Pages (attempt 3)
+        id: deploy3
+        if: steps.deploy2.outcome == 'failure'
         uses: actions/deploy-pages@v4
