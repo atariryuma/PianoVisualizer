@@ -1,5 +1,6 @@
 // Cloud sync engine: keeps progress + device-independent prefs in the player's
-// OWN cloud (iCloud / Google Drive). We run no server and hold no account.
+// OWN cloud (iCloud / Google Drive). We store nothing and hold no account; the
+// one server we run (the web sign-in relay) never sees this data.
 //
 // Opt-in, and nothing here touches the network until the player connects a
 // provider: with no provider stored, every entry point returns immediately.
