@@ -74,6 +74,10 @@ export interface ResultSnapshot {
    *  DOM at scoring time) so a langchange re-render restores them. */
   accPct?: number;
   bestCombo?: number;
+  /** Wrong MIDI presses in the attempt (rhythm only; mic input never counts
+   *  one). Each breaks the combo without being a MISS, so FULL COMBO needs
+   *  this to be 0 as well as no miss. */
+  extraPresses?: number;
   /** Accuracy this section had BEFORE the attempt — drives the NEW RECORD chip. */
   priorBestPct?: number;
   /** Strictness setting + input path in force for the run. Reported on the

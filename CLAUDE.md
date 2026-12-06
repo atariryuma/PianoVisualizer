@@ -458,7 +458,8 @@ Details, research basis and DOM ids:
 - Rhythm-game conventions already in place: resume rewinds about 2 beats (guided
   exempt), ↻ quick restart, note speed changes lookahead only, a wrong MIDI
   press breaks the combo and counts as an extra press without lowering the
-  score, per-song option memory, loop laps with a shortened count-in.
+  score, (so FULL COMBO needs no miss AND no extra press; ALL PERFECT is about
+  the notes only), per-song option memory, loop laps with a shortened count-in.
 - Result card: judgement breakdown with spread and lean (says nothing below the
   sample floor), one strength + one next step (`pickSectionFocus`; a clean ★3
   gets none), an optional self-assessment that is **never stored**, and a growth
