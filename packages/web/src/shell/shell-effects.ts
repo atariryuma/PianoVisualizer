@@ -67,7 +67,7 @@ export function createShellEffects(deps: ShellEffectsDeps): ShellEffects {
       get enabled() {
         return deps.getPractice()?.enabled ?? false;
       },
-    } as any,
+    },
     particles,
     ripples,
     perfTier: deps.perfTier,

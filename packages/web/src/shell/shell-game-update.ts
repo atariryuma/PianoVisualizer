@@ -161,7 +161,7 @@ export function createShellGameUpdate(deps: ShellGameUpdateDeps): ShellGameUpdat
     dom: { sessionStatus: dom.sessionStatus },
     t,
     triggerEffect: deps.triggerEffect,
-  } as any;
+  };
   const updateSessionConfidence = (timeMs: number, isPianoDetected: boolean) =>
     SessionConfidenceUi.updateSessionConfidence(timeMs, isPianoDetected, _sessionConfidenceDeps);
 
@@ -182,7 +182,7 @@ export function createShellGameUpdate(deps: ShellGameUpdateDeps): ShellGameUpdat
       'questLabel',
       'questDots',
       'questDisplay'
-    ) as any,
+    ),
     t,
     spawnBurst: deps.spawnBurst,
     effectGoldenBurst: deps.effectGoldenBurst,
@@ -237,7 +237,7 @@ export function createShellGameUpdate(deps: ShellGameUpdateDeps): ShellGameUpdat
     },
     getGainNode: deps.audio.getGainNode,
     getAudioCtx: deps.audio.getAudioCtx,
-  } as any;
+  };
   const updateAGC = (timeMs: number, postGainRms: number) =>
     AgcController.updateAGC(timeMs, postGainRms, _agcDeps);
 
@@ -281,7 +281,7 @@ export function createShellGameUpdate(deps: ShellGameUpdateDeps): ShellGameUpdat
       classifyStageTransition: PianoCore.classifyStageTransition,
       pitchHzToSemitones: PianoCore.pitchHzToSemitones,
       applyFlowEvent: PianoCore.applyFlowEvent,
-    } as any,
+    },
     updateMultiFeatureOnset,
     updateSessionConfidence,
     updateQualityScores,

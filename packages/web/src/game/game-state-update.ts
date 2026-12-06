@@ -112,12 +112,13 @@ export interface GameStateTuning {
 /** Pure reducers from @piano/core. */
 export interface GameStateCore {
   applyOnsetToHistory(state: unknown, timeMs: number, rms: number, opts: unknown): void;
-  applyOnsetPitch(state: unknown, semitones: number, opts: unknown): void;
+  applyOnsetPitch(state: unknown, semitones: number | null, opts: unknown): void;
   applyActivePlay(state: unknown, opts: unknown): void;
   decayStability(state: unknown, dtSec: number, opts: unknown): void;
-  stageForFlow(flow: number, stages: readonly unknown[]): number;
-  classifyStageTransition(prev: number, next: number): 'up' | 'down' | 'same';
-  pitchHzToSemitones(hz: number): number;
+  stageForFlow(flow: number, stages: readonly GameStateStageDef[]): number;
+  classifyStageTransition(prev: number, next: number): 'up' | 'down' | 'none';
+  /** null for a pitch that is not a positive finite frequency. */
+  pitchHzToSemitones(hz: number): number | null;
   /** The one flow / combo reducer (PianoCore.applyFlowEvent). */
   applyFlowEvent(state: unknown, event: FlowEvent, opts: FlowMeterOptions): void;
 }

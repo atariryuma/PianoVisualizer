@@ -106,15 +106,6 @@ export function createShellSettings(deps: ShellSettingsDeps): ShellSettings {
       resetBtn: DOM.settingsResetBtn,
       inputStatus: DOM.settingsInputStatus,
       debugToggle: DOM.settingsDebugToggle,
-      // The DOM bag is deliberately element-subtype-agnostic (everything is
-      // HTMLElement), so the handful of controls the panel needs as inputs are
-      // narrowed here — the one thing the removed `as any` was legitimately
-      // covering.
-      audioOffsetSlider: DOM.audioOffsetSlider as HTMLInputElement,
-      volGhostSlider: DOM.volGhostSlider as HTMLInputElement,
-      volBackingSlider: DOM.volBackingSlider as HTMLInputElement,
-      volMetronomeSlider: DOM.volMetronomeSlider as HTMLInputElement,
-      backupImportFile: DOM.backupImportFile as HTMLInputElement,
     },
     prefs: deps.prefs,
     practice: deps.practice,

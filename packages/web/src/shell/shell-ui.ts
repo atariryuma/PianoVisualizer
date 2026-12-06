@@ -152,7 +152,7 @@ export function createShellUi(deps: ShellUiDeps): ShellUi {
 
   // ── Intro-hint UI + hit feedback chip ──
   const _introHintUi = IntroHintUi.createIntroHintUi({
-    dom: DomBag.pickDom(dom, 'introHint', 'startScreen', 'hud', 'micMeter') as any,
+    dom: DomBag.pickDom(dom, 'introHint', 'startScreen', 'hud', 'micMeter'),
     state: deps.state,
     midiInput: deps.midiInput,
     isMidiActive: deps.isMidiActive,
@@ -505,7 +505,7 @@ export function createShellUi(deps: ShellUiDeps): ShellUi {
       'resTryPlay',
       'resRetrySlow',
       'resTempoShift'
-    ) as any,
+    ),
     practice: deps.practice,
     getCurrentSong: deps.getCurrentSong,
     songProg: deps.songProg,
@@ -635,7 +635,7 @@ export function createShellUi(deps: ShellUiDeps): ShellUi {
       'songPreflightText',
       'songPreflightApply',
       'songStart'
-    ) as any,
+    ),
     practice: deps.practice,
     getCurrentSong: deps.getCurrentSong,
     songProg: deps.songProg,
@@ -654,7 +654,7 @@ export function createShellUi(deps: ShellUiDeps): ShellUi {
       'loopToggle',
       'fullSongToggle',
       'songBack'
-    ) as any,
+    ),
     practice: deps.practice,
     renderSongPanel,
     // Thunked so the placeholder-then-reassigned `returnToTitle` reads its
@@ -689,7 +689,7 @@ export function createShellUi(deps: ShellUiDeps): ShellUi {
       'startScreen',
       'songPanel',
       'questDisplay'
-    ) as any,
+    ),
     getCurrentSong: deps.getCurrentSong,
     setCurrentSong: deps.setCurrentSong,
     getOsmd: deps.getOsmd,
@@ -774,7 +774,7 @@ export function createShellUi(deps: ShellUiDeps): ShellUi {
       resTryPlay: deps.byId('resTryPlay'),
       resRetrySlow: deps.byId('resRetrySlow'),
       resTempoShift: deps.byId('resTempoShift'),
-    } as any,
+    },
     practice: deps.practice,
     state: deps.state,
     midiState: deps.midiState,

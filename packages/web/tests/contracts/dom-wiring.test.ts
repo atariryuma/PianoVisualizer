@@ -186,4 +186,29 @@ describe('DOM wiring audit', () => {
     const offenders = sourceFiles.filter((f) => /\}\s*as any\s*\)/.test(readSrc(f)));
     expect(offenders).toEqual([]);
   });
+
+  it('every element type the DOM bag declares matches the tag in index.html', () => {
+    // `createDomBag` holds the one cast (getElementById cannot know the tag),
+    // so this is what makes `DOM.volGhostSlider.value` true and not hopeful.
+    const bag = readSrc('dom-bag.ts');
+    const html = readPkg('index.html');
+    const iface = bag.match(/export interface DomBag \{([\s\S]*?)\n\}/);
+    expect(iface).not.toBeNull();
+    const declared = [
+      ...(iface as RegExpMatchArray)[1].matchAll(/^ {2}(\w+): (HTML\w*Element);$/gm),
+    ];
+    expect(declared.length).toBeGreaterThan(150);
+    const typeForTag: Record<string, string> = {
+      button: 'HTMLButtonElement',
+      input: 'HTMLInputElement',
+      canvas: 'HTMLCanvasElement',
+    };
+    const wrong: string[] = [];
+    for (const [, id, type] of declared) {
+      const tag = html.match(new RegExp(`<(\\w+)\\b[^>]*?\\bid="${id}"`))?.[1];
+      const expected = (tag && typeForTag[tag]) || 'HTMLElement';
+      if (type !== expected) wrong.push(`${id}: declared ${type}, <${tag}> is ${expected}`);
+    }
+    expect(wrong).toEqual([]);
+  });
 });

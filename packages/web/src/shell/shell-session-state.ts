@@ -71,7 +71,7 @@ export function createShellSessionState(deps: ShellSessionStateDeps): ShellSessi
       'sumQuestList',
       'sumBest',
       'radarChart'
-    ) as any,
+    ),
     state: deps.state,
     config: deps.config,
     loadJSON: deps.loadJSON,
@@ -112,7 +112,7 @@ export function createShellSessionState(deps: ShellSessionStateDeps): ShellSessi
       'flowFill',
       'sessionStatus',
       'playTime'
-    ) as any,
+    ),
     sessionRingCap: deps.sessionRingCap,
     invalidateFlowCache: deps.invalidateFlowCache,
     resetMidiDispatch: deps.resetMidiDispatch,

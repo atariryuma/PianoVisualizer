@@ -134,7 +134,7 @@ export function createShellAudio(deps: ShellAudioDeps): ShellAudio {
       get enabled() {
         return deps.getMidiInputEnabled();
       },
-    } as any,
+    },
     isMidiActive: deps.isMidiActive,
     getInputSourcePref: deps.getInputSourcePref,
     isOwnWebMidiPolyfill: isNativeMidiPolyfillInstalled,

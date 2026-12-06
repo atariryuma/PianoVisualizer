@@ -19,9 +19,9 @@
  *  again ad-hoc — the type narrows nicely once the field is added. */
 export interface DomBag {
   // Canvas / boot
-  canvas: HTMLElement;
+  canvas: HTMLCanvasElement;
   startScreen: HTMLElement;
-  startBtn: HTMLElement;
+  startBtn: HTMLButtonElement;
   themeBar: HTMLElement;
   hud: HTMLElement;
 
@@ -42,7 +42,7 @@ export interface DomBag {
   toastTitle: HTMLElement;
   toastSub: HTMLElement;
 
-  homeBtn: HTMLElement;
+  homeBtn: HTMLButtonElement;
 
   // Session summary modal
   sessionSummary: HTMLElement;
@@ -50,10 +50,10 @@ export interface DomBag {
   sumQuestList: HTMLElement;
   sumStage: HTMLElement;
   sumTime: HTMLElement;
-  radarChart: HTMLElement;
+  radarChart: HTMLCanvasElement;
   sumBest: HTMLElement;
-  sumClose: HTMLElement;
-  sumHome: HTMLElement;
+  sumClose: HTMLButtonElement;
+  sumHome: HTMLButtonElement;
   playTime: HTMLElement;
 
   // Practice mode (song panel + lane)
@@ -74,22 +74,22 @@ export interface DomBag {
   loopToggle: HTMLElement;
   loopRow: HTMLElement;
   modeHint: HTMLElement;
-  songBack: HTMLElement;
+  songBack: HTMLButtonElement;
   songPreflightHint: HTMLElement;
   songTargetHint: HTMLElement;
   songPreflightText: HTMLElement;
-  songPreflightApply: HTMLElement;
-  songStart: HTMLElement;
+  songPreflightApply: HTMLButtonElement;
+  songStart: HTMLButtonElement;
   practiceHud: HTMLElement;
   practiceTopBar: HTMLElement;
   ptbSection: HTMLElement;
   ptbTempo: HTMLElement;
   ptbProgress: HTMLElement;
   ptbProgressFill: HTMLElement;
-  ptbToggleOsmd: HTMLElement;
-  ptbPause: HTMLElement;
-  ptbRestart: HTMLElement;
-  ptbQuit: HTMLElement;
+  ptbToggleOsmd: HTMLButtonElement;
+  ptbPause: HTMLButtonElement;
+  ptbRestart: HTMLButtonElement;
+  ptbQuit: HTMLButtonElement;
   ptbInput: HTMLElement;
   osmdContainer: HTMLElement;
   sectionBanner: HTMLElement;
@@ -109,7 +109,7 @@ export interface DomBag {
   /** Per-note judgement breakdown block + its parts (result-card.renderJudge). */
   resBadges: HTMLElement;
   resDetails: HTMLElement;
-  resDetailsToggle: HTMLElement;
+  resDetailsToggle: HTMLButtonElement;
   resJudge: HTMLElement;
   resJudgeTitle: HTMLElement;
   resJudgeBar: HTMLElement;
@@ -125,21 +125,21 @@ export interface DomBag {
   resFocus: HTMLElement;
   resUnlock: HTMLElement;
   resSelfAssess: HTMLElement;
-  resFeelTricky: HTMLElement;
-  resFeelOk: HTMLElement;
-  resFeelGreat: HTMLElement;
+  resFeelTricky: HTMLButtonElement;
+  resFeelOk: HTMLButtonElement;
+  resFeelGreat: HTMLButtonElement;
   resFeelResult: HTMLElement;
-  resQuit: HTMLElement;
-  resRetry: HTMLElement;
-  resRetrySlow: HTMLElement;
-  resTempoShift: HTMLElement;
-  resStretch: HTMLElement;
-  resNext: HTMLElement;
-  resTryPlay: HTMLElement;
+  resQuit: HTMLButtonElement;
+  resRetry: HTMLButtonElement;
+  resRetrySlow: HTMLButtonElement;
+  resTempoShift: HTMLButtonElement;
+  resStretch: HTMLButtonElement;
+  resNext: HTMLButtonElement;
+  resTryPlay: HTMLButtonElement;
   resNoScoreFacts: HTMLElement;
-  resHome: HTMLElement;
+  resHome: HTMLButtonElement;
   resHistoryWrap: HTMLElement;
-  resHistoryChart: HTMLElement;
+  resHistoryChart: HTMLCanvasElement;
 
   // Intro hint + mic + MIDI badge
   introHint: HTMLElement;
@@ -148,23 +148,23 @@ export interface DomBag {
   midiBadge: HTMLElement;
 
   // Practice journal (0.14 — completion visualization)
-  journalBtn: HTMLElement;
+  journalBtn: HTMLButtonElement;
   journalModal: HTMLElement;
-  journalCloseBtn: HTMLElement;
+  journalCloseBtn: HTMLButtonElement;
   journalPianistCard: HTMLElement;
   journalWeeklyMeter: HTMLElement;
   pianistEditModal: HTMLElement;
-  pianistEditCloseBtn: HTMLElement;
+  pianistEditCloseBtn: HTMLButtonElement;
   pianistAvatarGrid: HTMLElement;
-  pianistNameInput: HTMLElement;
-  pianistCommitInput: HTMLElement;
-  pianistEditCancelBtn: HTMLElement;
-  pianistEditSaveBtn: HTMLElement;
+  pianistNameInput: HTMLInputElement;
+  pianistCommitInput: HTMLInputElement;
+  pianistEditCancelBtn: HTMLButtonElement;
+  pianistEditSaveBtn: HTMLButtonElement;
   startScreenPianistBadge: HTMLElement;
   firstRunWelcome: HTMLElement;
   practiceRecap: HTMLElement;
   titleContinue: HTMLElement;
-  titleCloudChip: HTMLElement;
+  titleCloudChip: HTMLButtonElement;
   saveWarning: HTMLElement;
   journalLibraryRollup: HTMLElement;
   journalRepertoireList: HTMLElement;
@@ -176,52 +176,52 @@ export interface DomBag {
   sectionBannerHint: HTMLElement;
 
   // Settings panel
-  settingsBtn: HTMLElement;
+  settingsBtn: HTMLButtonElement;
   settingsPanel: HTMLElement;
-  settingsCloseBtn: HTMLElement;
-  audioOffsetSlider: HTMLElement;
+  settingsCloseBtn: HTMLButtonElement;
+  audioOffsetSlider: HTMLInputElement;
   audioOffsetVal: HTMLElement;
   audioOffsetAuto: HTMLElement;
   audioLatencyInfo: HTMLElement;
-  calibrateBtn: HTMLElement;
+  calibrateBtn: HTMLButtonElement;
   calibrateStatus: HTMLElement;
-  audioOffsetReset: HTMLElement;
-  settingsRescanBtn: HTMLElement;
-  settingsBleBtn: HTMLElement;
-  settingsResetBtn: HTMLElement;
+  audioOffsetReset: HTMLButtonElement;
+  settingsRescanBtn: HTMLButtonElement;
+  settingsBleBtn: HTMLButtonElement;
+  settingsResetBtn: HTMLButtonElement;
   settingsInputStatus: HTMLElement;
   settingsDebugToggle: HTMLElement;
   // 0.15: note-name notation segment + practice-audio volume sliders.
-  noteNamingAuto: HTMLElement;
-  noteNamingAbc: HTMLElement;
-  noteNamingSolfege: HTMLElement;
+  noteNamingAuto: HTMLButtonElement;
+  noteNamingAbc: HTMLButtonElement;
+  noteNamingSolfege: HTMLButtonElement;
   // ノーツ落下速度セグメント（A3）。
   /** 入力ソース選択（おまかせ / 🎹 / 🎙️）。 */
-  inputSrcAuto: HTMLElement;
-  inputSrcMidi: HTMLElement;
-  inputSrcMic: HTMLElement;
-  judgeEasy: HTMLElement;
-  judgeNormal: HTMLElement;
-  judgeStrict: HTMLElement;
-  noteSpeedSlow: HTMLElement;
-  noteSpeedNormal: HTMLElement;
-  noteSpeedFast: HTMLElement;
-  volGhostSlider: HTMLElement;
+  inputSrcAuto: HTMLButtonElement;
+  inputSrcMidi: HTMLButtonElement;
+  inputSrcMic: HTMLButtonElement;
+  judgeEasy: HTMLButtonElement;
+  judgeNormal: HTMLButtonElement;
+  judgeStrict: HTMLButtonElement;
+  noteSpeedSlow: HTMLButtonElement;
+  noteSpeedNormal: HTMLButtonElement;
+  noteSpeedFast: HTMLButtonElement;
+  volGhostSlider: HTMLInputElement;
   volGhostVal: HTMLElement;
-  volBackingSlider: HTMLElement;
+  volBackingSlider: HTMLInputElement;
   volBackingVal: HTMLElement;
-  volMetronomeSlider: HTMLElement;
+  volMetronomeSlider: HTMLInputElement;
   volMetronomeVal: HTMLElement;
   // 0.15: progress backup / restore.
-  backupExportBtn: HTMLElement;
-  backupImportBtn: HTMLElement;
-  backupImportFile: HTMLElement;
+  backupExportBtn: HTMLButtonElement;
+  backupImportBtn: HTMLButtonElement;
+  backupImportFile: HTMLInputElement;
   backupStatus: HTMLElement;
   // Cloud sync.
-  cloudConnectBtn: HTMLElement;
-  cloudSyncNowBtn: HTMLElement;
-  cloudDisconnectBtn: HTMLElement;
-  cloudDeleteBtn: HTMLElement;
+  cloudConnectBtn: HTMLButtonElement;
+  cloudSyncNowBtn: HTMLButtonElement;
+  cloudDisconnectBtn: HTMLButtonElement;
+  cloudDeleteBtn: HTMLButtonElement;
   cloudStatus: HTMLElement;
 }
 
@@ -436,6 +436,8 @@ export function createDomBag(doc: Document = document): {
   bag: DomBag;
   missingIds: string[];
 } {
+  // The one cast: `getElementById` cannot know the tag. `dom-bag.test.ts`
+  // checks every declared element type against the tag in index.html.
   const bag: Partial<Record<keyof DomBag, HTMLElement>> = {};
   const missingIds: string[] = [];
   for (const id of DOM_BAG_IDS) {

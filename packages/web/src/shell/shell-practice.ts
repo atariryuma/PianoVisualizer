@@ -374,7 +374,7 @@ export function createShellPractice(deps: ShellPracticeDeps): ShellPractice {
       set lastChordTimeMs(v: number) {
         deps.getMidiState().lastChordTimeMs = v;
       },
-    } as any,
+    },
     countInMs: () => COUNT_IN_MS,
     // B2: ループ周回の短縮リードイン（残り2クリック）の計算用。
     countInClickMs: () => COUNT_IN_CLICK_MS,
@@ -399,7 +399,7 @@ export function createShellPractice(deps: ShellPracticeDeps): ShellPractice {
       ),
       // 進捗バー（B1）— 旧 DOM には無いので optional 直参照。
       ptbProgressFill: dom.ptbProgressFill,
-    } as any,
+    },
     loadCurrentScore: deps.loadCurrentScore,
     // sectionIdx を貫通させる — start 時は practice.sectionIdx がまだ
     // 旧セクションを指しているため、開始セクションの拍子/弱起アンカーを

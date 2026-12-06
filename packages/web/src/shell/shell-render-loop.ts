@@ -125,7 +125,7 @@ export function createShellRenderLoop(deps: ShellRenderLoopDeps): ShellRenderLoo
       'songPanel',
       'sessionSummary',
       'sectionResult'
-    ) as any,
+    ),
     drawBgStars: deps.drawBgStars,
     drawAurora: deps.drawAurora,
     drawGroundFlowers: deps.drawGroundFlowers,
