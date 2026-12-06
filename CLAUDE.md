@@ -797,9 +797,11 @@ not be tested.
   out lost their credit and the cloud's settings overwrote local changes.
 - **`connect()` asks for a reload only when settings changed.** Progress and
   songs apply live; reloading for them threw away a web player's fresh token.
-- **The title screen has a ☁️ chip, for connected players only.** On the web it
-  is the one-tap "sign in again" (`prompt: ''`, so Google skips the chooser). It
-  must stay a direct tap handler: the popup needs a user gesture.
+- **The title screen has a ☁️ chip, for connected players only**, in the
+  top-right corner left of ⚙: the icon alone while synced / syncing, spelled out
+  when it needs the player. On the web it is the one-tap "sign in again"
+  (`prompt: ''`, so Google skips the chooser). It must stay a direct tap
+  handler: the popup needs a user gesture.
 
 ## Native (Capacitor) plans
 

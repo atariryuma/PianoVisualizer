@@ -176,10 +176,22 @@
 }
 /* Cloud-sync state on the title screen (connected players only). Quiet by
    default; `.attention` = the sign-in ran out and nothing is syncing. */
+/* Sync state lives in the top-right corner, left of ⚙ (where its settings
+   are), not under "Continue": a status that usually needs no tap had the best
+   spot on the screen and pushed the shelf down. Row 1 of the corner stack.
+   Quiet states (synced / syncing) are the icon alone; a state that needs the
+   player (sign in again, retry, update) spells itself out. */
 .title-cloud-chip {
-  display: block;
-  margin: 0 auto var(--sp-4, 8px);
-  min-height: var(--tap-min, 44px);
+  position: fixed;
+  top: var(--stack-row1);
+  right: calc(max(16px, var(--safe-right)) + var(--tap-min) + 8px);
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: var(--tap-min, 44px);
+  min-width: var(--tap-min, 44px);
   padding: 0 14px;
   border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, 0.16);
@@ -187,8 +199,20 @@
   color: rgba(255, 255, 255, 0.62);
   font: inherit;
   font-size: 0.78rem;
+  white-space: nowrap;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
+}
+.title-cloud-chip.quiet {
+  padding: 0;
+}
+.title-cloud-chip.quiet .icon-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 .title-cloud-chip[hidden] {
   display: none;
@@ -296,6 +320,11 @@ body[data-layout='phone-portrait'] #startScreen h1 {
      (Hiragino Maru Gothic ≈0.6em advance + 0.12em tracking) so
      "Piano Visualizer" stays on ONE line down to 320pt phones. */
   font-size: clamp(1.5rem, 7.8vw, var(--fs-3xl));
+}
+/* On a portrait phone the title is as wide as the screen, so it ran under the
+   corner controls (⚙, and the sync chip beside it). It starts below that row. */
+body[data-layout='phone-portrait'] #startScreen {
+  padding-top: calc(var(--stack-row1) + var(--tap-min) + 8px);
 }
 body[data-layout='phone-portrait'] #startScreen p {
   font-size: var(--fs-base);

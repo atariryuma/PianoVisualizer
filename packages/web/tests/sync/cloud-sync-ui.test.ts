@@ -142,12 +142,14 @@ describe('createCloudSyncUi', () => {
     expect(dom.titleCloudChip.hidden).toBe(false);
     expect(dom.titleCloudChip.textContent).toContain('cloudChipSynced');
     expect(dom.titleCloudChip.classList.contains('attention')).toBe(false);
+    expect(dom.titleCloudChip.classList.contains('quiet')).toBe(true); // icon alone
   });
 
   it('turns the chip into a one-tap sign-in when the sign-in ran out', async () => {
     const { dom, sync } = setup({ state: 'needs-auth', providerId: 'google' });
     expect(dom.titleCloudChip.textContent).toContain('cloudChipSignIn');
     expect(dom.titleCloudChip.classList.contains('attention')).toBe(true);
+    expect(dom.titleCloudChip.classList.contains('quiet')).toBe(false); // says what it needs
     dom.titleCloudChip.click();
     await flush();
     expect(sync.connect).toHaveBeenCalledWith('google');
