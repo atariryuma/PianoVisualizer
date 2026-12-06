@@ -689,9 +689,9 @@ because a free team cannot sign that entitlement and it could not be tested.
   [`cloud-config.ts`](packages/web/src/sync/cloud-config.ts).** Use a Web
   application client in the iOS client's Cloud project so both can access the
   same app-data folder. See [`docs/GOOGLE-SYNC.md`](docs/GOOGLE-SYNC.md) for
-  setup and checks. Empty hides the option. While the OAuth app is in Testing,
-  only listed test users can sign in and sign-in expires after 7 days (shows as
-  "sign in again").
+  setup and checks. Empty hides the option. The OAuth app is In production
+  (2026-12-06), so sign-in does not expire after 7 days; a grant made while it
+  was in Testing still does, once, and shows as "sign in again".
 - **Added songs sync as an index + content-addressed blobs**
   ([`library-sync.ts`](packages/web/src/sync/library-sync.ts), merge in
   [`song-library-merge.ts`](packages/core/src/state/song-library-merge.ts)).
