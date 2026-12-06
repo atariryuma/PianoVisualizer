@@ -146,7 +146,7 @@ describe('T_STRINGS — schema sanity', () => {
     // tagline is a kid-facing entry — it has a real JP rendering and is unlikely
     // to migrate to the EN-only set.
     expect(T_STRINGS.tagline.en).toBe('Play the piano and watch the screen come alive');
-    expect(T_STRINGS.tagline.jp).toBe('ピアノを弾くと画面がきれいに光るよ');
+    expect(T_STRINGS.tagline.jp).toBe('ピアノを弾くと、画面が美しく光ります');
   });
 
   it('Fmt-suffixed keys actually contain at least one placeholder', () => {
