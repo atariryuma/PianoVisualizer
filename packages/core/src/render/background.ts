@@ -108,7 +108,7 @@ export interface DrawAuroraOptions {
   themeColors: readonly string[];
   /** Wall-clock time in ms — drives the band sway. */
   timeMs: number;
-  /** Repaint the bands 20 times a second and copy the picture in between
+  /** Repaint the bands 15 times a second and copy the picture in between
    *  (the reduced quality levels). */
   cached?: boolean;
 }
@@ -135,8 +135,9 @@ let _auroraScratchW = 0;
 let _auroraScratchH = 0;
 let _auroraPaintedAt = 0;
 let _auroraPaintedCols: readonly string[] | null = null;
-/** `cached` repaints the bands this often (20 times a second). */
-const AURORA_REPAINT_MS = 48;
+/** `cached` repaints the bands this often (15 times a second). At the top
+ *  stage a band's edge moves about 4 px in that time, at 15 % opacity. */
+const AURORA_REPAINT_MS = 64;
 
 /** The three bands, in screen coordinates, with whatever alpha `c` carries. */
 function paintAuroraBands(
@@ -189,7 +190,7 @@ function paintAuroraBands(
  * flow passes 40.
  *
  * With `cached` the bands are painted into an off-screen canvas of the SAME
- * pixel density at most 20 times a second, and that picture is copied to the
+ * pixel density at most 15 times a second, and that picture is copied to the
  * screen on every frame. Three gradient fills across the whole width were a
  * quarter of the frame at the top stage on a machine with no GPU, at every
  * quality level. Measured there (2026-12-06), per full-screen layer: a 1:1

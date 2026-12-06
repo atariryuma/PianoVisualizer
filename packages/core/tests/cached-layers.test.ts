@@ -2,7 +2,8 @@
 // no GPU. Measured there on 2026-12-06, per full-screen layer and frame: a 1:1
 // copy 0.8 ms, a gradient fill 4 to 5 ms, a small picture stretched with
 // smoothing 6 ms. These tests pin the two rules that came out of it: a cached
-// layer is repainted a few times a second and copied UNSCALED in between, and
+// layer is repainted a few times a second (and only when it changed) and
+// copied UNSCALED in between, and
 // a gradient is never built per held key per frame.
 
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
@@ -97,17 +98,35 @@ describe('drawCenterGlow, cached', () => {
     expect(a[8]).toBe(a[4]);
   });
 
-  it('repaints 20 times a second, not on every frame', async () => {
+  it('does not repaint while the halo keeps its size: strength is applied by the copy', async () => {
     const { drawCenterGlow } = await import('../src/render/center-glow');
     const main = makeCanvasStub();
     drawCenterGlow(main.ctx, glowOpts(1000));
-    drawCenterGlow(main.ctx, glowOpts(1016));
-    drawCenterGlow(main.ctx, glowOpts(1033));
+    // One second of frames at the same radius: one paint, 63 copies.
+    for (let t = 1016; t < 2000; t += 16) drawCenterGlow(main.ctx, glowOpts(t));
     expect(made[0].stub.countCalls('createRadialGradient')).toBe(1);
-    expect(main.countCalls('drawImage')).toBe(3);
-    drawCenterGlow(main.ctx, glowOpts(1050));
+    expect(main.countCalls('drawImage')).toBe(63);
+  });
+
+  it('repaints when the size has moved, at most 20 times a second', async () => {
+    const { drawCenterGlow } = await import('../src/render/center-glow');
+    const main = makeCanvasStub();
+    const grown = (t: number) => ({ ...glowOpts(t), smoothEnergy: 0.8 });
+    drawCenterGlow(main.ctx, glowOpts(1000));
+    drawCenterGlow(main.ctx, grown(1016));
+    drawCenterGlow(main.ctx, grown(1033));
+    expect(made[0].stub.countCalls('createRadialGradient')).toBe(1);
+    drawCenterGlow(main.ctx, grown(1050));
     expect(made[0].stub.countCalls('createRadialGradient')).toBe(2);
     expect(made).toHaveLength(1);
+  });
+
+  it('ignores a change of size too small to see', async () => {
+    const { drawCenterGlow } = await import('../src/render/center-glow');
+    const main = makeCanvasStub();
+    drawCenterGlow(main.ctx, glowOpts(1000));
+    drawCenterGlow(main.ctx, { ...glowOpts(1100), smoothEnergy: 0.51 });
+    expect(made[0].stub.countCalls('createRadialGradient')).toBe(1);
   });
 
   it('repaints at once when the theme changes', async () => {
@@ -144,15 +163,16 @@ describe('drawAurora, cached', () => {
     expect(made[0].width).toBe(800);
   });
 
-  it('repaints 20 times a second, not on every frame', async () => {
+  it('repaints 15 times a second, not on every frame', async () => {
     const { drawAurora } = await import('../src/render/background');
     const main = makeCanvasStub();
     drawAurora(main.ctx, auroraOpts(1000));
     drawAurora(main.ctx, auroraOpts(1016));
     drawAurora(main.ctx, auroraOpts(1033));
-    expect(made[0].stub.countCalls('fill')).toBe(3);
-    expect(main.countCalls('drawImage')).toBe(3);
     drawAurora(main.ctx, auroraOpts(1050));
+    expect(made[0].stub.countCalls('fill')).toBe(3);
+    expect(main.countCalls('drawImage')).toBe(4);
+    drawAurora(main.ctx, auroraOpts(1066));
     expect(made[0].stub.countCalls('fill')).toBe(6);
   });
 
@@ -171,17 +191,18 @@ describe('aurora and halo together', () => {
     const { drawAurora } = await import('../src/render/background');
     const { drawCenterGlow } = await import('../src/render/center-glow');
     const main = makeCanvasStub();
+    const grown = (t: number) => ({ ...glowOpts(t), smoothEnergy: 0.8 });
     // Frame 1 creates both pictures (a new picture is always painted).
     drawAurora(main.ctx, auroraOpts(1000));
     drawCenterGlow(main.ctx, glowOpts(1000));
     const [aurora, glow] = made;
-    // 48 ms later both are due: the aurora goes first, the halo waits a frame.
-    drawAurora(main.ctx, auroraOpts(1050));
-    drawCenterGlow(main.ctx, glowOpts(1050));
+    // Later both are due: the aurora goes first, the halo waits a frame.
+    drawAurora(main.ctx, auroraOpts(1070));
+    drawCenterGlow(main.ctx, grown(1070));
     expect(aurora.stub.countCalls('fill')).toBe(6);
     expect(glow.stub.countCalls('createRadialGradient')).toBe(1);
-    drawAurora(main.ctx, auroraOpts(1066));
-    drawCenterGlow(main.ctx, glowOpts(1066));
+    drawAurora(main.ctx, auroraOpts(1086));
+    drawCenterGlow(main.ctx, grown(1086));
     expect(aurora.stub.countCalls('fill')).toBe(6);
     expect(glow.stub.countCalls('createRadialGradient')).toBe(2);
   });
