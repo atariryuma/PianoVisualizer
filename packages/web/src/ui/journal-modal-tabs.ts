@@ -145,8 +145,8 @@ export function createJournalTabs(ctx: JournalTabsContext): JournalTabs {
         const best = document.createElement('div');
         best.className = 'jr-book-best';
         const parts: string[] = [];
-        if (sm.bestPct > 0) parts.push('🎯 ' + sm.bestPct + '%');
-        if (sm.bestCombo > 0) parts.push('🔥 ×' + sm.bestCombo);
+        if (sm.bestPct > 0) parts.push(sm.bestPct + '%');
+        if (sm.bestCombo > 0) parts.push('×' + sm.bestCombo + ' combo');
         best.textContent = deps.t('journalBestLabel') + ' ' + parts.join('  ');
         body.appendChild(best);
       }
@@ -259,7 +259,7 @@ export function createJournalTabs(ctx: JournalTabsContext): JournalTabs {
           RARITY_CLASS[stamp.rarity];
         const tipLine =
           earned && stamp.tipKey
-            ? '<div class="jr-stamp-tip">💡 ' + deps.t(stamp.tipKey) + '</div>'
+            ? '<div class="jr-stamp-tip">' + deps.t(stamp.tipKey) + '</div>'
             : '';
         tile.innerHTML =
           '<div class="jr-stamp-icon">' +

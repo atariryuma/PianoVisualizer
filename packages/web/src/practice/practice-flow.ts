@@ -31,6 +31,7 @@
 // stop/cancel/schedule races the first's incomplete cleanup.
 
 import type { Lang } from '@piano/core';
+import { setIconLabel } from '../ui/icons';
 
 /** Practice slice — the controls touch transport + completion + per-hold
  *  state when the user quits or retries mid-section. */
@@ -168,7 +169,7 @@ export function createPracticeFlow(deps: PracticeFlowDeps): PracticeFlow {
     const btn = deps.dom.ptbPause;
     if (!btn) return;
     const paused = !!deps.isPracticePaused?.();
-    btn.textContent = paused ? '▶' : '⏸';
+    setIconLabel(btn, paused ? 'play' : 'pause');
     const key = paused ? 'resumePractice' : 'pausePractice';
     btn.setAttribute('data-i18n-title', key);
     const label = deps.t ? deps.t(key) : key;

@@ -34,6 +34,7 @@ import * as SelectSong from '../practice/select-song';
 import * as PracticeFlow from '../practice/practice-flow';
 import * as BootSession from './boot-session';
 import * as DomBag from './dom-bag';
+import * as Icons from '../ui/icons';
 
 export interface ShellUiDeps {
   document: Document;
@@ -413,18 +414,18 @@ export function createShellUi(deps: ShellUiDeps): ShellUi {
     el.appendChild(head);
     const stats = document.createElement('div');
     stats.className = 'recap-stats';
-    const chip = (txt: string): HTMLElement => {
+    const chip = (icon: Icons.IconName, txt: string): HTMLElement => {
       const c = document.createElement('span');
       c.className = 'recap-chip';
-      c.textContent = txt;
+      Icons.setIconLabel(c, icon, txt);
       return c;
     };
     if (clearedSections > 0)
-      stats.appendChild(chip('✅ ' + t('recapClearedFmt', { n: clearedSections })));
-    if (starsThisSession > 0) stats.appendChild(chip('⭐ ' + starsThisSession));
-    if (todayMin >= 1) stats.appendChild(chip('⏱ ' + t('minutesValueFmt', { v: todayMin })));
+      stats.appendChild(chip('done', t('recapClearedFmt', { n: clearedSections })));
+    if (starsThisSession > 0) stats.appendChild(chip('star', String(starsThisSession)));
+    if (todayMin >= 1) stats.appendChild(chip('time', t('minutesValueFmt', { v: todayMin })));
     // Attempts always non-zero here — a floor so the card is never empty.
-    if (stats.childElementCount === 0) stats.appendChild(chip('🎹 ' + _recap.attempts));
+    if (stats.childElementCount === 0) stats.appendChild(chip('song', String(_recap.attempts)));
     el.appendChild(stats);
     el.hidden = false;
   }

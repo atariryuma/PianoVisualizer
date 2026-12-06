@@ -205,7 +205,7 @@ describe('createThemeControls — setLang', () => {
     controls.setLang('jp');
     expect(document.getElementById('langToggleBtn')!.textContent).toContain('日本語');
     controls.setLang('en');
-    expect(document.getElementById('langToggleBtn')!.textContent).toContain('EN');
+    expect(document.getElementById('langToggleBtn')!.textContent).toContain('English');
   });
 });
 

@@ -28,6 +28,7 @@ import {
   sectionTempoUnlocks,
 } from '@piano/core';
 import type { Lang, PracticeMode } from '@piano/core';
+import { iconHtml } from '../ui/icons';
 
 /** Per-song progress slice the renderer reads. */
 export interface SongPanelProgress {
@@ -229,7 +230,9 @@ export function createSongPanelRender(deps: SongPanelRenderDeps): SongPanelRende
           c === '<' ? '&lt;' : c === '>' ? '&gt;' : '&amp;'
         );
         row.innerHTML =
-          '<div class="section-icon">❌</div>' +
+          '<div class="section-icon">' +
+          iconHtml('warning') +
+          '</div>' +
           '<div style="font-size:.78rem;color:rgba(255,180,180,.95);line-height:1.35;">' +
           safe +
           '</div>' +
@@ -241,14 +244,20 @@ export function createSongPanelRender(deps: SongPanelRenderDeps): SongPanelRende
         // "no parts to play" message instead.
         row.style.opacity = '0.85';
         row.innerHTML =
-          '<div class="section-icon">🎼</div>' +
+          '<div class="section-icon">' +
+          iconHtml('song') +
+          '</div>' +
           '<div style="font-size:.78rem;color:rgba(255,220,180,.95);line-height:1.35;">' +
           deps.t('songNoSections') +
           '</div><div></div>';
       } else {
         row.style.opacity = '0.6';
         row.innerHTML =
-          '<div class="section-icon">⏳</div><div>' + deps.t('loadingScore') + '</div><div></div>';
+          '<div class="section-icon">' +
+          iconHtml('loading') +
+          '</div><div>' +
+          deps.t('loadingScore') +
+          '</div><div></div>';
       }
       deps.dom.sectionList.appendChild(row);
       return;
@@ -298,7 +307,7 @@ export function createSongPanelRender(deps: SongPanelRenderDeps): SongPanelRende
       // future user-song path lets the user supply a key.
       row.innerHTML =
         '<div class="section-icon">' +
-        (sec.isBoss ? '👑' : '🎵') +
+        (sec.isBoss ? '👑' : iconHtml('song')) +
         '</div>' +
         '<div>' +
         '<div style="font-weight:500;">' +
@@ -346,7 +355,7 @@ export function createSongPanelRender(deps: SongPanelRenderDeps): SongPanelRende
           });
       row.innerHTML =
         '<div class="section-icon">' +
-        (challenge.unlocked ? '👑' : '🔒') +
+        (challenge.unlocked ? '👑' : iconHtml('locked')) +
         '</div>' +
         '<div>' +
         '<div style="font-weight:600;">' +

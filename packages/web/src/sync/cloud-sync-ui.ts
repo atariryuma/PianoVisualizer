@@ -13,6 +13,7 @@
 
 import type { CloudSync, SyncStatus } from './cloud-sync';
 import { setButtonBusy } from '../ui/touch-feedback';
+import { setIconLabel } from '../ui/icons';
 
 export const DELETE_ARM_MS = 4000;
 
@@ -77,7 +78,7 @@ export function createCloudSyncUi(deps: CloudSyncUiDeps): CloudSyncUi {
     armed = false;
     if (armTimer) clearTimeout(armTimer);
     armTimer = null;
-    if (dom.cloudDeleteBtn) dom.cloudDeleteBtn.textContent = '🗑 ' + t('cloudDelete');
+    if (dom.cloudDeleteBtn) setIconLabel(dom.cloudDeleteBtn, 'delete', t('cloudDelete'));
   }
 
   function refresh(status: SyncStatus = sync.getStatus()): void {
@@ -90,7 +91,7 @@ export function createCloudSyncUi(deps: CloudSyncUiDeps): CloudSyncUi {
     if (dom.cloudConnectBtn) {
       dom.cloudConnectBtn.textContent = needsSignIn ? t('cloudReconnect') : t('cloudConnectGoogle');
     }
-    if (!armed && dom.cloudDeleteBtn) dom.cloudDeleteBtn.textContent = '🗑 ' + t('cloudDelete');
+    if (!armed && dom.cloudDeleteBtn) setIconLabel(dom.cloudDeleteBtn, 'delete', t('cloudDelete'));
     if (dom.titleCloudChip) {
       const chip = dom.titleCloudChip;
       chip.hidden = !connected;
@@ -104,7 +105,7 @@ export function createCloudSyncUi(deps: CloudSyncUiDeps): CloudSyncUi {
               : status.state === 'needs-update'
                 ? 'cloudChipUpdate'
                 : 'cloudChipRetry';
-      chip.textContent = (status.state === 'idle' ? '☁️✓ ' : '☁️ ') + t(key);
+      setIconLabel(chip, status.state === 'idle' ? 'cloudSynced' : 'cloud', t(key));
       chip.title = statusText(status);
       chip.classList.toggle('attention', needsSignIn);
     }
@@ -157,7 +158,7 @@ export function createCloudSyncUi(deps: CloudSyncUiDeps): CloudSyncUi {
   dom.cloudDeleteBtn?.addEventListener('click', () => {
     if (!armed) {
       armed = true;
-      if (dom.cloudDeleteBtn) dom.cloudDeleteBtn.textContent = '🗑 ' + t('cloudDeleteConfirm');
+      if (dom.cloudDeleteBtn) setIconLabel(dom.cloudDeleteBtn, 'delete', t('cloudDeleteConfirm'));
       armTimer = setTimeout(disarm, DELETE_ARM_MS);
       return;
     }

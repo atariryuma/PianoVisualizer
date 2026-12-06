@@ -322,18 +322,18 @@ export function createSettingsPanel(deps: SettingsPanelDeps): SettingsPanel {
     const portName = deps.midiInput.port?.name;
     if (status?.active === 'midi') {
       deps.dom.settingsInputStatus.textContent = status.midiAttached
-        ? '🎹 ' + (portName || deps.t('input'))
-        : '🎹 ' + deps.t('inputWaitingMidi');
+        ? portName || deps.t('input')
+        : deps.t('inputWaitingMidi');
     } else if (deps.midiInput.enabled && deps.midiInput.port?.name && !status) {
       // No classifier wired (older shell / partial test) — legacy behaviour.
-      deps.dom.settingsInputStatus.textContent = '🎹 ' + deps.midiInput.port.name;
+      deps.dom.settingsInputStatus.textContent = deps.midiInput.port.name;
     } else {
       const micLabel = deps.state.micSuspended ? deps.t('micStandby') : deps.t('micInput');
       // A connected-but-ignored keyboard is stated out loud: it is the one
       // state a player is guaranteed to read as a broken app otherwise.
       const idleNote =
         status?.midiIdle && portName ? ' ・ ' + deps.t('inputMidiIdleFmt', { v: portName }) : '';
-      deps.dom.settingsInputStatus.textContent = '🎙️ ' + micLabel + idleNote;
+      deps.dom.settingsInputStatus.textContent = micLabel + idleNote;
     }
     // BLE button — Web Bluetooth (Chrome / Edge desktop, Android Chrome),
     // or the native iOS OS pairing sheet (Capacitor build). Hide only when
@@ -644,7 +644,7 @@ export function createSettingsPanel(deps: SettingsPanelDeps): SettingsPanel {
     // いた — 成否のフィードバックが届く場所ごと消えていた）。試行中は
     // 入力ピルに「接続中…」を出し、成功したら自動で閉じる。失敗/
     // キャンセルはパネルに戻ってくるので、そのままリトライできる。
-    deps.dom.settingsInputStatus.textContent = '🔵 ' + deps.t('bleConnecting');
+    deps.dom.settingsInputStatus.textContent = deps.t('bleConnecting');
     void deps.connectBleMidi?.().finally(() => {
       refresh();
       if (deps.midiInput.enabled) close();

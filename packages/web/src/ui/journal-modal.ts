@@ -12,6 +12,7 @@ import type {
   JournalTab,
 } from './journal-modal-types';
 import { createJournalTabs, sealGlyph } from './journal-modal-tabs';
+import { iconHtml, setIconLabel } from './icons';
 
 // The types moved to journal-modal-types.ts; importers keep using this module.
 export type * from './journal-modal-types';
@@ -92,7 +93,9 @@ export function createJournalModal(deps: JournalModalDeps): JournalModal {
       const fmt = growth.axis === 'accuracy' ? 'rollupGrowthAccFmt' : 'rollupGrowthTimeFmt';
       growthRow =
         '<div class="rollup-row rollup-growth">' +
-        '<span class="rollup-icon">📈</span>' +
+        '<span class="rollup-icon">' +
+        iconHtml('growth') +
+        '</span>' +
         '<span class="rollup-label">' +
         deps.t('rollupGrowthLabel') +
         '</span>' +
@@ -109,7 +112,9 @@ export function createJournalModal(deps: JournalModalDeps): JournalModal {
     if (lib.songsGold > 0 || lib.songsPlatinum > 0) {
       medalsRow =
         '<div class="rollup-row">' +
-        '<span class="rollup-icon">🏆</span>' +
+        '<span class="rollup-icon">' +
+        iconHtml('best') +
+        '</span>' +
         '<span class="rollup-label">' +
         deps.t('rollupSealsLabel') +
         '</span>' +
@@ -128,7 +133,9 @@ export function createJournalModal(deps: JournalModalDeps): JournalModal {
         'capstone' + completion.milestone[0].toUpperCase() + completion.milestone.slice(1);
       capstoneRow =
         '<div class="rollup-row rollup-capstone">' +
-        '<span class="rollup-icon">✨</span>' +
+        '<span class="rollup-icon">' +
+        iconHtml('highlight') +
+        '</span>' +
         '<span class="rollup-label">' +
         deps.t('capstoneLabel') +
         '</span>' +
@@ -140,7 +147,9 @@ export function createJournalModal(deps: JournalModalDeps): JournalModal {
 
     deps.dom.journalLibraryRollup.innerHTML =
       '<div class="rollup-row">' +
-      '<span class="rollup-icon">⭐</span>' +
+      '<span class="rollup-icon">' +
+      iconHtml('star') +
+      '</span>' +
       '<span class="rollup-label">' +
       deps.t('rollupStarsLabel') +
       '</span>' +
@@ -152,7 +161,9 @@ export function createJournalModal(deps: JournalModalDeps): JournalModal {
       '%</span>' +
       '</div>' +
       '<div class="rollup-row">' +
-      '<span class="rollup-icon">🏅</span>' +
+      '<span class="rollup-icon">' +
+      iconHtml('stamp') +
+      '</span>' +
       '<span class="rollup-label">' +
       deps.t('rollupStampsLabel') +
       '</span>' +
@@ -161,7 +172,9 @@ export function createJournalModal(deps: JournalModalDeps): JournalModal {
       '</span>' +
       '</div>' +
       '<div class="rollup-row">' +
-      '<span class="rollup-icon">📅</span>' +
+      '<span class="rollup-icon">' +
+      iconHtml('calendar') +
+      '</span>' +
       '<span class="rollup-label">' +
       deps.t('rollupDaysLabel') +
       '</span>' +
@@ -228,7 +241,7 @@ export function createJournalModal(deps: JournalModalDeps): JournalModal {
 
     const edit = document.createElement('button');
     edit.className = 'pianist-card-edit';
-    edit.textContent = '✎';
+    setIconLabel(edit, 'edit');
     edit.title = deps.t('pianistEditTitle');
     edit.setAttribute('aria-label', deps.t('pianistEditTitle'));
     edit.addEventListener('click', openEditor);
@@ -297,13 +310,13 @@ export function createJournalModal(deps: JournalModalDeps): JournalModal {
     const stats = document.createElement('div');
     stats.className = 'lib-strip-stats';
     for (const [icon, key, vars] of [
-      ['⭐', 'libStripStarsFmt', { earned: lib.starsEarned, total: lib.starsPossible }],
-      ['🏅', 'libStripStampsFmt', { n: earnedStamps }],
-      ['📅', 'libStripDaysFmt', { n: progress.streakDays?.length ?? 0 }],
+      ['star', 'libStripStarsFmt', { earned: lib.starsEarned, total: lib.starsPossible }],
+      ['stamp', 'libStripStampsFmt', { n: earnedStamps }],
+      ['calendar', 'libStripDaysFmt', { n: progress.streakDays?.length ?? 0 }],
     ] as const) {
       const span = document.createElement('span');
       span.className = 'lib-strip-stat';
-      span.textContent = icon + ' ' + deps.t(key, vars);
+      setIconLabel(span, icon, deps.t(key, vars));
       stats.appendChild(span);
     }
     target.appendChild(stats);
@@ -415,12 +428,10 @@ export function createJournalModal(deps: JournalModalDeps): JournalModal {
     // which flashes the hint together with the section banner's 2.6s arc.
     // Painting `.show` here left the chip permanently mid-screen (it used to
     // stay from song-select until the next clear — the "stuck chip" bug).
-    target.textContent =
-      '⭐ ' +
-      deps.t('sectionBannerHintFmt', {
-        n: entry.starsToNext,
-        seal: deps.t(sealGlyph(entry.nextSeal).labelKey),
-      });
+    target.textContent = deps.t('sectionBannerHintFmt', {
+      n: entry.starsToNext,
+      seal: deps.t(sealGlyph(entry.nextSeal).labelKey),
+    });
     target.classList.remove('show');
   }
 

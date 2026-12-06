@@ -494,7 +494,7 @@ export function createStartPracticeSection(
     // practice.tempoPct (see buildFullSongNotes); the guided/rhythm
     // 1曲チャレンジ keeps the practice tempo ladder. Reflect that in
     // the HUD.
-    deps.dom.ptbTempo.textContent = '🥁 ' + (isFullSongListen ? 100 : deps.practice.tempoPct) + '%';
+    deps.dom.ptbTempo.textContent = (isFullSongListen ? 100 : deps.practice.tempoPct) + '%';
     // Exclude _filtered notes from the progress count (auto-skipped).
     deps.practice._sectionTargetCount = deps.practice.sectionNotes.reduce(
       (c, n) => c + (n._filtered ? 0 : 1),

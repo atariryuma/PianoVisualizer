@@ -17,6 +17,7 @@ import {
   type PracticeFlowMidiRef,
   type PracticeFlowStateRef,
 } from '../../src/practice/practice-flow';
+import { iconsIn } from '../support/icons';
 
 function makeDom(): PracticeFlowDom {
   document.body.innerHTML = `
@@ -175,7 +176,7 @@ describe('createPracticeFlow — ptbPause (⏸ 一時停止)', () => {
     createPracticeFlow(deps);
     deps.dom.ptbPause!.dispatchEvent(new Event('click'));
     expect(pausePractice).toHaveBeenCalledOnce();
-    expect(deps.dom.ptbPause!.textContent).toBe('▶');
+    expect(iconsIn(deps.dom.ptbPause!)).toEqual(['play']);
     expect(deps.dom.ptbPause!.getAttribute('title')).toBe('t:resumePractice');
     expect(deps.dom.ptbPause!.getAttribute('data-i18n-title')).toBe('resumePractice');
   });
@@ -186,7 +187,7 @@ describe('createPracticeFlow — ptbPause (⏸ 一時停止)', () => {
     createPracticeFlow(deps);
     deps.dom.ptbPause!.dispatchEvent(new Event('click'));
     expect(resumePractice).toHaveBeenCalledOnce();
-    expect(deps.dom.ptbPause!.textContent).toBe('⏸');
+    expect(iconsIn(deps.dom.ptbPause!)).toEqual(['pause']);
     expect(deps.dom.ptbPause!.getAttribute('data-i18n-title')).toBe('pausePractice');
   });
 
@@ -219,7 +220,7 @@ describe('createPracticeFlow — ptbPause (⏸ 一時停止)', () => {
     deps.practice.enabled = true;
     createPracticeFlow(deps);
     window.dispatchEvent(new Event('practicepausechange'));
-    expect(deps.dom.ptbPause!.textContent).toBe('▶');
+    expect(iconsIn(deps.dom.ptbPause!)).toEqual(['play']);
   });
 });
 

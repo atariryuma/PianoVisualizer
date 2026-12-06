@@ -381,7 +381,7 @@ describe('startPracticeSection — HUD writes', () => {
   it('writes "🥁 NN%" tempo from practice.tempoPct', async () => {
     const fx = makeFixture({ practice: { mode: 'guided', tempoPct: 75 } });
     await fx.start(0);
-    expect(fx.dom.ptbTempo.textContent).toBe('🥁 75%');
+    expect(fx.dom.ptbTempo.textContent).toBe('75%');
   });
 
   it('progress count excludes _filtered notes', async () => {
@@ -437,7 +437,7 @@ describe('startPracticeSection — full-song listen', () => {
       practice: { mode: 'listen', fullSongMode: true, tempoPct: 60 },
     });
     await fx.start(0);
-    expect(fx.dom.ptbTempo.textContent).toBe('🥁 100%');
+    expect(fx.dom.ptbTempo.textContent).toBe('100%');
   });
 
   it('shows section banner with song titleKey', async () => {
@@ -466,7 +466,7 @@ describe('startPracticeSection — full-song challenge (rhythm)', () => {
       practice: { mode: 'rhythm', fullSongMode: true, tempoPct: 60 },
     });
     await fx.start(0);
-    expect(fx.dom.ptbTempo.textContent).toBe('🥁 60%');
+    expect(fx.dom.ptbTempo.textContent).toBe('60%');
   });
 
   it('builds the backing timeline for the whole song (null sectionIdx)', async () => {

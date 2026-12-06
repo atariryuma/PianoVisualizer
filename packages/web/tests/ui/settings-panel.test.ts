@@ -101,7 +101,7 @@ describe('createSettingsPanel — open/close', () => {
     expect(deps.dom.settingsPanel.classList.contains('visible')).toBe(true);
     expect(deps.modalFocus.open).toHaveBeenCalledWith(deps.dom.settingsPanel);
     // refresh side effect: input status set
-    expect(deps.dom.settingsInputStatus.textContent).toContain('🎙️');
+    expect(deps.dom.settingsInputStatus.textContent).toContain('micInput');
   });
 
   it('close() removes visible class + calls modalFocus.close', () => {
@@ -156,7 +156,7 @@ describe('createSettingsPanel — refresh()', () => {
     });
     const panel = createSettingsPanel(deps);
     panel.refresh();
-    expect(deps.dom.settingsInputStatus.textContent).toBe('🎹 Roland GO:PIANO');
+    expect(deps.dom.settingsInputStatus.textContent).toBe('Roland GO:PIANO');
   });
 
   it('shows mic standby when MIDI is off and mic is suspended', () => {
@@ -165,14 +165,14 @@ describe('createSettingsPanel — refresh()', () => {
     });
     const panel = createSettingsPanel(deps);
     panel.refresh();
-    expect(deps.dom.settingsInputStatus.textContent).toBe('🎙️ micStandby');
+    expect(deps.dom.settingsInputStatus.textContent).toBe('micStandby');
   });
 
   it('shows mic active when MIDI off + mic not suspended', () => {
     const deps = makeDeps();
     const panel = createSettingsPanel(deps);
     panel.refresh();
-    expect(deps.dom.settingsInputStatus.textContent).toBe('🎙️ micInput');
+    expect(deps.dom.settingsInputStatus.textContent).toBe('micInput');
   });
 
   it('disables the reset button when state.running is false', () => {
@@ -475,7 +475,7 @@ describe('createSettingsPanel — input source', () => {
     });
     createSettingsPanel(deps).refresh();
     const text = deps.dom.settingsInputStatus.textContent ?? '';
-    expect(text).toContain('🎙️');
+    expect(text).toContain('micInput');
     expect(text).toContain('inputMidiIdleFmt');
     expect(text).toContain('GO:PIANO88');
   });

@@ -25,6 +25,7 @@
 // outer scope.
 
 import type { MidiHandlersMidiState as MidiInputRef } from './midi-handlers';
+import { createIcon, setIconLabel } from '../ui/icons';
 
 /** Subset of `midiInput` we read here. The shell's full MIDIInput
  *  shape adds `enabled`, `port?.name`, `platformBlocked` — declared
@@ -159,7 +160,7 @@ export function createMidiIndicator(deps: MidiIndicatorDeps): MidiIndicator {
     // switching back is instant); the app just stops claiming it.
     const usingMidi = (deps.getInputStatus?.()?.active ?? 'midi') === 'midi';
     if (usingMidi && deps.midiInput.enabled && deps.midiInput.port?.name) {
-      badge.textContent = '🎹 ' + deps.midiInput.port.name;
+      setIconLabel(badge, 'keyboard', deps.midiInput.port.name);
       badge.classList.add('visible');
     } else {
       badge.classList.remove('visible');
@@ -194,7 +195,7 @@ export function createMidiIndicator(deps: MidiIndicatorDeps): MidiIndicator {
     // section name on iPad. Mode + device name stay accessible via
     // title (long-press / hover) and aria-label (screen readers).
     if (deps.midiInput.enabled && (status?.active ?? 'midi') === 'midi') {
-      pill.textContent = '🎹';
+      setIconLabel(pill, 'keyboard');
       pill.classList.add('midi');
       pill.classList.remove('midi-waiting');
       pill.title = deps.t('tipMidiKeyboardFmt', {
@@ -218,13 +219,14 @@ export function createMidiIndicator(deps: MidiIndicatorDeps): MidiIndicator {
       // hot-detects mid-session keyboard plugs), but the indicator
       // collapses to 🎙️ so it stops shouting "MIDI" at a kid who's
       // already committed to a mic session.
-      pill.textContent = '🎹⏳';
+      setIconLabel(pill, 'keyboard');
+      pill.appendChild(createIcon('loading', pill.ownerDocument));
       pill.classList.remove('midi');
       pill.classList.add('midi-waiting');
       pill.title = deps.t('tipMidiWaiting') || 'Waiting for MIDI keyboard… tap to rescan';
       pill.setAttribute('aria-label', pill.title);
     } else {
-      pill.textContent = '🎙️';
+      setIconLabel(pill, 'mic');
       pill.classList.remove('midi');
       pill.classList.remove('midi-waiting');
       pill.title = deps.midiInput.platformBlocked

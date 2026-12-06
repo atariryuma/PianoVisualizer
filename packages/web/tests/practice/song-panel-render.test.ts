@@ -334,7 +334,7 @@ describe('createSongPanelRender — section list', () => {
   it('shows ⏳ loading when song is not loaded yet', () => {
     const deps = makeDeps({ getCurrentSong: () => makeSong({ _loaded: false }) });
     createSongPanelRender(deps).render();
-    expect(deps.dom.sectionList.innerHTML).toContain('⏳');
+    expect(deps.dom.sectionList.innerHTML).toContain('icon-loading');
     expect(deps.dom.sectionList.innerHTML).toContain('loadingScore');
   });
 
@@ -347,7 +347,7 @@ describe('createSongPanelRender — section list', () => {
         }),
     });
     createSongPanelRender(deps).render();
-    expect(deps.dom.sectionList.innerHTML).toContain('❌');
+    expect(deps.dom.sectionList.innerHTML).toContain('icon-warning');
     expect(deps.dom.sectionList.innerHTML).toContain('&lt;script&gt;');
     expect(deps.dom.sectionList.innerHTML).not.toContain('<script>alert(1)</script>');
   });
@@ -361,7 +361,7 @@ describe('createSongPanelRender — section list', () => {
     expect(rows.length).toBe(3);
     for (const r of rows) {
       expect(r.classList.contains('locked')).toBe(false);
-      expect(r.innerHTML).not.toContain('🔒');
+      expect(r.innerHTML).not.toContain('icon-locked');
     }
   });
 
@@ -456,7 +456,7 @@ describe('createSongPanelRender — full-song challenge row', () => {
     createSongPanelRender(deps).render();
     const row = deps.dom.sectionList.querySelector('.section-row.challenge') as HTMLElement;
     expect(row.classList.contains('locked')).toBe(true);
-    expect(row.innerHTML).toContain('🔒');
+    expect(row.innerHTML).toContain('icon-locked');
     expect(deps.t).toHaveBeenCalledWith('fullSongChallengeLockedFmt', { n: 1 });
   });
 
