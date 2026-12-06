@@ -8,6 +8,7 @@
 // uses KB_WHITE.length for x-positioning math).
 
 import type { Hand } from '../state/practice-state';
+import { createScratchCanvas } from './scratch-canvas';
 
 // =====================================================================
 // Precomputed key tables (88-key piano: A0=21 ... C8=108)
@@ -165,6 +166,60 @@ function hintTintFor(hand: Hand): string {
 // Drawing
 // =====================================================================
 
+const KB_WHITE_FILL = 'rgba(245, 245, 250, 0.85)';
+const KB_BLACK_FILL = 'rgba(15, 15, 25, 0.95)';
+const KB_REST_STROKE = 'rgba(0, 0, 0, 0.25)';
+/** Room around the sprite for the outlines, which straddle the key edges. */
+const KB_SPRITE_MARGIN = 2;
+
+/** Which white keys were painted this frame (index into KB_WHITE). Reused so a
+ *  frame allocates nothing. */
+const _whiteRepainted = new Uint8Array(64);
+
+let _restingKb: { key: string; canvas: CanvasImageSource } | null = null;
+let _restingKbUnavailable = false;
+
+/** The whole keyboard with every key at rest, at the canvas's own backing
+ *  scale so it is as sharp as direct drawing. Null where no canvas can be made
+ *  (tests, a host without one): the caller then paints every key. */
+function getRestingKeyboard(kbW: number, kbH: number, scale: number): CanvasImageSource | null {
+  if (_restingKbUnavailable) return null;
+  const key = kbW + '|' + kbH + '|' + scale;
+  if (_restingKb && _restingKb.key === key) return _restingKb.canvas;
+  const M = KB_SPRITE_MARGIN;
+  const scratch = createScratchCanvas(
+    Math.max(1, Math.ceil((kbW + M * 2) * scale)),
+    Math.max(1, Math.ceil((kbH + M * 2) * scale))
+  );
+  if (!scratch) {
+    _restingKbUnavailable = true;
+    return null;
+  }
+  const c = scratch.ctx;
+  c.scale(scale, scale);
+  c.translate(M, M);
+  c.fillStyle = 'rgba(20, 20, 35, 0.55)';
+  c.fillRect(0, 0, kbW, kbH);
+  const wKeyW = kbW / KB_WHITE.length;
+  c.lineWidth = 1;
+  c.strokeStyle = KB_REST_STROKE;
+  c.fillStyle = KB_WHITE_FILL;
+  for (let i = 0; i < KB_WHITE.length; i++) {
+    c.fillRect(i * wKeyW + 0.5, 0, wKeyW - 1, kbH);
+    c.strokeRect(i * wKeyW + 0.5, 0, wKeyW - 1, kbH);
+  }
+  const bKeyW = wKeyW * 0.65;
+  const bKeyH = kbH * 0.6;
+  c.fillStyle = KB_BLACK_FILL;
+  for (const m of KB_BLACK) {
+    const x = (KB_BLACK_LEFT_WHITE_IDX[m] + 1) * wKeyW - bKeyW / 2;
+    c.fillRect(x, 0, bKeyW, bKeyH);
+    c.strokeRect(x, 0, bKeyW, bKeyH);
+  }
+  _restingKb = { key, canvas: scratch.canvas };
+  return scratch.canvas;
+}
+
 /**
  * Draw the 88-key virtual keyboard at the bottom of the canvas.
  *
@@ -199,8 +254,25 @@ export function drawMidiKeyboard(
     : 0;
 
   ctx.save();
-  ctx.fillStyle = 'rgba(20, 20, 35, 0.55)';
-  ctx.fillRect(kbX, kbY, kbW, kbH);
+  // The keyboard at rest is the same picture every frame, and painting it was
+  // 88 fills + 88 outlines per frame — the largest single block of canvas
+  // calls under dense playing with no GPU (measured 2026-12-06). It is drawn
+  // once into a sprite; a frame stamps the sprite and repaints only the keys
+  // that are not at rest (pressed, sustained, hinted).
+  const scale = typeof ctx.getTransform === 'function' ? ctx.getTransform().a || 1 : 0;
+  const resting = scale > 0 ? getRestingKeyboard(kbW, kbH, scale) : null;
+  if (resting) {
+    ctx.drawImage(
+      resting,
+      kbX - KB_SPRITE_MARGIN,
+      kbY - KB_SPRITE_MARGIN,
+      kbW + KB_SPRITE_MARGIN * 2,
+      kbH + KB_SPRITE_MARGIN * 2
+    );
+  } else {
+    ctx.fillStyle = 'rgba(20, 20, 35, 0.55)';
+    ctx.fillRect(kbX, kbY, kbW, kbH);
+  }
 
   const paintKey = (m: number, x: number, w: number, h: number, restingFill: string) => {
     const note = midi.activeNotes.get(m);
@@ -214,10 +286,14 @@ export function drawMidiKeyboard(
       ctx.fillStyle = wrongPress
         ? 'rgba(150, 158, 175, 0.9)'
         : (note && note.synColor) || opts.noteThemeColor(m);
-    } else {
+      ctx.fillRect(x, kbY, w, h);
+    } else if (!resting || !hint) {
+      // Over the sprite a hinted key keeps the resting fill it already has
+      // (painting the translucent fill twice would brighten it). A key
+      // repainted only because a neighbour changed is painted again in full.
       ctx.fillStyle = restingFill;
+      ctx.fillRect(x, kbY, w, h);
     }
-    ctx.fillRect(x, kbY, w, h);
 
     if (hint) {
       const tint = hintTintFor(hint.hand);
@@ -246,22 +322,32 @@ export function drawMidiKeyboard(
       ctx.strokeStyle = hint.hand === 'L' ? HINT_STROKE_LH_MATE : HINT_STROKE_RH_MATE;
     } else {
       ctx.lineWidth = 1;
-      ctx.strokeStyle = 'rgba(0, 0, 0, 0.25)';
+      ctx.strokeStyle = KB_REST_STROKE;
     }
     ctx.strokeRect(x, kbY, w, h);
   };
 
+  const atRest = (m: number): boolean =>
+    !midi.activeNotes.has(m) && !midi.sustainedNotes.has(m) && !(hints && hints.has(m));
+
   // White keys first — full height.
   for (let i = 0; i < KB_WHITE.length; i++) {
-    paintKey(KB_WHITE[i], kbX + i * wKeyW + 0.5, wKeyW - 1, kbH, 'rgba(245, 245, 250, 0.85)');
+    const m = KB_WHITE[i];
+    const skip = resting !== null && atRest(m);
+    _whiteRepainted[i] = skip ? 0 : 1;
+    if (skip) continue;
+    paintKey(m, kbX + i * wKeyW + 0.5, wKeyW - 1, kbH, KB_WHITE_FILL);
   }
   // Black keys overlaid on top — narrower + shorter, sit between whites.
+  // A black key overlaps the two whites beside it, so it is painted again
+  // whenever either of them was.
   const bKeyW = wKeyW * 0.65;
   const bKeyH = kbH * 0.6;
   for (const m of KB_BLACK) {
     const wi = KB_BLACK_LEFT_WHITE_IDX[m];
+    if (resting && atRest(m) && !_whiteRepainted[wi] && !_whiteRepainted[wi + 1]) continue;
     const x = kbX + (wi + 1) * wKeyW - bKeyW / 2;
-    paintKey(m, x, bKeyW, bKeyH, 'rgba(15, 15, 25, 0.95)');
+    paintKey(m, x, bKeyW, bKeyH, KB_BLACK_FILL);
   }
 
   // Markers drawn AFTER both key rows so a black key's ▼ isn't clipped by

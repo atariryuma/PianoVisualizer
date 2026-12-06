@@ -75,6 +75,8 @@ export interface RenderFrameDeps {
       flow: number;
       glowExtra: number;
       glowPrefix: string;
+      cached?: boolean;
+      timeMs?: number;
     }
   ): void;
   /** Wake-up flash decay options (PianoCore.WUF_OPTS / equivalent). */
@@ -159,6 +161,7 @@ export function runRenderFramePrelude(timeMs: number, deps: RenderFrameDeps): Re
       flow: deps.state.flow,
       glowExtra,
       glowPrefix: theme.glow,
+      timeMs,
     });
   }
 

@@ -11,6 +11,42 @@
 // Pure: takes ctx + view + opts. The shell wires `view.activeNotes` /
 // `view.sustainedNotes` from its `midiState`.
 
+import { createScratchCanvas } from './scratch-canvas';
+
+// One picture per colour, stretched to the beam's width and height. Building a
+// gradient for every held key on every frame was the single largest cost of
+// dense playing on a machine with no GPU: a third of the frame for three or
+// four narrow columns (measured 2026-12-06), because each new gradient makes
+// the rasterizer build its colour ramp again. The stretched picture is the
+// same gradient.
+const BEAM_SPRITE_W = 4;
+const BEAM_SPRITE_H = 256;
+const BEAM_SPRITE_MAX = 64;
+const beamSprites = new Map<string, CanvasImageSource | null>();
+
+/** The beam for `color`, opaque at the bottom and clear at the top. `midStop`
+ *  holds the full colour up to that share of the height. */
+function getBeamSprite(color: string, midStop: number | null): CanvasImageSource | null {
+  const key = color + '|' + midStop;
+  const hit = beamSprites.get(key);
+  if (hit !== undefined) return hit;
+  if (beamSprites.size >= BEAM_SPRITE_MAX) beamSprites.clear();
+  const scratch = createScratchCanvas(BEAM_SPRITE_W, BEAM_SPRITE_H);
+  let sprite: CanvasImageSource | null = null;
+  if (scratch) {
+    const c = scratch.ctx;
+    const grad = c.createLinearGradient(0, BEAM_SPRITE_H, 0, 0);
+    grad.addColorStop(0, color);
+    if (midStop != null) grad.addColorStop(midStop, color);
+    grad.addColorStop(1, 'transparent');
+    c.fillStyle = grad;
+    c.fillRect(0, 0, BEAM_SPRITE_W, BEAM_SPRITE_H);
+    sprite = scratch.canvas;
+  }
+  beamSprites.set(key, sprite);
+  return sprite;
+}
+
 export interface MidiBeamsActiveNote {
   /** MIDI velocity, 0–127. Drives both width and alpha of the beam. */
   velocity: number;
@@ -68,12 +104,17 @@ export function drawMidiBeams(
     alpha: number,
     midStop: number | null
   ): void => {
+    ctx.globalAlpha = alpha;
+    const sprite = getBeamSprite(color, midStop);
+    if (sprite) {
+      ctx.drawImage(sprite, x - beamW / 2, 0, beamW, kbTop);
+      return;
+    }
     const grad = ctx.createLinearGradient(x, kbTop, x, 0);
     grad.addColorStop(0, color);
     if (midStop != null) grad.addColorStop(midStop, color);
     grad.addColorStop(1, 'transparent');
     ctx.fillStyle = grad;
-    ctx.globalAlpha = alpha;
     ctx.fillRect(x - beamW / 2, 0, beamW, kbTop);
   };
 

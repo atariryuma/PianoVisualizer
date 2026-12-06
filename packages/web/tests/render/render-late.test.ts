@@ -25,7 +25,8 @@ function makeParticle(life = 1): ReturnType<typeof makeRipple> {
 
 function makeDeps(over: Partial<RenderLateDeps> = {}): RenderLateDeps {
   return {
-    ctx: {} as CanvasRenderingContext2D,
+    // The particle loop is wrapped in one save()/restore().
+    ctx: { save: vi.fn(), restore: vi.fn() } as unknown as CanvasRenderingContext2D,
     ripples: [] as unknown as RippleArray,
     particles: [] as unknown as ParticleArray,
     midiInput: { enabled: false },
