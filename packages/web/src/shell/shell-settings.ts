@@ -89,24 +89,11 @@ export function createShellSettings(deps: ShellSettingsDeps): ShellSettings {
       deps.getTone?.()?.context as ShellHelpers.LatencyReportingContext | undefined
     );
   const _settings = SettingsPanel.createSettingsPanel({
-    // Spread the bag, then override ONLY the genuinely renamed entries.
-    // Hand-listing the identity-named controls (audioOffset*, noteNaming*,
-    // noteSpeed*, judge*, vol*, backup*) was pure duplication, and the
-    // duplication is what broke the judgement-strictness segment: it was added
-    // to index.html, to the DOM bag, to SettingsPanelDom and to the click
-    // handlers, but not to this literal, so it was silently dead on device.
-    // Anything named the same on both sides is now wired for free, forever.
-    dom: {
-      ...DOM,
-      panel: DOM.settingsPanel,
-      openBtn: DOM.settingsBtn,
-      closeBtn: DOM.settingsCloseBtn,
-      rescanBtn: DOM.settingsRescanBtn,
-      bleBtn: DOM.settingsBleBtn,
-      resetBtn: DOM.settingsResetBtn,
-      inputStatus: DOM.settingsInputStatus,
-      debugToggle: DOM.settingsDebugToggle,
-    },
+    // The panel's fields carry the bag's ids, so the bag IS the dom: a control
+    // added to index.html, the bag and SettingsPanelDom is wired with no line
+    // here. (Hand-listing them is how the judgement-strictness segment once
+    // shipped dead on device: it was added everywhere except this literal.)
+    dom: DOM,
     prefs: deps.prefs,
     practice: deps.practice,
     state: deps.state,

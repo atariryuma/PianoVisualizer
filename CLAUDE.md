@@ -126,7 +126,8 @@ control compiles, ships, passes unit tests, and is inert on the device.
 
 - [`dom-wiring.test.ts`](packages/web/tests/contracts/dom-wiring.test.ts) audits
   every call site; keep it passing (it asserts it matched ≥5 call sites).
-- **Spread the bag**: `dom: { ...DOM, ...renamedOnly }`.
+- **Name a module's dom fields after the ids and pass the bag**: `dom: DOM` (the
+  settings panel) or `pickDom(DOM, ...)`. Don't rename at the call site.
 - **Don't mark a shipped control optional.** Use `x: HTMLElement | null`
   (required, nullable), not `x?:`.
 - **Never cast a whole deps object (`} as any)`).** It disables deps
