@@ -16,8 +16,10 @@ tracking) is retained as a product promise, not a category obligation.
 
 **Cloud sync changes the wording above, and these must be checked before
 submission.** Optional sync stores progress in the player's own Google Drive
-(`drive.appdata` only; no server of ours, no email or profile scope). Open
-items, none yet confirmed against Apple's current text:
+(`drive.appdata` only; no email or profile scope; nothing stored on a server of
+ours — the web version signs in through a stateless relay named in
+`docs/PRIVACY.md`, and the iOS app does not use it). Open items, none yet
+confirmed against Apple's current text:
 
 - Guideline 4.8 (login services) and 5.1.1(v) (account deletion) with no account
   of ours. "Delete cloud copy" ships in settings either way. iCloud must also be

@@ -14,7 +14,9 @@ Piano Visualizer is a real-time piano practice app for learners of any age.
 
 PRIVACY / DATA
 • No accounts of ours, no ads, no third-party analytics or SDKs. The app collects
-  NO data, and we run no server.
+  NO data, and no server of ours stores anything. (The iOS app contacts no
+  server of ours at all. The web version's optional cloud sync signs in through
+  a stateless relay; see the privacy policy.)
 • Microphone audio is processed entirely on-device for pitch/onset detection
   (YIN + multi-feature onset). Audio is never recorded, stored, or transmitted.
 • Progress (stars, stamps, practice days) is stored locally on the device

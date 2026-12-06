@@ -25,6 +25,10 @@ Every match must be one of the documented cases, and nothing else:
 - a score URL the user typed in themselves (Add a song → URL);
 - Google sign-in and Drive, **only after the player connects cloud sync**
   (`cloud-provider-google.ts`, `GoogleDriveBridge.swift`);
+- the web sign-in relay, **only for a player who connected cloud sync**
+  (`cloud-broker-transport.ts` → `GOOGLE_AUTH_BROKER_URL`): token exchange only,
+  never Drive data. The relay's own outbound calls go to Google's token endpoint
+  and nowhere else (`packages/auth-broker/src/index.ts`);
 - the LAN-only `remoteLog` POST, hard-disabled in the native build
   (`__REMOTE_LOG_DISABLED__`).
 

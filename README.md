@@ -6,7 +6,9 @@ something you actually want to do: play a note (microphone _or_ MIDI keyboard)
 and the screen comes alive with flowing notes and gentle effects.
 
 **No tracking — and because it's open source, you can verify it:** there are no
-analytics SDKs, no ad networks, and no server. Everything runs on-device.
+analytics SDKs, no ad networks, and no server that stores anything about you.
+Everything runs on-device. (The web version's optional cloud sync signs in
+through a small stateless relay; see [`docs/PRIVACY.md`](docs/PRIVACY.md).)
 
 - 🎹 **Try it in your browser:** <https://atariryuma.github.io/PianoVisualizer/>
 - 🔒 **Privacy policy:**

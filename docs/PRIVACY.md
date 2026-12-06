@@ -1,18 +1,20 @@
 # Piano Visualizer — Privacy Policy
 
-**Effective: 2026-12-05** · **App version: 1.0**
+**Effective: 2026-12-06** · **App version: 1.0**
 
 This document is the privacy policy required by Apple App Store, Google Play,
 and the UK Children's Code for Piano Visualizer.
 
 ## Plain-language summary
 
-**We collect nothing.** The app runs on your device and we have no server. Your
-microphone is used only to detect piano notes in real time — audio is never
-recorded, never transmitted, and never leaves the device. Practice progress
-(streak, high scores, added songs) is stored in your device's browser/app
-storage unless **you** turn on cloud sync, which copies progress and settings to
-your own Google Drive. We cannot see that copy.
+**We collect nothing.** The app runs on your device and we store no data about
+you anywhere. Your microphone is used only to detect piano notes in real time —
+audio is never recorded, never transmitted, and never leaves the device.
+Practice progress (streak, high scores, added songs) is stored in your device's
+browser/app storage unless **you** turn on cloud sync, which copies progress and
+settings to your own Google Drive. We cannot see that copy. The only server we
+run is a small sign-in relay for the web version's cloud sync, described below;
+it stores nothing.
 
 ## What we do not collect
 
@@ -59,10 +61,18 @@ After that it saves by itself; there is nothing to press.
   as a file, so your other device can show it.
 - **What is never copied**: microphone audio, MIDI data, and settings specific
   to one device (audio offset, volumes, input source).
-- **What we receive**: nothing. The files go directly from your device to
-  Google, and we have no server. The app asks Google only for access to its own
-  app-data folder. It does not ask for your name or email address, and it cannot
-  see your other Drive files.
+- **What we receive**: none of your data. The files go directly from your device
+  to Google and never pass through a server of ours. The app asks Google only
+  for access to its own app-data folder. It does not ask for your name or email
+  address, and it cannot see your other Drive files.
+- **Staying signed in on the web**: a web browser cannot keep a Google sign-in
+  by itself, so the web version signs in through a small relay we run
+  (`piano-visualizer-auth.ryuma-atari.workers.dev`, hosted on Cloudflare). The
+  relay passes your sign-in between your browser and Google and hands your
+  browser an encrypted cookie to keep. It handles the sign-in tokens only for
+  the moment of that exchange: it has no database, keeps no logs, and never sees
+  your files, which still go directly to Google. The iPad / iPhone app does not
+  use the relay; it keeps its sign-in in the device's Keychain.
 - **Google's role**: Google stores the file under your account, subject to
   Google's own terms and privacy policy.
 - **Turning it off**: in settings, "Disconnect" stops syncing and keeps the
@@ -80,11 +90,14 @@ all** — it works fully offline.
 1. **Importing a score by web address.** Your device fetches that file directly
    from the address you chose.
 2. **Cloud sync, if you connect it.** Your device talks directly to Google to
-   sign in and to read and write the file described above.
+   read and write the files described above. In the web version, signing in (and
+   staying signed in) also goes through our sign-in relay.
 
 No personal information is added to these requests beyond the standard metadata
-(your IP address) that any web request includes, and neither is routed through a
-server of ours. We do not send, log, or receive anything.
+(your IP address) that any web request includes. Your files and scores are never
+routed through a server of ours. The sign-in relay sees a request's standard
+metadata like any web server does, and Cloudflare, which hosts it, handles that
+under its own privacy policy; we do not log or keep it.
 
 ## Microphone
 

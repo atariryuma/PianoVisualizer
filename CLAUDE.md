@@ -660,10 +660,12 @@ Drive only if they turned cloud sync on). See `docs/LIBRARY-CURATION.md` →
 ## Cloud sync (2026-11-04, songs + autosave 2026-12-05)
 
 Optional sync of progress, device-independent prefs and the songs the player
-added, to the player's OWN cloud. We run no server and hold no account, which is
-what keeps "we collect nothing" true. Google Drive (`drive.appdata` only)
-exists; iCloud is deliberately not written until the paid Developer Program,
-because a free team cannot sign that entitlement and it could not be tested.
+added, to the player's OWN cloud. We store nothing and hold no account, which is
+what keeps "we collect nothing" true (the one server we run, the web sign-in
+relay below, is stateless and never sees the data). Google Drive
+(`drive.appdata` only) exists; iCloud is deliberately not written until the paid
+Developer Program, because a free team cannot sign that entitlement and it could
+not be tested.
 
 - **No conflict UI, by construction.** `mergeProgress`
   ([`progress-merge.ts`](packages/core/src/state/progress-merge.ts)) is a join:
@@ -694,10 +696,11 @@ because a free team cannot sign that entitlement and it could not be tested.
   refresh token as an encrypted, HttpOnly, partitioned cookie;
   [`cloud-broker-transport.ts`](packages/web/src/sync/cloud-broker-transport.ts)
   asks it for an access token whenever one is needed, so a reload signs in by
-  itself. It is OFF until `GOOGLE_AUTH_BROKER_URL` is set. Rules: the relay
-  stores nothing and Drive traffic never passes through it; the client secret
-  lives only in the Worker's secret store (never the repo, a build variable or a
-  chat); the popup ends on the app's own `auth-return.html` and reports over a
+  itself. It is ON since 2026-12-06 (`GOOGLE_AUTH_BROKER_URL`; empty turns it
+  off and falls back to the GIS token). Rules: the relay stores nothing and
+  Drive traffic never passes through it; the client secret lives only in the
+  Worker's secret store (never the repo, a build variable or a chat); the popup
+  ends on the app's own `auth-return.html` and reports over a
   `BroadcastChannel`, never `window.opener` (a sign-in page that sets
   Cross-Origin-Opener-Policy cuts that link); an unreachable relay is an error,
   not "sign in again"; sign-out clears the cookie and does NOT revoke the grant

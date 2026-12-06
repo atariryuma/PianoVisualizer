@@ -19,4 +19,4 @@ export const GOOGLE_DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.appdata
  *  Empty: the GIS token model, where every reload needs one tap. Enabling it
  *  needs the relay deployed with this app's return page on its allow-list, and
  *  the relay named in docs/PRIVACY.md. See docs/GOOGLE-SYNC.md. */
-export const GOOGLE_AUTH_BROKER_URL = '';
+export const GOOGLE_AUTH_BROKER_URL = 'https://piano-visualizer-auth.ryuma-atari.workers.dev';

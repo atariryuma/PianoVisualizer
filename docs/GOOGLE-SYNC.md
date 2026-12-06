@@ -94,8 +94,9 @@ authorization-code exchange, and gives the browser an encrypted, HttpOnly cookie
 to keep. On the next visit the app asks the relay for an access token and syncs
 without any player action.
 
-- **Off by default.** `GOOGLE_AUTH_BROKER_URL` in `cloud-config.ts` is empty,
-  and the web then uses the GIS token model exactly as before.
+- **On since 2026-12-06.** `GOOGLE_AUTH_BROKER_URL` in `cloud-config.ts` names
+  the deployed Worker. Emptying it turns the relay off, and the web then uses
+  the GIS token model as before.
 - **What passes through it**: the token exchange with Google, nothing else.
   Drive requests go straight from the browser to Google. The relay has no
   database and writes no logs.
