@@ -81,6 +81,33 @@ Merge rules, deletion tombstones, per-device minutes ledger, validation of
 newer/corrupt documents, and deferral during practice are shared by both
 platforms and must not be bypassed.
 
+## Staying signed in on the web: the sign-in relay (2026-12-06)
+
+The iOS app stays signed in because its refresh token is in the Keychain. A
+browser-only app cannot get a refresh token at all: Google issues one only to a
+client that can keep a secret. That is why the web needed a tap on the ☁️ chip
+after every reload.
+
+[`packages/auth-broker`](../packages/auth-broker/README.md) removes the tap. It
+is a stateless Cloudflare Worker that holds the Web client's secret, runs the
+authorization-code exchange, and gives the browser an encrypted, HttpOnly cookie
+to keep. On the next visit the app asks the relay for an access token and syncs
+without any player action.
+
+- **Off by default.** `GOOGLE_AUTH_BROKER_URL` in `cloud-config.ts` is empty,
+  and the web then uses the GIS token model exactly as before.
+- **What passes through it**: the token exchange with Google, nothing else.
+  Drive requests go straight from the browser to Google. The relay has no
+  database and writes no logs.
+- **Where it can fall short**: a browser that refuses partitioned third-party
+  cookies does not keep the sign-in, and behaves as before (one tap per reload).
+- **Turning it on** is three steps for the account owner (deploy the Worker and
+  type its two secrets, add the Worker's `/callback` as an Authorized redirect
+  URI on the Web client, set the URL here) plus the privacy policy. The exact
+  commands are in the package README.
+- **Each browser signs in once more** after the switch: the old one-hour token
+  cannot be turned into a relay sign-in.
+
 ## Added songs (2026-12-05)
 
 Songs the player added sync too. Files in the app-data folder:

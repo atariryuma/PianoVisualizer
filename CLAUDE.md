@@ -97,6 +97,7 @@ piano-visualizer/
 │   │   │   └── dev/        # Dev mode, diagnostics, remote log
 │   │   └── tests/          # Same folders as src/, plus contracts/ + support/
 │   ├── mobile/             # Capacitor 6 wrapper (iOS + Android)
+│   ├── auth-broker/        # Web sign-in relay (Cloudflare Worker, stateless)
 │   └── plugins/
 │       └── capacitor-piano-midi/   # Native MIDI plugin (Swift + Kotlin)
 │
@@ -685,6 +686,23 @@ because a free team cannot sign that entitlement and it could not be tested.
   [`GoogleDriveBridge.swift`](packages/plugins/capacitor-piano-midi/ios/Plugin/GoogleDriveBridge.swift)
   does sign-in and HTTP, and JS sees only status + body. It lives in the
   existing plugin to avoid another pod. Adding a Swift file needs `pod install`.
+- **The web keeps its sign-in through a relay, or not at all.** A browser-only
+  app cannot hold a Google refresh token (Google issues one only to a client
+  with a secret), so the GIS token lasts an hour and every reload needs a tap.
+  [`packages/auth-broker`](packages/auth-broker/README.md) is a stateless
+  Cloudflare Worker that holds the client secret and lets the browser keep the
+  refresh token as an encrypted, HttpOnly, partitioned cookie;
+  [`cloud-broker-transport.ts`](packages/web/src/sync/cloud-broker-transport.ts)
+  asks it for an access token whenever one is needed, so a reload signs in by
+  itself. It is OFF until `GOOGLE_AUTH_BROKER_URL` is set. Rules: the relay
+  stores nothing and Drive traffic never passes through it; the client secret
+  lives only in the Worker's secret store (never the repo, a build variable or a
+  chat); the popup ends on the app's own `auth-return.html` and reports over a
+  `BroadcastChannel`, never `window.opener` (a sign-in page that sets
+  Cross-Origin-Opener-Policy cuts that link); an unreachable relay is an error,
+  not "sign in again"; sign-out clears the cookie and does NOT revoke the grant
+  (that would sign out the other devices). Enabling it changes the privacy
+  policy: the relay must be named there.
 - **Client IDs are in
   [`cloud-config.ts`](packages/web/src/sync/cloud-config.ts).** Use a Web
   application client in the iOS client's Cloud project so both can access the

@@ -65,6 +65,7 @@ lint, typecheck, the full test suite, and the Vite build.
 │   ├── web/                ← ★ Vite PWA shell — production entry
 │   │   └── public/         ← manifest + icon + bundled scores + privacy.html
 │   ├── mobile/             ← Capacitor 6 wrapper (iOS generated + verified)
+│   ├── auth-broker/        ← web sign-in relay (Cloudflare Worker, stateless)
 │   └── plugins/
 │       └── capacitor-piano-midi/  ← native MIDI plugin (Swift + Kotlin)
 ├── scripts/gen-library-scores.mjs ← generates the PD score library + manifest
