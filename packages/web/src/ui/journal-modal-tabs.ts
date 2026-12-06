@@ -202,7 +202,9 @@ export function createJournalTabs(ctx: JournalTabsContext): JournalTabs {
         pip.textContent = String(t);
         tempos.appendChild(pip);
       }
-      body.appendChild(tempos);
+      // Only once the song is touched. 50 and 60 are open from the start, so an
+      // unplayed song showed two gold pips — an achievement nobody had earned.
+      if (sm.touched) body.appendChild(tempos);
 
       book.appendChild(body);
 

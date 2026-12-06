@@ -207,6 +207,12 @@ describe('createJournalModal — numbers appear only once earned', () => {
     expect(deps.dom.journalLibraryRollup.innerHTML).not.toContain('rollup-percent');
   });
 
+  it('shows no tempo ladder on an untouched song (50 and 60 are open, not earned)', () => {
+    const deps = makeDeps();
+    createJournalModal(deps).render();
+    expect(deps.dom.journalRepertoireList.querySelector('.jr-tempo-pips')).toBeNull();
+  });
+
   it('shows a section as three star slots, never a bare dot', () => {
     const deps = makeDeps();
     createJournalModal(deps).render();
