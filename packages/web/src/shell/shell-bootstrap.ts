@@ -60,7 +60,7 @@ export function boot(): void {
 
   const CONFIG = PianoConfig.createPianoConfig();
   const DOM = DomBag.createDomBag(document).bag;
-  const ctx = (DOM.canvas as HTMLCanvasElement).getContext('2d') as CanvasRenderingContext2D;
+  const ctx = DOM.canvas.getContext('2d') as CanvasRenderingContext2D;
   const state = GameStateInit.createInitialGameState();
 
   // Session-confidence ring buffer — pre-allocated, zero-alloc at runtime.
@@ -88,7 +88,7 @@ export function boot(): void {
 
   // ── Viewport — moved to packages/web/src/shell/shell-viewport.ts (batch 114).
   const _vp = ShellViewport.createShellViewport({
-    canvas: DOM.canvas as HTMLCanvasElement,
+    canvas: DOM.canvas,
     ctx,
     state,
     pianoCore: PianoCore,

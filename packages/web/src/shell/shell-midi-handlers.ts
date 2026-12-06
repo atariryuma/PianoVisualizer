@@ -185,7 +185,7 @@ export function createShellMidiHandlers(deps: ShellMidiHandlersDeps): ShellMidiH
       get currentNoteIdx() {
         return deps.getPractice().currentNoteIdx;
       },
-    } as any,
+    },
     getLayout: () => ({
       W: deps.getScreen().W,
       H: deps.getScreen().H,

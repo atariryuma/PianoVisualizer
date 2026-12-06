@@ -130,7 +130,7 @@ export function createShellAddSong(deps: ShellAddSongDeps): ShellAddSong {
       'cancelBtn',
       'saveBtn',
       'closeBtn'
-    ) as any,
+    ),
     openUserDb: deps.openUserDb,
     userDbStoreName: deps.userDbStoreName,
     unzipMxlToXmlText: deps.unzipMxlToXmlText,
@@ -174,7 +174,7 @@ export function createShellAddSong(deps: ShellAddSongDeps): ShellAddSong {
       'exportBtn',
       'importBtn',
       'importInput'
-    ) as any,
+    ),
     songs,
     getLang: deps.getLang,
     getLibrary: deps.getLibrary,

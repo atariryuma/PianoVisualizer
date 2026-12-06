@@ -48,12 +48,14 @@ Guards now in place, in order of preference:
    growth chart, the session radar) that would have thrown if the browser
    refused a 2D context.
 
-**Known gap, deliberately deferred.** `dom:` is still cast on its own at many
-call sites (`pickDom(...) as any`), because `DomBag` types every entry as
-`HTMLElement`, so any module needing an `HTMLInputElement` must cast — and
-`shell-settings` still hand-remaps 8 non-identity-named fields, so "just spread
-the bag" cannot yet be the mechanical rule everywhere. The deep fix is to
-declare real element types in `DomBag` (one cast inside `createDomBag`) and
-rename those 8 module fields to the bag's ids; then every call site is literally
-`dom: DOM`, with the compiler — not a regex-based test — giving the guarantee.
-That touches every call site and wants its own pass.
+**The bag carries real element types (2026-12-06).** `DomBag` used to type every
+entry as `HTMLElement`, so a module that needed an `HTMLInputElement` had to
+cast, and call sites cast the whole `dom:` (`pickDom(...) as any`). Each entry
+is now typed from its tag (`HTMLButtonElement`, `HTMLInputElement`,
+`HTMLCanvasElement`, `HTMLElement` for the rest); the only cast is inside
+`createDomBag`, and the audit checks every declared type against the tag in
+`index.html`. No call site casts `dom:` any more.
+
+Still open: `shell-settings` hand-remaps 8 non-identity-named fields
+(`panel: DOM.settingsPanel`, ...). Renaming those module fields to the bag's ids
+would make that call site literally `dom: DOM`.

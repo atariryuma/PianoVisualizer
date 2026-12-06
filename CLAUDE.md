@@ -132,9 +132,10 @@ control compiles, ships, passes unit tests, and is inert on the device.
 - **Never cast a whole deps object (`} as any)`).** It disables deps
   type-checking and hid real bugs every time one was removed. There are none
   left and the audit fails on a new one; cast one property if you must.
-- Known gap: `DomBag` types every entry as `HTMLElement`, so `dom:` is still
-  cast per call site (`pickDom(...) as any`); the deep fix is real element types
-  in `DomBag` and every call site `dom: DOM`.
+- **`DomBag` carries the real element type** (`HTMLButtonElement`,
+  `HTMLInputElement`, `HTMLCanvasElement`; `HTMLElement` for the rest), checked
+  against the tag in `index.html` by the audit. So `dom:` needs no cast: declare
+  the type the module needs in its `*Dom` interface and pass the bag.
 
 Background:
 [`docs/architecture/dom-wiring.md`](docs/architecture/dom-wiring.md).

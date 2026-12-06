@@ -9,8 +9,8 @@ export interface PianistEditorDom {
   pianistEditModal: HTMLElement;
   pianistEditCloseBtn: HTMLElement;
   pianistAvatarGrid: HTMLElement;
-  pianistNameInput: HTMLElement;
-  pianistCommitInput: HTMLElement;
+  pianistNameInput: HTMLInputElement;
+  pianistCommitInput: HTMLInputElement;
   pianistEditCancelBtn: HTMLElement;
   pianistEditSaveBtn: HTMLElement;
 }
@@ -59,14 +59,13 @@ export function createPianistEditor(deps: PianistEditorDeps): PianistEditor {
     selectedAvatar =
       cur.avatar && PIANIST_AVATARS.includes(cur.avatar) ? cur.avatar : PIANIST_AVATARS[0];
     renderAvatarGrid(selectedAvatar);
-    (deps.dom.pianistNameInput as HTMLInputElement).value = cur.name ?? '';
-    (deps.dom.pianistCommitInput as HTMLInputElement).value =
-      cur.commitYear != null ? String(cur.commitYear) : '';
+    deps.dom.pianistNameInput.value = cur.name ?? '';
+    deps.dom.pianistCommitInput.value = cur.commitYear != null ? String(cur.commitYear) : '';
     deps.dom.pianistEditModal.classList.add('visible');
     // Defer focus past the modal-show paint so the input is reachable.
     setTimeout(() => {
       try {
-        (deps.dom.pianistNameInput as HTMLInputElement).focus();
+        deps.dom.pianistNameInput.focus();
       } catch {
         /* happy-dom / older Safari may not implement focus on hidden inputs */
       }
@@ -82,17 +81,17 @@ export function createPianistEditor(deps: PianistEditorDeps): PianistEditor {
   }
 
   function save(): void {
-    const nameRaw = (deps.dom.pianistNameInput as HTMLInputElement).value ?? '';
+    const nameRaw = deps.dom.pianistNameInput.value ?? '';
     const name = nameRaw.trim().slice(0, 20);
     if (name.length === 0) {
       try {
-        (deps.dom.pianistNameInput as HTMLInputElement).focus();
+        deps.dom.pianistNameInput.focus();
       } catch {
         /* ignore */
       }
       return;
     }
-    const commitRaw = (deps.dom.pianistCommitInput as HTMLInputElement).value ?? '';
+    const commitRaw = deps.dom.pianistCommitInput.value ?? '';
     const commitParsed = Number(commitRaw.trim());
     const commitYear =
       Number.isFinite(commitParsed) && commitParsed > 1900 ? Math.floor(commitParsed) : undefined;
