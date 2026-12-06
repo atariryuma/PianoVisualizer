@@ -78,23 +78,23 @@ export interface SettingsMidiInputRef {
 /** DOM elements wired into the panel. The shell hands these in from its
  *  central DOM bag. */
 export interface SettingsPanelDom {
-  panel: HTMLElement;
-  openBtn: HTMLElement | null;
-  closeBtn: HTMLElement | null;
+  settingsPanel: HTMLElement;
+  settingsBtn: HTMLElement | null;
+  settingsCloseBtn: HTMLElement | null;
   audioOffsetSlider: HTMLInputElement;
   audioOffsetVal: HTMLElement;
   audioOffsetAuto: HTMLElement;
   /** 実測遅延の専用行。説明文の末尾に紛れさせず、値のすぐ下に出す。 */
   audioLatencyInfo: HTMLElement | null;
   audioOffsetReset: HTMLElement | null;
-  rescanBtn: HTMLElement | null;
-  bleBtn: HTMLElement | null;
-  resetBtn: HTMLElement | null;
-  inputStatus: HTMLElement;
+  settingsRescanBtn: HTMLElement | null;
+  settingsBleBtn: HTMLElement | null;
+  settingsResetBtn: HTMLElement | null;
+  settingsInputStatus: HTMLElement;
   /** Phase 0d batch 70 fold — debug overlay toggle button (settings panel)
    *  + the overlay element it toggles. Both optional so existing tests
    *  that don't exercise the debug path can omit them. */
-  debugToggle?: HTMLElement | null;
+  settingsDebugToggle?: HTMLElement | null;
   debugOverlay?: HTMLElement | null;
   /** 0.15 — note-naming segment + volume sliders. All optional so
    *  existing tests that don't exercise them can omit. */
@@ -321,32 +321,32 @@ export function createSettingsPanel(deps: SettingsPanelDeps): SettingsPanel {
     const status = deps.getInputStatus?.();
     const portName = deps.midiInput.port?.name;
     if (status?.active === 'midi') {
-      deps.dom.inputStatus.textContent = status.midiAttached
+      deps.dom.settingsInputStatus.textContent = status.midiAttached
         ? '🎹 ' + (portName || deps.t('input'))
         : '🎹 ' + deps.t('inputWaitingMidi');
     } else if (deps.midiInput.enabled && deps.midiInput.port?.name && !status) {
       // No classifier wired (older shell / partial test) — legacy behaviour.
-      deps.dom.inputStatus.textContent = '🎹 ' + deps.midiInput.port.name;
+      deps.dom.settingsInputStatus.textContent = '🎹 ' + deps.midiInput.port.name;
     } else {
       const micLabel = deps.state.micSuspended ? deps.t('micStandby') : deps.t('micInput');
       // A connected-but-ignored keyboard is stated out loud: it is the one
       // state a player is guaranteed to read as a broken app otherwise.
       const idleNote =
         status?.midiIdle && portName ? ' ・ ' + deps.t('inputMidiIdleFmt', { v: portName }) : '';
-      deps.dom.inputStatus.textContent = '🎙️ ' + micLabel + idleNote;
+      deps.dom.settingsInputStatus.textContent = '🎙️ ' + micLabel + idleNote;
     }
     // BLE button — Web Bluetooth (Chrome / Edge desktop, Android Chrome),
     // or the native iOS OS pairing sheet (Capacitor build). Hide only when
     // neither path exists (Safari / WebKit web, Firefox).
     const bleSupported =
       !!(navigator.bluetooth && navigator.bluetooth.requestDevice) || !!deps.nativeBleMidi?.has();
-    if (deps.dom.bleBtn) deps.dom.bleBtn.style.display = bleSupported ? '' : 'none';
+    if (deps.dom.settingsBleBtn) deps.dom.settingsBleBtn.style.display = bleSupported ? '' : 'none';
     // 「📊 セッションの結果」はフリープレイ専用のサマリー表示（combo/stage/
     // quest/レーダー）。練習中(practice.enabled)は quest が回らず中身が無意味で、
     // かつ押すと close→resume が再生を再開し「終了」に見えないので、練習中と
     // 非セッション時は行ごと隠す（フリープレイ実行中だけ表示）。練習の出口は
     // ✕やめる(曲選択)/🏠(タイトル)/結果カードが担う。
-    const resetBtn = deps.dom.resetBtn as HTMLButtonElement | null;
+    const resetBtn = deps.dom.settingsResetBtn as HTMLButtonElement | null;
     if (resetBtn) {
       const isFreeplay = deps.state.running && !deps.practice?.enabled;
       const host = (resetBtn.closest('.settings-row') as HTMLElement | null) ?? resetBtn;
@@ -359,24 +359,24 @@ export function createSettingsPanel(deps: SettingsPanelDeps): SettingsPanel {
     // Freeze the practice clock BEFORE showing the panel so no note is
     // auto-missed in the frame the modal appears.
     deps.pausePractice?.();
-    deps.dom.panel.classList.add('visible');
+    deps.dom.settingsPanel.classList.add('visible');
     refresh();
-    deps.modalFocus.open(deps.dom.panel);
+    deps.modalFocus.open(deps.dom.settingsPanel);
   }
 
   function close(): void {
-    deps.dom.panel.classList.remove('visible');
-    deps.modalFocus.close(deps.dom.panel);
+    deps.dom.settingsPanel.classList.remove('visible');
+    deps.modalFocus.close(deps.dom.settingsPanel);
     // Rebase the clock + resume Transport after the panel is gone.
     deps.resumePractice?.();
     deps.onClose?.();
   }
 
   // ─── event wiring ─────────────────────────────────────────────────
-  deps.dom.openBtn?.addEventListener('click', open);
-  deps.dom.closeBtn?.addEventListener('click', close);
-  deps.dom.panel.addEventListener('click', (e) => {
-    if (e.target === deps.dom.panel) close();
+  deps.dom.settingsBtn?.addEventListener('click', open);
+  deps.dom.settingsCloseBtn?.addEventListener('click', close);
+  deps.dom.settingsPanel.addEventListener('click', (e) => {
+    if (e.target === deps.dom.settingsPanel) close();
   });
 
   // Gesture trace — ONE channel, capture-phase, self-retiring.
@@ -415,12 +415,12 @@ export function createSettingsPanel(deps: SettingsPanelDeps): SettingsPanel {
     // ancestor chain, for both event families, for the whole session.
     if (--traceBudget <= 0) {
       for (const type of TRACE_EVENTS) {
-        deps.dom.panel.removeEventListener(type, traceGesture, { capture: true });
+        deps.dom.settingsPanel.removeEventListener(type, traceGesture, { capture: true });
       }
     }
   };
   for (const type of TRACE_EVENTS) {
-    deps.dom.panel.addEventListener(type, traceGesture, { capture: true, passive: true });
+    deps.dom.settingsPanel.addEventListener(type, traceGesture, { capture: true, passive: true });
   }
 
   // Own the gesture on every slider in the panel (see slider-control.ts): iOS's
@@ -432,7 +432,9 @@ export function createSettingsPanel(deps: SettingsPanelDeps): SettingsPanel {
   // CSS hides the native input unconditionally, so an un-upgraded row would be
   // invisible AND inert — worse than the "dead but visible" controls
   // dom-wiring.test.ts exists to catch, and invisible to it.
-  for (const el of deps.dom.panel.querySelectorAll<HTMLInputElement>('input[type="range"]')) {
+  for (const el of deps.dom.settingsPanel.querySelectorAll<HTMLInputElement>(
+    'input[type="range"]'
+  )) {
     installSlider(el);
   }
 
@@ -620,12 +622,12 @@ export function createSettingsPanel(deps: SettingsPanelDeps): SettingsPanel {
     refreshAudioOffsetUI();
   });
 
-  deps.dom.rescanBtn?.addEventListener('click', () => {
+  deps.dom.settingsRescanBtn?.addEventListener('click', () => {
     deps.rescanMidi?.();
     close();
   });
 
-  deps.dom.bleBtn?.addEventListener('click', () => {
+  deps.dom.settingsBleBtn?.addEventListener('click', () => {
     if (deps.nativeBleMidi?.has()) {
       // Native iOS: present the OS Bluetooth-MIDI pairing sheet. No await —
       // the sheet resolves on presentation; the eventual connection arrives
@@ -642,14 +644,14 @@ export function createSettingsPanel(deps: SettingsPanelDeps): SettingsPanel {
     // いた — 成否のフィードバックが届く場所ごと消えていた）。試行中は
     // 入力ピルに「接続中…」を出し、成功したら自動で閉じる。失敗/
     // キャンセルはパネルに戻ってくるので、そのままリトライできる。
-    deps.dom.inputStatus.textContent = '🔵 ' + deps.t('bleConnecting');
+    deps.dom.settingsInputStatus.textContent = '🔵 ' + deps.t('bleConnecting');
     void deps.connectBleMidi?.().finally(() => {
       refresh();
       if (deps.midiInput.enabled) close();
     });
   });
 
-  deps.dom.resetBtn?.addEventListener('click', () => {
+  deps.dom.settingsResetBtn?.addEventListener('click', () => {
     close();
     // フリープレイ実行中のみサマリーを開く（練習中は上のガードで非表示だが、
     // ハンドラ側でも二重に守る）。
@@ -663,13 +665,13 @@ export function createSettingsPanel(deps: SettingsPanelDeps): SettingsPanel {
   function applyDebug(on: boolean): void {
     deps.prefs.debug = on;
     deps.state.debugMode = on;
-    if (deps.dom.debugToggle) deps.dom.debugToggle.classList.toggle('on', on);
+    if (deps.dom.settingsDebugToggle) deps.dom.settingsDebugToggle.classList.toggle('on', on);
     if (deps.dom.debugOverlay) {
       deps.dom.debugOverlay.classList.toggle('visible', on);
       deps.dom.debugOverlay.style.display = on ? 'block' : 'none';
     }
   }
-  deps.dom.debugToggle?.addEventListener('click', () => {
+  deps.dom.settingsDebugToggle?.addEventListener('click', () => {
     applyDebug(!deps.prefs.debug);
     deps.savePrefs();
   });

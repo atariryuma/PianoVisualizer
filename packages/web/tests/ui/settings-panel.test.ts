@@ -42,18 +42,18 @@ function makeDom(): SettingsPanelDom {
     </div>
   `;
   return {
-    panel: document.getElementById('panel') as HTMLElement,
-    openBtn: document.getElementById('open'),
-    closeBtn: document.getElementById('close'),
+    settingsPanel: document.getElementById('panel') as HTMLElement,
+    settingsBtn: document.getElementById('open'),
+    settingsCloseBtn: document.getElementById('close'),
     audioOffsetSlider: document.getElementById('slider') as HTMLInputElement,
     audioOffsetVal: document.getElementById('val') as HTMLElement,
     audioOffsetAuto: document.getElementById('auto') as HTMLElement,
     audioLatencyInfo: document.getElementById('latency-info'),
     audioOffsetReset: document.getElementById('reset-offset'),
-    rescanBtn: document.getElementById('rescan'),
-    bleBtn: document.getElementById('ble'),
-    resetBtn: document.getElementById('reset-session'),
-    inputStatus: document.getElementById('input-status') as HTMLElement,
+    settingsRescanBtn: document.getElementById('rescan'),
+    settingsBleBtn: document.getElementById('ble'),
+    settingsResetBtn: document.getElementById('reset-session'),
+    settingsInputStatus: document.getElementById('input-status') as HTMLElement,
     inputSrcAuto: document.getElementById('src-auto'),
     inputSrcMidi: document.getElementById('src-midi'),
     inputSrcMic: document.getElementById('src-mic'),
@@ -98,10 +98,10 @@ describe('createSettingsPanel — open/close', () => {
     const deps = makeDeps();
     const panel = createSettingsPanel(deps);
     panel.open();
-    expect(deps.dom.panel.classList.contains('visible')).toBe(true);
-    expect(deps.modalFocus.open).toHaveBeenCalledWith(deps.dom.panel);
+    expect(deps.dom.settingsPanel.classList.contains('visible')).toBe(true);
+    expect(deps.modalFocus.open).toHaveBeenCalledWith(deps.dom.settingsPanel);
     // refresh side effect: input status set
-    expect(deps.dom.inputStatus.textContent).toContain('🎙️');
+    expect(deps.dom.settingsInputStatus.textContent).toContain('🎙️');
   });
 
   it('close() removes visible class + calls modalFocus.close', () => {
@@ -109,8 +109,8 @@ describe('createSettingsPanel — open/close', () => {
     const panel = createSettingsPanel(deps);
     panel.open();
     panel.close();
-    expect(deps.dom.panel.classList.contains('visible')).toBe(false);
-    expect(deps.modalFocus.close).toHaveBeenCalledWith(deps.dom.panel);
+    expect(deps.dom.settingsPanel.classList.contains('visible')).toBe(false);
+    expect(deps.modalFocus.close).toHaveBeenCalledWith(deps.dom.settingsPanel);
   });
 
   it('open() pauses practice, close() resumes it (P1-6)', () => {
@@ -128,24 +128,24 @@ describe('createSettingsPanel — open/close', () => {
   it('clicking the open button opens the panel', () => {
     const deps = makeDeps();
     createSettingsPanel(deps);
-    (deps.dom.openBtn as HTMLElement).click();
-    expect(deps.dom.panel.classList.contains('visible')).toBe(true);
+    (deps.dom.settingsBtn as HTMLElement).click();
+    expect(deps.dom.settingsPanel.classList.contains('visible')).toBe(true);
   });
 
   it('clicking the close button closes', () => {
     const deps = makeDeps();
     createSettingsPanel(deps);
-    deps.dom.panel.classList.add('visible');
-    (deps.dom.closeBtn as HTMLElement).click();
-    expect(deps.dom.panel.classList.contains('visible')).toBe(false);
+    deps.dom.settingsPanel.classList.add('visible');
+    (deps.dom.settingsCloseBtn as HTMLElement).click();
+    expect(deps.dom.settingsPanel.classList.contains('visible')).toBe(false);
   });
 
   it('backdrop click (target === panel) closes the panel', () => {
     const deps = makeDeps();
     createSettingsPanel(deps);
-    deps.dom.panel.classList.add('visible');
-    deps.dom.panel.click();
-    expect(deps.dom.panel.classList.contains('visible')).toBe(false);
+    deps.dom.settingsPanel.classList.add('visible');
+    deps.dom.settingsPanel.click();
+    expect(deps.dom.settingsPanel.classList.contains('visible')).toBe(false);
   });
 });
 
@@ -156,7 +156,7 @@ describe('createSettingsPanel — refresh()', () => {
     });
     const panel = createSettingsPanel(deps);
     panel.refresh();
-    expect(deps.dom.inputStatus.textContent).toBe('🎹 Roland GO:PIANO');
+    expect(deps.dom.settingsInputStatus.textContent).toBe('🎹 Roland GO:PIANO');
   });
 
   it('shows mic standby when MIDI is off and mic is suspended', () => {
@@ -165,21 +165,21 @@ describe('createSettingsPanel — refresh()', () => {
     });
     const panel = createSettingsPanel(deps);
     panel.refresh();
-    expect(deps.dom.inputStatus.textContent).toBe('🎙️ micStandby');
+    expect(deps.dom.settingsInputStatus.textContent).toBe('🎙️ micStandby');
   });
 
   it('shows mic active when MIDI off + mic not suspended', () => {
     const deps = makeDeps();
     const panel = createSettingsPanel(deps);
     panel.refresh();
-    expect(deps.dom.inputStatus.textContent).toBe('🎙️ micInput');
+    expect(deps.dom.settingsInputStatus.textContent).toBe('🎙️ micInput');
   });
 
   it('disables the reset button when state.running is false', () => {
     const deps = makeDeps();
     const panel = createSettingsPanel(deps);
     panel.refresh();
-    expect((deps.dom.resetBtn as HTMLButtonElement).disabled).toBe(true);
+    expect((deps.dom.settingsResetBtn as HTMLButtonElement).disabled).toBe(true);
   });
 
   it('enables the reset button during free-play (running && !practice.enabled)', () => {
@@ -189,7 +189,7 @@ describe('createSettingsPanel — refresh()', () => {
     });
     const panel = createSettingsPanel(deps);
     panel.refresh();
-    expect((deps.dom.resetBtn as HTMLButtonElement).disabled).toBe(false);
+    expect((deps.dom.settingsResetBtn as HTMLButtonElement).disabled).toBe(false);
   });
 
   it('hides + disables the reset button during practice (practice.enabled=true)', () => {
@@ -201,7 +201,7 @@ describe('createSettingsPanel — refresh()', () => {
     });
     const panel = createSettingsPanel(deps);
     panel.refresh();
-    const btn = deps.dom.resetBtn as HTMLButtonElement;
+    const btn = deps.dom.settingsResetBtn as HTMLButtonElement;
     expect(btn.disabled).toBe(true);
     const host = (btn.closest('.settings-row') as HTMLElement | null) ?? btn;
     expect(host.style.display).toBe('none');
@@ -285,9 +285,9 @@ describe('createSettingsPanel — secondary buttons', () => {
     const deps = makeDeps();
     const panel = createSettingsPanel(deps);
     panel.open();
-    (deps.dom.rescanBtn as HTMLElement).click();
+    (deps.dom.settingsRescanBtn as HTMLElement).click();
     expect(deps.rescanMidi).toHaveBeenCalledOnce();
-    expect(deps.dom.panel.classList.contains('visible')).toBe(false);
+    expect(deps.dom.settingsPanel.classList.contains('visible')).toBe(false);
   });
 
   it('BLE button calls deps.connectBleMidi, shows progress, and KEEPS the panel open (M3)', () => {
@@ -297,17 +297,17 @@ describe('createSettingsPanel — secondary buttons', () => {
     const deps = makeDeps();
     const panel = createSettingsPanel(deps);
     panel.open();
-    (deps.dom.bleBtn as HTMLElement).click();
+    (deps.dom.settingsBleBtn as HTMLElement).click();
     expect(deps.connectBleMidi).toHaveBeenCalledOnce();
-    expect(deps.dom.panel.classList.contains('visible')).toBe(true);
-    expect(deps.dom.inputStatus.textContent).toContain('bleConnecting');
+    expect(deps.dom.settingsPanel.classList.contains('visible')).toBe(true);
+    expect(deps.dom.settingsInputStatus.textContent).toContain('bleConnecting');
   });
 
   it('reset button does nothing when state.running is false', () => {
     const deps = makeDeps();
     const panel = createSettingsPanel(deps);
     panel.open();
-    (deps.dom.resetBtn as HTMLElement).click();
+    (deps.dom.settingsResetBtn as HTMLElement).click();
     expect(deps.showSessionSummary).not.toHaveBeenCalled();
   });
 
@@ -318,7 +318,7 @@ describe('createSettingsPanel — secondary buttons', () => {
     });
     const panel = createSettingsPanel(deps);
     panel.open();
-    (deps.dom.resetBtn as HTMLElement).click();
+    (deps.dom.settingsResetBtn as HTMLElement).click();
     expect(deps.showSessionSummary).toHaveBeenCalledOnce();
   });
 
@@ -331,7 +331,7 @@ describe('createSettingsPanel — secondary buttons', () => {
     });
     const panel = createSettingsPanel(deps);
     panel.open();
-    (deps.dom.resetBtn as HTMLElement).click();
+    (deps.dom.settingsResetBtn as HTMLElement).click();
     expect(deps.showSessionSummary).not.toHaveBeenCalled();
   });
 });
@@ -390,7 +390,7 @@ describe('createSettingsPanel — settings open ordering', () => {
     const deps = makeDeps();
     const panel = createSettingsPanel(deps);
     panel.open();
-    expect((deps.dom.panel as HTMLElement).classList.contains('visible')).toBe(true);
+    expect((deps.dom.settingsPanel as HTMLElement).classList.contains('visible')).toBe(true);
   });
 });
 
@@ -429,14 +429,14 @@ describe('createSettingsPanel — input source', () => {
     expect(deps.savePrefs).toHaveBeenCalled();
     expect(applyInputSourcePref).toHaveBeenCalled();
     // Mid-flight the mic is not up yet, so the pill says standby.
-    expect(deps.dom.inputStatus.textContent).toContain('micStandby');
+    expect(deps.dom.settingsInputStatus.textContent).toContain('micStandby');
     // The shell finishes bringing the mic up…
     (deps.state as { micSuspended: boolean }).micSuspended = false;
     resolveApply();
     await Promise.resolve();
     await Promise.resolve();
     // …and the pill is repainted to match reality.
-    expect(deps.dom.inputStatus.textContent).toContain('micInput');
+    expect(deps.dom.settingsInputStatus.textContent).toContain('micInput');
   });
 
   it('repaints even when the applier is synchronous (older shell)', async () => {
@@ -458,7 +458,7 @@ describe('createSettingsPanel — input source', () => {
       }),
     });
     createSettingsPanel(deps).refresh();
-    expect(deps.dom.inputStatus.textContent).toContain('GO:PIANO88');
+    expect(deps.dom.settingsInputStatus.textContent).toContain('GO:PIANO88');
   });
 
   it('says a connected keyboard is NOT being used when the mic is pinned', () => {
@@ -474,7 +474,7 @@ describe('createSettingsPanel — input source', () => {
       }),
     });
     createSettingsPanel(deps).refresh();
-    const text = deps.dom.inputStatus.textContent ?? '';
+    const text = deps.dom.settingsInputStatus.textContent ?? '';
     expect(text).toContain('🎙️');
     expect(text).toContain('inputMidiIdleFmt');
     expect(text).toContain('GO:PIANO88');
@@ -492,7 +492,7 @@ describe('createSettingsPanel — input source', () => {
       }),
     });
     createSettingsPanel(deps).refresh();
-    const text = deps.dom.inputStatus.textContent ?? '';
+    const text = deps.dom.settingsInputStatus.textContent ?? '';
     expect(text).toContain('inputWaitingMidi');
     expect(text).not.toContain('micInput');
   });

@@ -121,6 +121,10 @@ function collectSites(): Site[] {
       const pick = body.match(/dom:\s*DomBag\.pickDom\(\s*\w+,([\s\S]*?)\)(?:\s*as [^,\n]*)?,/);
       if (pick) {
         provided = new Set([...pick[1].matchAll(/'([^']+)'/g)].map((m) => m[1]));
+      } else if (/\bdom:\s*[\w.]+\s*,/.test(body)) {
+        // `dom: DOM` — the bag itself, with no literal to forget a key in. The
+        // compiler checks it against the module's `*Dom` interface.
+        continue;
       } else {
         const inner = objectLiteralAfter(body, 'dom:');
         if (inner == null) continue;

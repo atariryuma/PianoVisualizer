@@ -30,9 +30,10 @@ Guards now in place, in order of preference:
    bag, every field the target module declares AND reads must be provided. It
    found all three above, and it is itself guarded (it asserts it matched ≥5
    call sites, so a refactor can't make it pass by matching nothing).
-2. **Spread the bag** — `dom: { ...DOM, ...renamedOnly }`. Identity-named
-   controls then wire themselves forever; only genuinely renamed entries are
-   listed. `shell-settings.ts` does this now.
+2. **Pass the bag, don't re-list it** — name the module's dom fields after the
+   ids, then `dom: DOM` (or `pickDom(DOM, ...)` for a few). There is no literal
+   to forget a key in. `shell-settings.ts` does this now; it used to spread the
+   bag and override 8 renamed entries.
 3. **Don't mark a shipped control optional.** `judgeEasy: HTMLElement | null`
    (required, nullable) makes the compiler point at the call site that forgot
    it; `judgeEasy?:` does not. Reserve `?:` for genuinely conditional DOM.
@@ -56,6 +57,8 @@ is now typed from its tag (`HTMLButtonElement`, `HTMLInputElement`,
 `createDomBag`, and the audit checks every declared type against the tag in
 `index.html`. No call site casts `dom:` any more.
 
-Still open: `shell-settings` hand-remaps 8 non-identity-named fields
-(`panel: DOM.settingsPanel`, ...). Renaming those module fields to the bag's ids
-would make that call site literally `dom: DOM`.
+`shell-settings` used to remap 8 fields the panel named differently
+(`panel: DOM.settingsPanel`, ...). The panel's fields now carry the bag's ids,
+so that call site is literally `dom: DOM`: the compiler, not a regex-based test,
+guarantees every control the panel declares is wired. Prefer this shape for a
+module that reads many controls: name the module's fields after the ids.
