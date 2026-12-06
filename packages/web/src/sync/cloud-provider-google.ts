@@ -3,13 +3,21 @@
 // player cannot accidentally edit it, and this app can see nothing else.
 //
 // Two transports, one provider. On iOS, sign-in and HTTP run natively so tokens
-// never enter the WebView (GoogleDriveBridge.swift). On the web, Google Identity
-// Services issues a short-lived token kept in memory. Its script is only fetched
-// when the player presses connect: no network before that.
+// never enter the WebView (GoogleDriveBridge.swift). On the web, either the
+// sign-in relay keeps the sign-in across reloads (cloud-broker-transport.ts),
+// or, with no relay configured, Google Identity Services issues a short-lived
+// token kept in memory. Its script is only fetched when the player presses
+// connect: no network before that.
 
 import { CloudAuthError, type CloudDoc, type CloudProvider } from './cloud-sync';
 import type { CloudFileStore, RemoteFileInfo } from './library-sync';
-import { GOOGLE_CLIENT_ID_IOS, GOOGLE_CLIENT_ID_WEB, GOOGLE_DRIVE_SCOPE } from './cloud-config';
+import {
+  GOOGLE_AUTH_BROKER_URL,
+  GOOGLE_CLIENT_ID_IOS,
+  GOOGLE_CLIENT_ID_WEB,
+  GOOGLE_DRIVE_SCOPE,
+} from './cloud-config';
+import { createBrokerTransport } from './cloud-broker-transport';
 
 export const DRIVE_FILE_NAME = 'piano-visualizer-sync.json';
 
@@ -409,7 +417,11 @@ interface CapacitorRef {
  *  configured, or a native platform without the sign-in bridge (Android). */
 export function createGoogleProviderForPlatform(
   cap: CapacitorRef | undefined,
-  ids: { ios: string; web: string } = { ios: GOOGLE_CLIENT_ID_IOS, web: GOOGLE_CLIENT_ID_WEB }
+  ids: { ios: string; web: string; broker?: string } = {
+    ios: GOOGLE_CLIENT_ID_IOS,
+    web: GOOGLE_CLIENT_ID_WEB,
+    broker: GOOGLE_AUTH_BROKER_URL,
+  }
 ): CloudProvider | null {
   if (cap?.isNativePlatform?.()) {
     if (cap.getPlatform?.() !== 'ios' || !ids.ios) return null;
@@ -418,5 +430,10 @@ export function createGoogleProviderForPlatform(
       | undefined;
     return plugin ? createGoogleDriveProvider(createNativeTransport(plugin, ids.ios)) : null;
   }
-  return ids.web ? createGoogleDriveProvider(createWebTransport(ids.web)) : null;
+  if (!ids.web) return null;
+  // With a relay the browser keeps its sign-in across reloads; without one it
+  // falls back to the one-hour token that needs a tap after every reload.
+  return createGoogleDriveProvider(
+    ids.broker ? createBrokerTransport(ids.broker) : createWebTransport(ids.web)
+  );
 }

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Piano Visualizer</title>
+  </head>
+  <body>
+    <p>You can close this window.</p>
+    <!--
+      The last page of the sign-in popup (web cloud sync through the sign-in
+      relay; see docs/GOOGLE-SYNC.md). The relay sends the popup here with the
+      result in the URL fragment. This page passes it to the app tab over a
+      same-origin BroadcastChannel and closes. It forwards two known fields and
+      nothing else, and the fragment is removed from the address bar first so it
+      is not kept in history.
+    -->
+    <script>
+      (function () {
+        var params = new URLSearchParams(location.hash.slice(1));
+        try {
+          history.replaceState(null, '', location.pathname);
+        } catch (e) {}
+        var message = { type: 'piano-visualizer-auth' };
+        var handoff = params.get('handoff');
+        var error = params.get('error');
+        if (handoff) message.handoff = handoff;
+        else message.error = error || 'denied';
+        try {
+          var channel = new BroadcastChannel('piano-visualizer-auth');
+          channel.postMessage(message);
+          channel.close();
+        } catch (e) {}
+        window.close();
+      })();
+    </script>
+  </body>
+</html>

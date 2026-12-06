@@ -1,0 +1,16 @@
+{
+  "name": "@piano/auth-broker",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Stateless sign-in relay for the web app's Google Drive sync (Cloudflare Worker).",
+  "type": "module",
+  "main": "./src/index.ts",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.3",
+    "vitest": "^2.1.5"
+  }
+}

@@ -1,0 +1,19 @@
+// Cloudflare Worker: the web app's sign-in relay. See README.md.
+//
+// Two secrets are NOT in this file and must be set with `wrangler secret put`:
+//   GOOGLE_CLIENT_SECRET  the Web client's secret from Google Cloud
+//   COOKIE_KEY            32 random bytes, base64url (see README.md)
+{
+  "name": "piano-visualizer-auth",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "observability": { "enabled": false },
+  "vars": {
+    // Public identifier, the same one the web app ships.
+    "GOOGLE_CLIENT_ID": "163258338551-c3hoa9ijs942svne1lu6trs5q2n9mc26.apps.googleusercontent.com",
+    // The app's return page(s), comma-separated, exact URLs. Their origins are
+    // the only origins allowed to use this relay.
+    "ALLOWED_RETURN_URLS": "https://atariryuma.github.io/PianoVisualizer/auth-return.html",
+  },
+}
