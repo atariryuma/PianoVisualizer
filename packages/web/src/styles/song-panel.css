@@ -63,13 +63,85 @@ button.is-busy {
   background: rgba(20, 20, 36, 0.92);
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 22px;
-  padding: 24px 28px;
   width: 92vw;
   max-width: 460px;
   max-height: 88vh;
-  overflow-y: auto;
+  /* Three bands. The card itself never scrolls — only .song-body does — so the
+     head and, above all, ▶ Start in the foot are always on screen. Start used
+     to sit at the end of one long scroll, below the fold on an iPad mini. */
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   color: #e8e0ff;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+.song-head {
+  flex: none;
+  padding: 20px 28px 0;
+}
+
+.song-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 28px 12px;
+}
+
+.song-foot {
+  flex: none;
+  padding: 12px 28px 18px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.song-col > .song-section-label:first-child {
+  margin-top: 4px;
+}
+
+/* Wide screens: "which part" on the left, "how" on the right. At 1133x744 (iPad
+   mini, landscape) every choice and Start fit with no scrolling at all. */
+@media (min-width: 900px), (min-width: 700px) and (orientation: landscape) {
+  #songPanel .song-card {
+    max-width: 920px;
+  }
+  .song-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    column-gap: 28px;
+    align-items: start;
+  }
+}
+
+/* Changing the mode adds and removes rows on the right. Without a floor the
+   centred card grew and shrank with them, and the buttons moved under the
+   finger. (Only where there is height to spare: a floor on a short screen
+   would push the foot out of the card.) */
+@media (min-width: 900px) and (min-height: 700px) {
+  .song-body {
+    min-height: 400px;
+  }
+}
+
+/* A phone on its side has ~390px of height: give it to the choices, not to
+   the streak row. */
+@media (max-height: 480px) {
+  .song-head {
+    padding-top: 10px;
+  }
+  /* Scoped: the plain .song-streak rule comes later in this file. */
+  .song-head .song-streak {
+    display: none;
+  }
+  .song-foot {
+    padding: 8px 28px 10px;
+  }
+}
+
+/* The mode fixes the tempo (guided is self-paced; full-song listen plays as
+   written): hide the row instead of showing five padlocks nobody can press.
+   Where :has() is missing the row just stays dimmed, as it always was. */
+.tempo-block:has(.tempo-row.fixed) {
+  display: none;
 }
 
 .song-title {
@@ -84,7 +156,7 @@ button.is-busy {
   font-size: 0.8rem;
   color: rgba(255, 255, 255, 0.45);
   text-align: center;
-  margin-bottom: 18px;
+  margin-bottom: 8px;
 }
 
 .song-streak {
@@ -92,7 +164,7 @@ button.is-busy {
   justify-content: center;
   align-items: center;
   gap: 8px;
-  margin: 6px 0 16px;
+  margin: 6px 0 12px;
   font-size: 0.85rem;
   color: rgba(255, 220, 120, 0.85);
   flex-wrap: wrap;
@@ -387,7 +459,7 @@ button.is-busy {
   flex-direction: column;
   align-items: center;
   gap: 8px;
-  margin: 14px 0 2px;
+  margin: 0 0 12px;
   padding: 9px 12px;
   font-size: 0.82rem;
   line-height: 1.4;
@@ -423,7 +495,6 @@ button.is-busy {
 .song-actions {
   display: flex;
   gap: 8px;
-  margin-top: 16px;
   justify-content: center;
 }
 
@@ -442,6 +513,11 @@ button.is-busy {
     color 0.2s,
     transform 0.2s;
   -webkit-tap-highlight-color: transparent;
+}
+
+/* Start is the one thing this screen is for; Back only needs to be reachable. */
+.song-actions #songBack {
+  flex: 0 1 30%;
 }
 
 .song-actions .primary {

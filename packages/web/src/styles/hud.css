@@ -651,18 +651,21 @@ body[data-layout='phone-landscape'] #modeButtons,
 body[data-layout='tablet'] #modeButtons {
   grid-template-columns: repeat(2, minmax(220px, 320px));
 }
+/* A tablet on its side is wide enough for three tiles: the two built-in songs
+   and "add a song" share a row, so free play stays above the fold. */
+@media (min-width: 1040px) {
+  body[data-layout='tablet'] #modeButtons {
+    grid-template-columns: repeat(3, minmax(220px, 320px));
+  }
+}
 body[data-layout='desktop'] #modeButtons {
   grid-template-columns: repeat(3, minmax(220px, 320px));
 }
-#modeButtons #addSongBtn,
-#modeButtons .journal-btn {
-  /* Both meta-surface buttons span the full grid row centered — on the
-     tablet/desktop multi-column grid a plain grid item lands in column 1
-     and the journal button sat left-aligned under a centered layout. */
+/* The shelf heading and the secondary row span the grid; song tiles and the
+   "add a song" tile fill it. */
+#modeButtons .shelf-head,
+#modeButtons .title-secondary {
   grid-column: 1 / -1;
-  justify-self: center;
-  min-width: 220px;
-  max-width: 320px;
 }
 
 .mode-btn {

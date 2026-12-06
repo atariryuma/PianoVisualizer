@@ -55,7 +55,7 @@ The app is finger-first on iPad, so three rules hold everywhere:
 - **`touch-action` is `pan-x pan-y` on `html, body`, `none` only on `#canvas`.**
   It used to be `none` on `html, body`. `touch-action` is intersected down the
   **whole ancestor chain**, so that single declaration disabled touch panning in
-  every nested scroll container (`.settings-card`, `.song-card`, `.result-card`,
+  every nested scroll container (`.settings-card`, `.song-body`, `.result-card`,
   `.journal-card`, `#osmdContainer`, `#addSongLibraryList` — all
   `overflow-y: auto`). A swipe in a long panel did nothing, and because a moved
   touch never synthesizes a `click`, the lift didn't register as a tap either —

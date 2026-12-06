@@ -86,6 +86,10 @@ export interface UserSongsUiDom {
   myList: HTMLElement;
   /** Container for start-screen tiles — populated by `renderUserSongButtons`. */
   userSongList: HTMLElement;
+  /** "Edit" beside the shelf heading. The ✕ on a tile shows only while it is
+   *  on, so a tap meant for a song can never land on delete. Hidden when the
+   *  player has added no song. */
+  songEditToggle: HTMLButtonElement | null;
   exportBtn: HTMLElement | null;
   importBtn: HTMLElement | null;
   importInput: HTMLInputElement | null;
@@ -489,9 +493,26 @@ export function createUserSongsUi(deps: UserSongsUiDeps): UserSongsUi {
     }
   }
 
+  // Shelf edit mode. Off by default and off again whenever the last added
+  // song goes, so the title screen never opens with delete buttons showing.
+  let shelfEditing = false;
+  function paintShelfEdit(userSongCount: number): void {
+    if (userSongCount === 0) shelfEditing = false;
+    deps.dom.userSongList.classList.toggle('editing', shelfEditing);
+    const toggle = deps.dom.songEditToggle;
+    if (!toggle) return;
+    toggle.hidden = userSongCount === 0;
+    const key = shelfEditing ? 'songEditDone' : 'songEditToggle';
+    // data-i18n keeps the label right across a language change.
+    toggle.setAttribute('data-i18n', key);
+    toggle.textContent = deps.t(key);
+    toggle.setAttribute('aria-pressed', String(shelfEditing));
+  }
+
   function renderUserSongButtons(): void {
     deps.dom.userSongList.innerHTML = '';
     const userSongs = Object.values(deps.songs).filter((s) => s._isUser);
+    paintShelfEdit(userSongs.length);
     for (const song of userSongs) {
       // Sibling layout: a wrapping div hosts the song button and the ✕
       // delete button as separate children. Nesting <button> inside <button>
@@ -719,6 +740,10 @@ export function createUserSongsUi(deps: UserSongsUiDeps): UserSongsUi {
   // ─── event wiring ────────────────────────────────────────────────
 
   deps.dom.btn?.addEventListener('click', open);
+  deps.dom.songEditToggle?.addEventListener('click', () => {
+    shelfEditing = !shelfEditing;
+    paintShelfEdit(Object.values(deps.songs).filter((s) => s._isUser).length);
+  });
   deps.dom.closeBtn?.addEventListener('click', close);
   deps.dom.modal.addEventListener('click', (e) => {
     if (e.target === deps.dom.modal) close();

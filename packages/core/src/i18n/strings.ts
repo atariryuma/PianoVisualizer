@@ -1376,6 +1376,9 @@ export const T_STRINGS: TranslationTable = {
   // Modal chrome
   // J6: title-screen "Continue" back into the last practiced song.
   continueLabel: { en: 'Continue', jp: 'つづきから', de: 'Weiter' },
+  songsHeading: { en: 'Songs', jp: '曲', de: 'Stücke' },
+  songEditToggle: { en: 'Edit', jp: '編集', de: 'Bearbeiten' },
+  songEditDone: { en: 'Done', jp: '完了', de: 'Fertig' },
   // J4: practice-session recap card (return-to-title after a scored session).
   recapTitle: { en: '🎉 Nice practice!', jp: '🎉 おつかれさま！', de: '🎉 Schön geübt!' },
   recapClearedFmt: {

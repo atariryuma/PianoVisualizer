@@ -13,7 +13,7 @@ body {
   font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
   /* `pan-x pan-y`, NOT `none`. touch-action is intersected down the whole
      ancestor chain, so `none` here disabled touch panning for EVERY nested
-     scroll container (.settings-card / .song-card / .result-card /
+     scroll container (.settings-card / .song-body / .result-card /
      .journal-card / #osmdContainer all have overflow-y:auto). A swipe in a
      long panel then did nothing at all, and — because a moved touch never
      synthesizes a click — the lift didn't register as a tap either. That is

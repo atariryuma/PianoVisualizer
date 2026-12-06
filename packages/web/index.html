@@ -50,10 +50,13 @@
            one-tap "sign in again" on the web. Text set by cloud-sync-ui.ts. -->
       <button id="titleCloudChip" class="title-cloud-chip" type="button" hidden></button>
       <div id="modeButtons">
-        <button id="startBtn" class="mode-btn">
-          <span class="mode-btn-label">🎨 <span data-i18n="freePlay">Free Play</span></span>
-          <span class="mode-btn-loading" data-i18n="starting">Starting...</span>
-        </button>
+        <!-- The shelf: songs first (they are what a player comes back for), each
+             tile carrying its own progress (title-song-tiles.ts). "Edit" shows
+             only when the player added a song, and is the only way to reach ✕. -->
+        <div class="shelf-head">
+          <span class="shelf-title" data-i18n="songsHeading">Songs</span>
+          <button id="songEditToggle" class="shelf-edit" type="button" hidden>Edit</button>
+        </div>
         <button
           class="mode-btn primary practice-song-btn"
           data-song="fur_elise"
@@ -89,9 +92,15 @@
         <!-- User-added songs are injected here at runtime by renderUserSongButtons(). -->
         <div id="userSongList"></div>
         <button id="addSongBtn" class="mode-btn" data-i18n="addSongBtn">➕ Add a song</button>
-        <button id="journalBtn" class="mode-btn journal-btn" data-i18n="journalBtn">
-          📔 Practice journal
-        </button>
+        <div class="title-secondary">
+          <button id="startBtn" class="mode-btn">
+            <span class="mode-btn-label">🎨 <span data-i18n="freePlay">Free Play</span></span>
+            <span class="mode-btn-loading" data-i18n="starting">Starting...</span>
+          </button>
+          <button id="journalBtn" class="mode-btn journal-btn" data-i18n="journalBtn">
+            📔 Practice journal
+          </button>
+        </div>
       </div>
       <!-- Library-mastery summary strip — endowed-progress (Nunes & Drèze 2006):
            shows a non-zero baseline the moment the kid opens the app so it
@@ -500,79 +509,101 @@
 
     <!-- ===== Practice Mode ===== -->
     <div id="songPanel" role="dialog" aria-modal="true" aria-labelledby="songTitle">
+      <!-- Three bands: the head and the foot never scroll, so ▶ Start is on
+           screen however long the options grow. Only .song-body scrolls. On a
+           wide screen (tablet landscape, desktop) the body is two columns —
+           "which part" left, "how" right — and nothing needs scrolling. -->
       <div class="song-card">
-        <div class="song-title" id="songTitle">Für Elise</div>
-        <div class="song-composer" id="songComposer">L. v. Beethoven</div>
-        <div class="song-streak">
-          🔥 <span id="streakCount">0</span><span data-i18n="dayStreak"> day streak</span>
-          <div class="streak-cal" id="streakCal"></div>
+        <div class="song-head">
+          <div class="song-title" id="songTitle">Für Elise</div>
+          <div class="song-composer" id="songComposer">L. v. Beethoven</div>
+          <div class="song-streak">
+            🔥 <span id="streakCount">0</span><span data-i18n="dayStreak"> day streak</span>
+            <div class="streak-cal" id="streakCal"></div>
+          </div>
         </div>
 
-        <div class="song-section-label" data-i18n="tempo">
-          Tempo
-          <span id="songBpmHint" class="song-bpm-hint"></span>
-        </div>
-        <div class="tempo-row" id="tempoRow"></div>
+        <div class="song-body">
+          <div class="song-col">
+            <div class="song-section-label" data-i18n="startFrom">Start from</div>
+            <div id="sectionList"></div>
+            <!-- Standing "what to practise next" line. Replaced the sequential
+                 section lock: every section is playable and the app says where
+                 it would start, rather than deciding for the player. -->
+            <div class="song-target-hint" id="songTargetHint" style="display: none"></div>
+          </div>
 
-        <div class="song-section-label" data-i18n="startFrom">Start from</div>
-        <div id="sectionList"></div>
+          <div class="song-col">
+            <!-- Mode first: it decides which of the options below exist. -->
+            <div class="song-section-label" data-i18n="modeLabel">Mode</div>
+            <div class="hand-row" id="modeRow">
+              <button class="hand-btn" data-mode="listen" data-i18n="modeListen">🎧 Listen</button>
+              <button class="hand-btn active" data-mode="guided" data-i18n="modeGuided">
+                ✨ Guided
+              </button>
+              <button class="hand-btn" data-mode="rhythm" data-i18n="modeRhythm">🎵 Rhythm</button>
+            </div>
+            <!-- In-context, one-line explainer for the selected mode. Owned by
+                 renderSongPanel (updates as the mode changes) — teaches the
+                 three modes where the choice is made, without a tutorial. -->
+            <div id="modeHint" class="mode-hint"></div>
 
-        <div class="song-section-label" data-i18n="whichHand">Which hand?</div>
-        <div class="hand-row" id="handRow">
-          <button class="hand-btn" data-hand="L" data-i18n="leftOnly">👈 Left only</button>
-          <button class="hand-btn active" data-hand="both" data-i18n="bothHands">🤝 Both</button>
-          <button class="hand-btn" data-hand="R" data-i18n="rightOnly">Right only 👉</button>
+            <div class="song-section-label" data-i18n="whichHand">Which hand?</div>
+            <div class="hand-row" id="handRow">
+              <button class="hand-btn" data-hand="L" data-i18n="leftOnly">👈 Left only</button>
+              <button class="hand-btn active" data-hand="both" data-i18n="bothHands">
+                🤝 Both
+              </button>
+              <button class="hand-btn" data-hand="R" data-i18n="rightOnly">Right only 👉</button>
+            </div>
+
+            <!-- Hidden as a block while the mode fixes the tempo (guided, and
+                 full-song listen): five padlocked buttons that cannot be
+                 pressed only asked a question with no answer. -->
+            <div class="tempo-block">
+              <div class="song-section-label" data-i18n="tempo">
+                Tempo
+                <span id="songBpmHint" class="song-bpm-hint"></span>
+              </div>
+              <div class="tempo-row" id="tempoRow"></div>
+            </div>
+
+            <div class="opt-row" id="ghostRow">
+              <div class="opt-toggle" id="ghostToggle"></div>
+              <div data-i18n="ghostPlayback">👻 Ghost playback (demo)</div>
+            </div>
+            <div class="opt-row" id="metronomeRow">
+              <div class="opt-toggle" id="metronomeToggle"></div>
+              <div data-i18n="metronome">🥁 Metronome</div>
+            </div>
+            <!-- Loop practice — kid-initiated toggle (banned-list: never forced).
+                 Shown for guided + rhythm; hidden in listen. -->
+            <div class="opt-row" id="loopRow">
+              <div class="opt-toggle" id="loopToggle"></div>
+              <div data-i18n="loopPractice">🔁 Loop this part</div>
+            </div>
+            <!-- Listen-mode only: play through every section back-to-back. -->
+            <div class="opt-row" id="fullSongRow">
+              <div class="opt-toggle" id="fullSongToggle"></div>
+              <div data-i18n="playFullSong">🎵 Play full song</div>
+            </div>
+          </div>
         </div>
 
-        <div class="song-section-label" data-i18n="modeLabel">Mode</div>
-        <div class="hand-row" id="modeRow">
-          <button class="hand-btn" data-mode="listen" data-i18n="modeListen">🎧 Listen</button>
-          <button class="hand-btn active" data-mode="guided" data-i18n="modeGuided">
-            ✨ Guided
-          </button>
-          <button class="hand-btn" data-mode="rhythm" data-i18n="modeRhythm">🎵 Rhythm</button>
-        </div>
-        <!-- In-context, one-line explainer for the selected mode. Owned by
-             renderSongPanel (updates as the mode changes) — teaches the three
-             modes where the choice is made, without a separate tutorial. -->
-        <div id="modeHint" class="mode-hint"></div>
-        <div class="opt-row" id="ghostRow">
-          <div class="opt-toggle" id="ghostToggle"></div>
-          <div data-i18n="ghostPlayback">👻 Ghost playback (demo)</div>
-        </div>
-        <div class="opt-row" id="metronomeRow">
-          <div class="opt-toggle" id="metronomeToggle"></div>
-          <div data-i18n="metronome">🥁 Metronome</div>
-        </div>
-        <!-- Loop practice — kid-initiated toggle (banned-list: never forced).
-             Shown for guided + rhythm; hidden in listen. -->
-        <div class="opt-row" id="loopRow">
-          <div class="opt-toggle" id="loopToggle"></div>
-          <div data-i18n="loopPractice">🔁 Loop this part</div>
-        </div>
-        <!-- Listen-mode only: play through every section back-to-back. -->
-        <div class="opt-row" id="fullSongRow">
-          <div class="opt-toggle" id="fullSongToggle"></div>
-          <div data-i18n="playFullSong">🎵 Play full song</div>
-        </div>
-
-        <!-- Standing "what to practise next" line. Replaced the sequential
-             section lock: every section is playable and the app says where it
-             would start, rather than deciding for the player. -->
-        <div class="song-target-hint" id="songTargetHint" style="display: none"></div>
-
-        <!-- Feed-forward nudge: shown above Start when the selected section was
-             a recent struggle. Text + a one-tap "set it up for me" button —
-             both owned by renderSongPanel (struggle-depth + mode aware). -->
-        <div class="song-preflight-hint" id="songPreflightHint" style="display: none">
-          <span id="songPreflightText"></span>
-          <button id="songPreflightApply" type="button" style="display: none"></button>
-        </div>
-        <div class="song-actions">
-          <button id="songBack" data-i18n="back">Back</button>
-          <!-- Label is owned by renderSongPanel (mode-aware: Listen vs Guided/Rhythm).
-             No data-i18n here — that would race renderSongPanel on lang change. -->
-          <button id="songStart" class="primary">▶ Start practice</button>
+        <div class="song-foot">
+          <!-- Feed-forward nudge: shown above Start when the selected section
+               was a recent struggle. Text + a one-tap "set it up for me" button
+               — both owned by renderSongPanel (struggle-depth + mode aware). -->
+          <div class="song-preflight-hint" id="songPreflightHint" style="display: none">
+            <span id="songPreflightText"></span>
+            <button id="songPreflightApply" type="button" style="display: none"></button>
+          </div>
+          <div class="song-actions">
+            <button id="songBack" data-i18n="back">Back</button>
+            <!-- Label is owned by renderSongPanel (mode-aware: Listen vs Guided/Rhythm).
+                 No data-i18n here — that would race renderSongPanel on lang change. -->
+            <button id="songStart" class="primary">▶ Start practice</button>
+          </div>
         </div>
       </div>
     </div>

@@ -274,6 +274,13 @@ describe('createSongPanelRender — tempo row', () => {
     expect(deps.practice.tempoPct).toBe(50);
   });
 
+  it('the tempo row is not marked fixed when the player can choose a tempo', () => {
+    const deps = makeDeps();
+    deps.practice.mode = 'rhythm';
+    createSongPanelRender(deps).render();
+    expect(deps.dom.tempoRow.classList.contains('fixed')).toBe(false);
+  });
+
   it('clicking a locked tempo does NOT update', () => {
     const deps = makeDeps({
       songProg: () => makeProgress({ tempos: { 50: true, 60: true } }),
@@ -290,6 +297,8 @@ describe('createSongPanelRender — tempo row', () => {
     deps.practice.fullSongMode = true;
     createSongPanelRender(deps).render();
     expect(deps.dom.tempoRow.style.opacity).toBe('0.55');
+    // `fixed` is what the stylesheet reads to fold the whole tempo block away.
+    expect(deps.dom.tempoRow.classList.contains('fixed')).toBe(true);
     const buttons = deps.dom.tempoRow.querySelectorAll('button');
     expect(buttons[0].classList.contains('locked')).toBe(true);
     expect(buttons[4].classList.contains('locked')).toBe(false); // 100 active

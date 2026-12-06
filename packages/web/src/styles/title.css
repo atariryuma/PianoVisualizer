@@ -3,7 +3,10 @@
        device opts into prefers-reduced-motion. */
 #startScreen::before {
   content: '';
-  position: absolute;
+  /* fixed, not absolute: an absolute box taller than the screen adds to the
+     scroller's height, and the title could be scrolled into ~110px of
+     nothing on an iPad mini. A fixed box paints the same and adds none. */
+  position: fixed;
   top: 50%;
   left: 50%;
   width: min(900px, 90vw);
@@ -151,16 +154,25 @@
 
 /* J6: title-screen "Continue" button. */
 .title-continue {
-  width: min(92vw, 380px);
+  width: min(92vw, 460px);
   margin: 0 auto var(--sp-4, 8px);
 }
 .title-continue[hidden] {
   display: none;
 }
-.title-continue-btn {
+/* The lead action of a returning player: the biggest, brightest thing on the
+   screen, above the shelf. */
+.title-continue .title-continue-btn {
   width: 100%;
-  background: linear-gradient(135deg, rgba(255, 215, 120, 0.22), rgba(255, 160, 200, 0.22));
-  border-color: rgba(255, 220, 150, 0.5);
+  min-height: 60px;
+  font-size: var(--fs-lg);
+  color: #fff;
+  background: linear-gradient(135deg, rgba(236, 130, 190, 0.85), rgba(140, 100, 240, 0.85));
+  border-color: rgba(255, 255, 255, 0.35);
+  box-shadow: 0 8px 28px rgba(150, 100, 240, 0.35);
+}
+.title-continue .title-continue-btn:hover {
+  background: linear-gradient(135deg, rgba(246, 145, 200, 0.95), rgba(155, 115, 250, 0.95));
 }
 /* Cloud-sync state on the title screen (connected players only). Quiet by
    default; `.attention` = the sign-in ran out and nothing is syncing. */
@@ -313,4 +325,97 @@ body[data-layout='phone-portrait'] #startScreen p {
 #startBtn:disabled {
   opacity: 0.6;
   cursor: wait;
+}
+
+/* ---- The song shelf ---- */
+.shelf-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--tap-min, 44px);
+  margin-top: var(--sp-2);
+  padding: 0 6px;
+}
+.shelf-title {
+  font-size: 0.82rem;
+  letter-spacing: 0.14em;
+  color: rgba(255, 255, 255, 0.55);
+}
+.shelf-edit {
+  min-height: var(--tap-min, 44px);
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: rgba(200, 180, 255, 0.9);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.shelf-edit[hidden] {
+  display: none;
+}
+.shelf-edit[aria-pressed='true'] {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+}
+
+/* A song tile is a card, not a pill: it has a second line (its progress) and
+   a card holds two lines without looking squeezed. */
+#modeButtons .practice-song-btn,
+#modeButtons #addSongBtn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 76px;
+  border-radius: 20px;
+}
+#modeButtons #addSongBtn {
+  border-style: dashed;
+  background: rgba(40, 30, 70, 0.3);
+}
+.song-tile-progress {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: min(100%, 220px);
+  font-size: 0.74rem;
+  letter-spacing: 0.02em;
+  color: rgba(255, 236, 170, 0.95);
+}
+.song-tile-stars {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+.song-tile-bar {
+  flex: 1 1 auto;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  overflow: hidden;
+}
+.song-tile-bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ffd978, #ffb3d1);
+}
+.mode-btn.is-loading .song-tile-progress {
+  visibility: hidden;
+}
+
+/* Free play and the journal: one quieter row under the shelf. */
+.title-secondary {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: var(--sp-2);
+}
+.title-secondary .mode-btn {
+  flex: 1 1 200px;
+  max-width: 320px;
 }

@@ -475,6 +475,14 @@ Details, research basis and DOM ids:
   pseudo-section `FULL_SONG_SECTION_ID = '__full'`, counts toward star totals.
   `libraryMastered` is the true 100 % (every song platinum and every full run
   ★3).
+- **Song panel: ▶ Start is always on screen.** The card is three bands
+  (`.song-head` / `.song-body` / `.song-foot`) and only the body scrolls; two
+  columns on a wide screen. A tempo row the mode fixes is hidden
+  (`.tempo-row.fixed`), not shown as padlocks.
+- **Title screen: "Continue" leads, songs are a shelf.** A tile shows its own
+  progress (`title-song-tiles.ts`: stars out of the reachable total, touched
+  songs only — never "0 / n"). ✕ on an added song exists only in the shelf's
+  edit mode (`#songEditToggle`). Free play and the journal sit under the shelf.
 - Onboarding is a dismissible welcome card, never a blocking tutorial. Free play
   progress is deliberately **not** persisted.
 - Journal and title screen show only positive, self-referenced numbers (weekly

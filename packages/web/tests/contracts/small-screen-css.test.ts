@@ -7,6 +7,8 @@
 // happy-dom does no layout, so this pins the rule at source level.
 
 import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { readCss } from '../support/source';
 
 const css = readCss();
@@ -50,5 +52,74 @@ describe('#startScreen overflow', () => {
   it('centres with auto margins, which collapse when there is no room', () => {
     expect(ruleBody('#startScreen h1')).toMatch(/margin-top:\s*auto;/);
     expect(ruleBody('#startScreen::after')).toMatch(/margin-top:\s*auto;/);
+  });
+});
+
+// ▶ Start used to be the last thing in one long scrolling card: below the fold
+// on an iPad mini, so starting a section took a scroll every time. The card is
+// now three bands and only the middle one scrolls.
+describe('song panel: Start stays on screen', () => {
+  it('the card itself does not scroll; its body does', () => {
+    const card = ruleBody('.song-card');
+    expect(card).toMatch(/flex-direction:\s*column;/);
+    expect(card).toMatch(/overflow:\s*hidden;/);
+    expect(card).not.toMatch(/overflow-y:\s*auto/);
+    const body = ruleBody('.song-body');
+    expect(body).toMatch(/overflow-y:\s*auto;/);
+    expect(body).toMatch(/min-height:\s*0;/);
+    expect(ruleBody('.song-foot')).toMatch(/flex:\s*none;/);
+  });
+
+  it('the scrolling band is in the pan-y tier (a scroller with no touch-action cannot be swiped)', () => {
+    const noComments = css.replace(/\/\*[\s\S]*?\*\//g, '');
+    expect(noComments).toMatch(
+      /\.song-body,[^{]*\{\s*touch-action:\s*pan-y;\s*overscroll-behavior:\s*contain;/
+    );
+  });
+
+  it('Start and Back live in the foot, outside the scrolling band', () => {
+    const html = readFileSync(join(__dirname, '..', '..', 'index.html'), 'utf8');
+    const foot = html.slice(html.indexOf('class="song-foot"'));
+    const body = html.slice(html.indexOf('class="song-body"'), html.indexOf('class="song-foot"'));
+    expect(foot).toContain('id="songStart"');
+    expect(foot).toContain('id="songBack"');
+    expect(body).not.toContain('id="songStart"');
+    expect(body).toContain('id="sectionList"');
+  });
+});
+
+// The title screen: songs are the shelf, and ✕ on an added song exists only in
+// the shelf's edit mode. It used to sit on every tile, 8 px from the label, so
+// a tap meant for the song could land on delete.
+describe('title screen shelf', () => {
+  const noComments = css.replace(/\/\*[\s\S]*?\*\//g, '');
+
+  it('hides the delete button outside edit mode', () => {
+    expect(noComments).toMatch(
+      /#userSongList:not\(\.editing\) \.practice-song-tile-wrap > \.my-remove\s*\{\s*display:\s*none;/
+    );
+  });
+
+  it('the glow behind the title adds no scroll height (fixed, not absolute)', () => {
+    const glow = ruleBody('#startScreen::before');
+    expect(glow).toMatch(/position:\s*fixed;/);
+  });
+
+  it('songs come before free play and the journal, with the edit toggle in the shelf head', () => {
+    const html = readFileSync(join(__dirname, '..', '..', 'index.html'), 'utf8');
+    const grid = html.slice(
+      html.indexOf('id="modeButtons"'),
+      html.indexOf('id="libraryMasteryStrip"')
+    );
+    const at = (needle: string): number => {
+      const i = grid.indexOf(needle);
+      expect(i, needle).toBeGreaterThanOrEqual(0);
+      return i;
+    };
+    expect(at('id="songEditToggle"')).toBeLessThan(at('data-song="fur_elise"'));
+    expect(at('data-song="alla_turca"')).toBeLessThan(at('id="userSongList"'));
+    expect(at('id="userSongList"')).toBeLessThan(at('id="addSongBtn"'));
+    expect(at('id="addSongBtn"')).toBeLessThan(at('id="startBtn"'));
+    expect(at('id="startBtn"')).toBeLessThan(at('id="journalBtn"'));
   });
 });

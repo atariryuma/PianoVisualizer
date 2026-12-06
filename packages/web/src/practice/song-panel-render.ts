@@ -212,6 +212,10 @@ export function createSongPanelRender(deps: SongPanelRenderDeps): SongPanelRende
       deps.dom.tempoRow.appendChild(btn);
     }
     deps.dom.tempoRow.style.opacity = tempoLocked ? '0.55' : '';
+    // The stylesheet hides the whole tempo block on this class (a row of
+    // padlocks that cannot be pressed asks a question with no answer); the
+    // opacity is what a browser without :has() falls back to.
+    deps.dom.tempoRow.classList.toggle('fixed', tempoLocked);
 
     deps.dom.sectionList.innerHTML = '';
     if (!currentSong || !currentSong._loaded || currentSong.sections.length === 0) {
