@@ -107,7 +107,9 @@ function makeFakeOsmdLib(instanceOpts: FakeInstanceOpts = {}) {
   };
 
   const lib = {
-    OpenSheetMusicDisplay: vi.fn().mockImplementation(() => instance),
+    OpenSheetMusicDisplay: vi.fn(function () {
+      return instance; // called with `new`: an arrow function cannot be
+    }),
   } as unknown as Parameters<typeof createOsmdInit>[0]['opensheetmusicdisplay'];
 
   return {

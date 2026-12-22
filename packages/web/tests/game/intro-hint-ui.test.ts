@@ -17,6 +17,9 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { createIntroHintUi, type IntroHintUiDeps } from '../../src/game/intro-hint-ui';
 
+// happy-dom has no dialogs; spyOn needs something to replace.
+window.alert ??= () => {};
+
 // ─── fixture ────────────────────────────────────────────────────────
 
 function makeFixture(over: Partial<IntroHintUiDeps> = {}) {
