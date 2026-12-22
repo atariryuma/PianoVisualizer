@@ -21,11 +21,11 @@
     "tone": "^14.9.17"
   },
   "devDependencies": {
-    "happy-dom": "^15.11.0",
+    "happy-dom": "^21.0.4",
     "puppeteer-core": "^24.43.0",
     "typescript": "^5.6.3",
-    "vite": "^5.4.11",
-    "vite-plugin-pwa": "^0.21.0",
-    "vitest": "^2.1.5"
+    "vite": "^8.4.5",
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2"
   }
 }
