@@ -135,7 +135,8 @@ export interface UserSongsUiDeps {
     }
   ): Promise<{ id: string }>;
   renameUserSong(id: string, newTitle: string, newComposer: string): Promise<void>;
-  removeUserSong(id: string): Promise<void>;
+  /** `fromSync` drops the copy only: no tombstone, and progress stays. */
+  removeUserSong(id: string, opts?: { fromSync?: boolean }): Promise<void>;
   /** Bootstrap a record into the in-memory SONGS map after import.
    *  Return value is ignored — `unknown` lets the legacy implementation
    *  resolve to the registered song record without forcing a wrapper. */
@@ -702,16 +703,21 @@ export function createUserSongsUi(deps: UserSongsUiDeps): UserSongsUi {
           if (typeof raw.sha === 'string') rec.sha = raw.sha;
           if (typeof raw.updatedAt === 'number') rec.updatedAt = raw.updatedAt;
         }
+        // Before the write: a song stored but not registered must roll back too.
+        addedIds.push(id);
         await deps.userDbPut(rec);
         await deps.registerUserSong(rec);
-        addedIds.push(id);
       }
       return addedIds.length;
     } catch (err) {
-      // Best-effort rollback so the user isn't left with half a library.
+      // Best-effort rollback so the user isn't left with half a library. Not the
+      // player's own delete: that drops the song's progress and records a final
+      // tombstone, which sync then carries to every device. A failed import is not
+      // a decision to delete anything (progress can predate the song here, after a
+      // restored backup).
       for (const id of addedIds) {
         try {
-          await deps.removeUserSong(id);
+          await deps.removeUserSong(id, { fromSync: true });
         } catch (e) {
           console.warn('[import-rollback] removeUserSong failed:', id, (e as Error)?.message);
         }
