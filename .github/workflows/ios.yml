@@ -32,17 +32,13 @@ on:
           - beta
           - release
 
-# See web.yml for the rationale on this flag.
-env:
-  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
-
 jobs:
   build:
     name: Build iOS app
     runs-on: macos-latest
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Skip if ios/ not generated yet
         id: check
@@ -55,11 +51,11 @@ jobs:
           fi
 
       - if: steps.check.outputs.skip == 'false'
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
         # Reads version from package.json#packageManager.
 
       - if: steps.check.outputs.skip == 'false'
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: pnpm
@@ -130,7 +126,7 @@ jobs:
 
       - if: steps.check.outputs.skip == 'false'
         name: Upload .ipa (if produced)
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: piano-visualizer.ipa
           path: packages/mobile/ios/App/build/*.ipa

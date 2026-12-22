@@ -47,6 +47,7 @@ function makeFixture(over: Partial<PracticeProgressDeps> = {}) {
     getSongProgress: mocks.getSongProgress,
     recordPracticeDay: mocks.recordPracticeDay,
     formatDateKey: mocks.formatDateKey,
+    mergeProgress: (local) => local as never,
   };
   const practice = { progress: null as Record<string, unknown> | null };
   const deps: PracticeProgressDeps = {

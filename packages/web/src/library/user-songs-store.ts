@@ -40,6 +40,7 @@
 // returns the existing song instead of minting a twin. `canonicalizeIds()`
 // moves records (and their progress) from the old scheme, once.
 
+import { editStamp } from './edit-stamp';
 import {
   bundledSongId,
   contentSongId,
@@ -522,7 +523,7 @@ export function createUserSongsStore(deps: UserSongsStoreDeps): UserSongsStore {
     if (!rec) throw new Error('Song not found: ' + id);
     rec.title = newTitle;
     rec.composer = newComposer;
-    rec.updatedAt = deps.now();
+    rec.updatedAt = editStamp(rec, deps.now());
     await deps.userDb.put(rec);
     const song = deps.songs[id];
     if (song) {
@@ -608,7 +609,7 @@ export function createUserSongsStore(deps: UserSongsStoreDeps): UserSongsStore {
     list: () => deps.userDb.all(),
     applyFromSync,
     touch(record) {
-      record.updatedAt = deps.now();
+      record.updatedAt = editStamp(record, deps.now());
       deps.onChanged?.();
     },
   };

@@ -92,16 +92,17 @@ export interface MidiDispatch {
 
   /** Clear the BLE-redelivery dedupe cache. Called from session
    *  reset so a long mic-only session followed by a MIDI reconnect
-   *  doesn't accidentally swallow the first note-on (when its
-   *  `(midi<<8)|velocity` key happens to match a stale entry). */
+   *  doesn't accidentally swallow the first note-on (when it
+   *  happens to match a stale entry). */
   reset(): void;
 }
 
 const DEFAULT_DEDUPE_MS = 30;
 
 export function createMidiDispatch(deps: MidiDispatchDeps): MidiDispatch {
-  let lastNoteOnKey = -1;
-  let lastNoteOnTime = 0;
+  // Per note, not just the last one: a keyboard bound through two ports sends a
+  // chord as C-E-G, C-E-G, where no note repeats the one right before it.
+  const recentNoteOns = new Map<number, { velocity: number; time: number }>();
   const dedupeWindowMs = deps.dedupeWindowMs ?? DEFAULT_DEDUPE_MS;
 
   function dispatch(status: number, a: number, b: number, inputLagMs = 0): void {
@@ -115,10 +116,9 @@ export function createMidiDispatch(deps: MidiDispatchDeps): MidiDispatch {
     // following note-on changing velocity (rare at the same v) or
     // outliving the 30 ms window.
     if (cmd === 0x90 && b > 0) {
-      const key = (a << 8) | b;
-      if (key === lastNoteOnKey && now - lastNoteOnTime < dedupeWindowMs) return;
-      lastNoteOnKey = key;
-      lastNoteOnTime = now;
+      const last = recentNoteOns.get(a);
+      if (last && last.velocity === b && now - last.time < dedupeWindowMs) return;
+      recentNoteOns.set(a, { velocity: b, time: now });
     }
     deps.midiInput.lastEventTime = now;
 
@@ -162,13 +162,16 @@ export function createMidiDispatch(deps: MidiDispatchDeps): MidiDispatch {
       // note-off で同一鍵のデデュープキーを解除する。デデュープは BLE の
       // 再送だけを潰すのが目的で、note-off を挟んだ「正当な同音連打」は
       // 通すべき（さもないと速いスタッカート2打目が落ちる）。
-      if (lastNoteOnKey >> 8 === a) lastNoteOnKey = -1;
+      recentNoteOns.delete(a);
       // Note-off is NOT gated on the active source: a source switch mid-press
       // would otherwise strand the key lit forever (the note-on that lit it was
       // let through under the old source, and nothing else clears it).
       deps.onMidiNoteOff(a);
     } else if (cmd === 0xb0) {
-      if (!deps.isMidiActive()) return;
+      // Same reason as note-off: a pedal released while the mic is selected must
+      // still count, or every later key stays lit as if it were held down.
+      const pedalUp = a === 64 && b < 64;
+      if (!pedalUp && !deps.isMidiActive()) return;
       deps.onMidiCC(a, b);
     }
   }
@@ -193,8 +196,7 @@ export function createMidiDispatch(deps: MidiDispatchDeps): MidiDispatch {
     dispatch,
     onMessage,
     reset: () => {
-      lastNoteOnKey = -1;
-      lastNoteOnTime = 0;
+      recentNoteOns.clear();
     },
   };
 }

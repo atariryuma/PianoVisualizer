@@ -145,6 +145,15 @@ describe('dispatch — command routing', () => {
     expect(mocks.onMidiNoteOff).toHaveBeenCalledWith(64);
   });
 
+  it('mic pinned + pedal: the release passes through, a press does not', () => {
+    const { d, mocks } = makeDispatch({ isMidiActive: () => false });
+    d.dispatch(0xb0, 64, 127);
+    d.dispatch(0xb0, 1, 0); // some other controller
+    expect(mocks.onMidiCC).not.toHaveBeenCalled();
+    d.dispatch(0xb0, 64, 0);
+    expect(mocks.onMidiCC).toHaveBeenCalledWith(64, 0);
+  });
+
   it('!practice + noteOn → no matchNoteOnset', () => {
     const { d, mocks } = makeDispatch();
     d.dispatch(0x90, 64, 100);
@@ -190,6 +199,23 @@ describe('dispatch — BLE dedupe', () => {
     nowSpy.mockReturnValue(15); // still within 30ms of the first note-on
     d.dispatch(0x90, 60, 100); // legit staccato re-strike must NOT be swallowed
     expect(mocks.onMidiNoteOn).toHaveBeenCalledTimes(2);
+  });
+
+  it('drops a chord mirrored by a second port of the same keyboard', () => {
+    const { d, mocks } = makeDispatch({ practice: { enabled: true } });
+    for (const note of [60, 64, 67, 60, 64, 67]) d.dispatch(0x90, note, 100);
+    expect(mocks.matchNoteOnset.mock.calls.map((c) => c[0])).toEqual([60, 64, 67]);
+    expect(mocks.onMidiNoteOn).toHaveBeenCalledTimes(3);
+  });
+
+  it('a note-off clears the dedupe of its own note only', () => {
+    const { d, mocks } = makeDispatch();
+    d.dispatch(0x90, 60, 100);
+    d.dispatch(0x90, 64, 100);
+    d.dispatch(0x80, 60, 0);
+    d.dispatch(0x90, 60, 100); // re-strike
+    d.dispatch(0x90, 64, 100); // mirrored
+    expect(mocks.onMidiNoteOn.mock.calls.map((c) => c[0])).toEqual([60, 64, 60]);
   });
 
   it('passes second event when >30ms apart', () => {

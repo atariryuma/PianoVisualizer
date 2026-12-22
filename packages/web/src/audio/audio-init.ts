@@ -345,6 +345,8 @@ export interface AudioLifecycleDeps {
   /** Recovery seam — usually the same `recover()` returned by
    *  createAudioRecovery in this module. */
   recover: () => Promise<void>;
+  /** MicLifecycle.recoverLost — runs once the context is known to be healthy. */
+  recoverMic?: () => Promise<unknown>;
   /** Predicate read on entry to both handlers; devicechange + the
    *  wake-lock branch of visibilitychange are gated by it. */
   isRunning: () => boolean;
@@ -468,13 +470,20 @@ export function createAudioLifecycle(deps: AudioLifecycleDeps): AudioLifecycle {
           // Race with another resume / OS denial — fall through.
         }
       }
-      if (ctx.state === 'running') return; // benign event, no work needed
+      if (ctx.state === 'running') {
+        // The context is fine; a mic whose device left may have a successor now.
+        void deps.recoverMic?.();
+        return;
+      }
 
       // Still not running (state stays 'suspended' after resume, or
       // 'closed'). Heavy recovery.
-      deps.recover().catch((e: unknown) => {
-        warn('[AUDIO] devicechange recovery: ' + (e instanceof Error ? e.message : String(e)));
-      });
+      deps
+        .recover()
+        .then(() => deps.recoverMic?.())
+        .catch((e: unknown) => {
+          warn('[AUDIO] devicechange recovery: ' + (e instanceof Error ? e.message : String(e)));
+        });
     }, debounceMs);
   }
 
@@ -556,6 +565,8 @@ export function createAudioLifecycle(deps: AudioLifecycleDeps): AudioLifecycle {
         }
       }
     }
+
+    if (deps.isRunning()) void deps.recoverMic?.();
 
     if (!deps.navigator.requestMIDIAccess) return;
     if (deps.midiInput.enabled) {

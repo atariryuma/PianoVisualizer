@@ -326,6 +326,11 @@ button.is-busy {
   font-size: 0.9rem;
 }
 
+/* The selected row's outline is inline, so the focus ring is a shadow. */
+.section-row:focus-visible {
+  box-shadow: 0 0 0 3px rgba(108, 224, 255, 0.85);
+}
+
 .section-row.locked {
   opacity: 0.4;
 }

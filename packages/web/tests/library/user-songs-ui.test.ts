@@ -17,6 +17,7 @@ import {
   type UiLibraryEntry,
   type UiSongRef,
 } from '../../src/library/user-songs-ui';
+import { createUserSongsStore } from '../../src/library/user-songs-store';
 
 function makeDom(): UserSongsUiDom {
   document.body.innerHTML = `
@@ -617,6 +618,59 @@ describe('createUserSongsUi — import', () => {
     };
     if (retired) expect(rec.id).not.toBe('usr_old');
     else expect(rec.id).toBe('usr_old');
+  });
+
+  it.each([
+    ['storing the second song', 'userDbPut' as const],
+    ['registering the second song', 'registerUserSong' as const],
+  ])('a failure while %s rolls back without deleting progress', async (_name, failing) => {
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    // The real store's remove(): the rule under test is what it does to progress.
+    const practice = {
+      progress: { songs: { usr_a: { stars: 3 } } } as {
+        songs: Record<string, unknown>;
+        deletedSongs?: Record<string, number>;
+      },
+    };
+    const rows = new Set<string>();
+    const store = createUserSongsStore({
+      userDb: { delete: async (id: string) => void rows.delete(id) },
+      songs: {},
+      url: { revokeObjectURL: () => undefined },
+      getPractice: () => practice,
+      savePracticeProgress: () => undefined,
+      now: () => 1000,
+    } as unknown as Parameters<typeof createUserSongsStore>[0]);
+    let registered = 0;
+    const deps = makeDeps({
+      removeUserSong: store.remove,
+      userDbPut: vi.fn(async (rec: { id: string }) => {
+        if (failing === 'userDbPut' && rows.size === 1) throw new Error('quota');
+        rows.add(rec.id);
+      }) as unknown as UserSongsUiDeps['userDbPut'],
+      registerUserSong: vi.fn(async () => {
+        if (failing === 'registerUserSong' && ++registered === 2) throw new Error('broken');
+      }),
+    });
+    createUserSongsUi(deps);
+    const song = (id: string) => ({
+      id,
+      title: id,
+      mxlDataUrl: 'data:application/xml;base64,PHNjb3JlLz4=',
+      mimeType: 'application/xml',
+      sectionDefs: [],
+    });
+    const json = JSON.stringify({ version: 1, songs: [song('usr_a'), song('usr_b')] });
+    Object.defineProperty(deps.dom.importInput, 'files', {
+      value: [new File([json], 'lib.json', { type: 'application/json' })],
+      configurable: true,
+    });
+    deps.dom.importInput!.dispatchEvent(new Event('change', { bubbles: true }));
+    await vi.waitFor(() => expect(deps.dom.status.classList.contains('error')).toBe(true));
+    expect([...rows]).toEqual([]);
+    expect(practice.progress.songs).toEqual({ usr_a: { stars: 3 } });
+    expect(practice.progress.deletedSongs).toBeUndefined();
   });
 
   it('rejects malformed JSON', async () => {

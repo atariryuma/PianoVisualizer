@@ -330,6 +330,10 @@ export function createMidiPorts(deps: MidiPortsDeps): MidiPorts {
     if (boundPorts.size > 0) {
       // Still MIDI-driven through the remaining port(s) — no mode flip.
       deps.setInputIndicator();
+      // Which keys came from the port that left is not tracked, and their
+      // note-offs will never arrive: clear them all. A key still down on the
+      // other port lights up again at its next press.
+      deps.clearHeldNotes?.();
       console.log('[MIDI] port detached — ' + boundPorts.size + ' port(s) still bound');
       return;
     }
