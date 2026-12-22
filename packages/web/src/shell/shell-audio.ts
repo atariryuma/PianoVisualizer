@@ -68,6 +68,8 @@ export interface ShellAudio {
   /** Mic suspend / resume. */
   suspendMic: () => void;
   resumeMic: () => Promise<unknown>;
+  /** Reopen a mic whose track ended by itself; otherwise a no-op. */
+  recoverLostMic: () => Promise<unknown>;
 }
 
 export function createShellAudio(deps: ShellAudioDeps): ShellAudio {
@@ -253,5 +255,6 @@ export function createShellAudio(deps: ShellAudioDeps): ShellAudio {
     recover: () => _audioRecovery.recover(),
     suspendMic: () => _micLifecycle.suspend(),
     resumeMic: () => _micLifecycle.resume(),
+    recoverLostMic: () => _micLifecycle.recoverLost(),
   };
 }
