@@ -446,6 +446,18 @@ describe('detach', () => {
     expect(clearHeldNotes).toHaveBeenCalledOnce();
   });
 
+  it('clears held notes when one of two keyboards leaves', () => {
+    const clearHeldNotes = vi.fn();
+    const { ports, midiInput } = makePorts({ clearHeldNotes });
+    const a = { name: 'a', state: 'connected' };
+    const b = { name: 'b', state: 'connected' };
+    ports.attach(a);
+    ports.attach(b);
+    ports.detach(a);
+    expect(midiInput.enabled).toBe(true);
+    expect(clearHeldNotes).toHaveBeenCalledOnce();
+  });
+
   it('restarts auto-rescan on detach even when mic is the healthy fallback', () => {
     const port: MidiPortRef = { name: 'r' };
     const { ports, midiInput, mocks } = makePorts();
