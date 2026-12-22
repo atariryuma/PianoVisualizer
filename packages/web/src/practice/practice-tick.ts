@@ -53,6 +53,8 @@ export interface PracticeTickPracticeRef {
   _dbgNextLog?: number;
   _lastProgUpdate: number;
   _sectionTargetCount?: number;
+  /** Keys still down whose length is not judged yet (practice-scoring). */
+  pendingHolds?: { readonly size: number };
 }
 
 /** Per-note shape touched by the tick. Mirrors the legacy
@@ -352,9 +354,20 @@ export function createPracticeTick(
 
     // 6. Section complete?
     let isComplete = deps.practice.currentNoteIdx >= len;
-    if (!isComplete && deps.practice.mode !== 'guided') {
+    if (deps.practice.mode !== 'guided') {
       const last = notes[len - 1];
-      isComplete = !!(last && elapsed > last.timeMs + last.durMs + hitWindowMs + 400);
+      const timeUp = !!last && elapsed > last.timeMs + last.durMs + hitWindowMs + 400;
+      // Every note has been reached, but the last one may still be sounding
+      // (listen) or be held down with its length yet to be judged (rhythm on a
+      // keyboard; the mic hears no release). Ending here cut both off.
+      if (isComplete && !deps.practice._completing) {
+        if (deps.practice.mode === 'listen') {
+          isComplete = notes.every((n) => elapsed >= n.timeMs + n.durMs);
+        } else if (deps.isMidiActive() && deps.practice.pendingHolds?.size) {
+          isComplete = false;
+        }
+      }
+      isComplete ||= timeUp;
     }
     if (!deps.practice._completing && isComplete) {
       deps.practice._completing = true;
