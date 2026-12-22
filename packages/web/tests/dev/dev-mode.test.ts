@@ -18,6 +18,9 @@ import {
   type DevModeDeps,
 } from '../../src/dev/dev-mode';
 
+// happy-dom has no dialogs; spyOn needs something to replace.
+window.alert ??= () => {};
+
 beforeEach(() => {
   document.body.innerHTML = '';
   localStorage.clear();
