@@ -1,34 +1,34 @@
 PODS:
-  - Capacitor (6.2.1):
+  - Capacitor (6.2.4):
     - CapacitorCordova
-  - CapacitorCordova (6.2.1)
+  - CapacitorCordova (6.2.4)
   - CapacitorPianoMidi (0.1.0):
     - Capacitor
   - CapacitorSplashScreen (6.0.4):
     - Capacitor
 
 DEPENDENCIES:
-  - "Capacitor (from `../../../../node_modules/.pnpm/@capacitor+ios@6.2.1_@capacitor+core@6.2.1/node_modules/@capacitor/ios`)"
-  - "CapacitorCordova (from `../../../../node_modules/.pnpm/@capacitor+ios@6.2.1_@capacitor+core@6.2.1/node_modules/@capacitor/ios`)"
+  - "Capacitor (from `../../../../node_modules/.pnpm/@capacitor+ios@6.2.4_@capacitor+core@6.2.4/node_modules/@capacitor/ios`)"
+  - "CapacitorCordova (from `../../../../node_modules/.pnpm/@capacitor+ios@6.2.4_@capacitor+core@6.2.4/node_modules/@capacitor/ios`)"
   - CapacitorPianoMidi (from `../../../plugins/capacitor-piano-midi`)
-  - "CapacitorSplashScreen (from `../../../../node_modules/.pnpm/@capacitor+splash-screen@6.0.4_@capacitor+core@6.2.1/node_modules/@capacitor/splash-screen`)"
+  - "CapacitorSplashScreen (from `../../../../node_modules/.pnpm/@capacitor+splash-screen@6.0.4_@capacitor+core@6.2.4/node_modules/@capacitor/splash-screen`)"
 
 EXTERNAL SOURCES:
   Capacitor:
-    :path: "../../../../node_modules/.pnpm/@capacitor+ios@6.2.1_@capacitor+core@6.2.1/node_modules/@capacitor/ios"
+    :path: "../../../../node_modules/.pnpm/@capacitor+ios@6.2.4_@capacitor+core@6.2.4/node_modules/@capacitor/ios"
   CapacitorCordova:
-    :path: "../../../../node_modules/.pnpm/@capacitor+ios@6.2.1_@capacitor+core@6.2.1/node_modules/@capacitor/ios"
+    :path: "../../../../node_modules/.pnpm/@capacitor+ios@6.2.4_@capacitor+core@6.2.4/node_modules/@capacitor/ios"
   CapacitorPianoMidi:
     :path: "../../../plugins/capacitor-piano-midi"
   CapacitorSplashScreen:
-    :path: "../../../../node_modules/.pnpm/@capacitor+splash-screen@6.0.4_@capacitor+core@6.2.1/node_modules/@capacitor/splash-screen"
+    :path: "../../../../node_modules/.pnpm/@capacitor+splash-screen@6.0.4_@capacitor+core@6.2.4/node_modules/@capacitor/splash-screen"
 
 SPEC CHECKSUMS:
-  Capacitor: c95400d761e376be9da6be5a05f226c0e865cebf
-  CapacitorCordova: 8d93e14982f440181be7304aa9559ca631d77fff
+  Capacitor: af4262de4106215f1d4c27c544be1ebf2a5c7a33
+  CapacitorCordova: 48049ee2e9e4c5ddc0f68d59ea1b47f9aeff9c0e
   CapacitorPianoMidi: 15f5d9cc71dfd75f5e3667d420c80532ec1bfdad
   CapacitorSplashScreen: ef140a8b1ea7244e0c245ce2dd4ce5251e7ab86a
 
-PODFILE CHECKSUM: f4517067d45b6c2f6caa69fa42ab8c6cefd4ebe8
+PODFILE CHECKSUM: bb3a408c81c562481318c61abeadd9c9e1be644c
 
 COCOAPODS: 1.17.0
