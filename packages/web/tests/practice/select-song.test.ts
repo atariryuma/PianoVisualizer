@@ -42,7 +42,7 @@ function makeFixture(
   dom.startScreen.style.display = 'block';
   dom.questDisplay.classList.add('visible');
 
-  const practice = { mode: 'free', progress: undefined as unknown };
+  const practice: SelectSongDeps['practice'] = { mode: 'free', progress: undefined };
   const state = { running: over.running ?? false };
 
   const t = vi.fn((k: string) => 'T:' + k);
@@ -310,5 +310,41 @@ describe('createSelectSong — side-effect callbacks', () => {
     fx.ss.selectSong('fur_elise');
     expect(fx.renderSongPanel).toHaveBeenCalled();
     expect(fx.initWebMIDI).toHaveBeenCalled();
+  });
+});
+
+describe('createSelectSong — settings of the previous song', () => {
+  const leftOver = { sectionIdx: 2, handFilter: 'L' as const, tempoPct: 100 };
+
+  it('do not carry over to a song never played', () => {
+    const fx = makeFixture();
+    fx.ss.selectSong('fur_elise');
+    Object.assign(fx.practice, leftOver);
+    fx.ss.selectSong('alla_turca');
+    expect(fx.practice).toMatchObject({ sectionIdx: 0, handFilter: null, tempoPct: 60 });
+  });
+
+  it('a song with remembered settings keeps those, and starts at its first section', () => {
+    const fx = makeFixture({ restoreSongSettings: () => ({ mode: 'rhythm' }) });
+    fx.ss.selectSong('fur_elise');
+    Object.assign(fx.practice, leftOver);
+    fx.ss.selectSong('alla_turca');
+    expect(fx.practice).toMatchObject({ sectionIdx: 0, handFilter: 'L', tempoPct: 100 });
+  });
+
+  it('reopening the same song changes nothing', () => {
+    const fx = makeFixture();
+    fx.ss.selectSong('fur_elise');
+    Object.assign(fx.practice, leftOver);
+    fx.ss.selectSong('fur_elise');
+    expect(fx.practice).toMatchObject(leftOver);
+  });
+
+  it('cancels a section start that is still waiting', () => {
+    const fx = makeFixture();
+    fx.ss.selectSong('fur_elise');
+    const before = fx.practice._startEpoch;
+    fx.ss.selectSong('alla_turca');
+    expect(fx.practice._startEpoch).not.toBe(before);
   });
 });

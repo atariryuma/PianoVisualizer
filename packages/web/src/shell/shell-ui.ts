@@ -74,7 +74,7 @@ export interface ShellUiDeps {
   /** Accumulate the just-finished attempt's elapsed time onto today's
    *  practice-minute bucket + persist (P2-19). */
   recordPracticeMinutes: () => void;
-  startPracticeSection: (sectionIdx: number) => Promise<void>;
+  startPracticeSection: (sectionIdx: number) => Promise<boolean>;
   stopPracticeAudio: () => void;
   /** Audio + boot. */
   initAudio: () => Promise<void>;

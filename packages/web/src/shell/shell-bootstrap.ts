@@ -166,12 +166,15 @@ export function boot(): void {
       {
         priority: 20,
         isOpen: () => _isVisible(DOM.sessionSummary),
-        close: () => DOM.sessionSummary?.classList.remove('visible'),
+        // Same as its Close button, which also resets the session.
+        close: () => DOM.sumClose.click(),
       },
       {
         priority: 10,
         isOpen: () => _isVisible(DOM.sectionResult),
-        close: () => DOM.sectionResult?.classList.remove('visible'),
+        // Same as its Quit button. Only hiding the card left the practice HUD
+        // up with every button dead, and no way out but a reload.
+        close: () => DOM.resQuit.click(),
       },
       {
         // a11y (G11): the song panel was the one aria-modal dialog with no
