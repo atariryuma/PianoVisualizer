@@ -83,7 +83,9 @@ function makeFixture(over: { hasAudioCtx?: boolean; gumReject?: Error; micPinned
 
   const refreshIntroHint = vi.fn();
 
+  const midi = { active: false };
   const lc = createMicLifecycle({
+    isMidiActive: () => midi.active,
     getInputSourcePref: () => (over.micPinned ? 'mic' : 'auto'),
     state,
     micConstraints: { audio: true },
@@ -100,6 +102,7 @@ function makeFixture(over: { hasAudioCtx?: boolean; gumReject?: Error; micPinned
 
   return {
     lc,
+    midi,
     state,
     audioCtx,
     gainNode,
@@ -712,5 +715,70 @@ describe('createMicLifecycle — dead-stream recovery', () => {
     fx.lc.suspend();
     expect(fx.state.agcGain).toBe(1.0);
     expect(fx.state.agcSmoothedRms).toBe(0);
+  });
+});
+
+describe('createMicLifecycle — a mic lost while in use', () => {
+  type Fx = ReturnType<typeof makeFixture>;
+  const endTrack = (fx: Fx): void => {
+    const track = fx.getMicStream()!.getTracks()[0] as unknown as FakeTrack;
+    const call = track.addEventListener.mock.calls.find((c) => c[0] === 'ended');
+    (call![1] as () => void)();
+  };
+
+  it('is reopened by recoverLost(), once', async () => {
+    const fx = makeFixture();
+    await fx.lc.acquire();
+    endTrack(fx);
+    expect(fx.state.micSuspended).toBe(true);
+    await fx.lc.recoverLost();
+    expect(fx.getMicStream()).not.toBeNull();
+    expect(fx.state).toMatchObject({ micSuspended: false, micPermissionFailed: false });
+    await fx.lc.recoverLost();
+    expect(fx.getUserMedia).toHaveBeenCalledTimes(2);
+  });
+
+  it('is reopened by resume(), so choosing the mic again works', async () => {
+    const fx = makeFixture();
+    await fx.lc.acquire();
+    endTrack(fx);
+    await fx.lc.resume();
+    expect(fx.getMicStream()).not.toBeNull();
+  });
+
+  it('stays closed while a keyboard is the input', async () => {
+    const fx = makeFixture();
+    await fx.lc.acquire();
+    endTrack(fx);
+    fx.midi.active = true;
+    await fx.lc.recoverLost();
+    expect(fx.getUserMedia).toHaveBeenCalledTimes(1);
+  });
+
+  it('recoverLost() never asks for a mic that was not lost', async () => {
+    const denied = makeFixture({ gumReject: new Error('denied') });
+    await denied.lc.resume();
+    denied.getUserMedia.mockClear();
+    await denied.lc.recoverLost();
+    expect(denied.getUserMedia).not.toHaveBeenCalled();
+  });
+});
+
+describe('createMicLifecycle — a keyboard attached while the mic was opening', () => {
+  it('drops the late stream and keeps the mic suspended', async () => {
+    const fx = makeFixture();
+    const late = makeStream('late');
+    let open!: () => void;
+    fx.getUserMedia.mockImplementationOnce(
+      () => new Promise((r) => (open = () => r(late as unknown as MediaStream)))
+    );
+    const decision = fx.lc.decideInitialInputMode();
+    await vi.waitFor(() => expect(fx.getUserMedia).toHaveBeenCalled());
+    fx.midi.active = true;
+    open();
+    expect(await decision).toEqual({ mode: 'midi-detected' });
+    expect(late.getTracks()[0].stop).toHaveBeenCalled();
+    expect(fx.getMicStream()).toBeNull();
+    expect(fx.state.micSuspended).toBe(true);
   });
 });

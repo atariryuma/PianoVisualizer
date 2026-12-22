@@ -160,6 +160,11 @@ export interface MicLifecycle {
   /** Bring the mic back up. Consults `getInputSourcePref` itself: a pinned 🎙️
    *  outranks the platform "don't even ask" heuristic. See the impl. */
   resume(): Promise<void>;
+  /** Reopen a mic whose track ended by itself (input device gone, capture
+   *  failure). No-op when that did not happen or another input is active, so it
+   *  is safe to call on every return to the foreground: a mic the player denied
+   *  is never asked for again here. */
+  recoverLost(): Promise<void>;
   /** Boot-time input source decision. Must be called after the
    *  audio graph is built (acquire() wires the mic into gainNode).
    *  Side-effects: `state.micSuspended` / `state.micPermissionFailed`
@@ -184,6 +189,8 @@ export function createMicLifecycle(deps: MicLifecycleDeps): MicLifecycle {
   // Concurrency lock — see header comment. Lives in the factory
   // closure so two callers share the same in-flight promise.
   let acquiring: Promise<unknown> | null = null;
+  /** The live track ended without us stopping it; nothing has replaced it yet. */
+  let lost = false;
 
   async function acquire(): Promise<unknown> {
     // 死んだストリーム（許可剥奪・デバイス消失・iOS 復帰失敗）を「取得済み」
@@ -220,6 +227,14 @@ export function createMicLifecycle(deps: MicLifecycleDeps): MicLifecycle {
           stream.getTracks().forEach((t) => t.stop());
           return;
         }
+        if (deps.isMidiActive?.()) {
+          // A keyboard took over while the permission dialog or the device open
+          // was pending. Its attach() had no mic to suspend yet, so this is the
+          // place that keeps "keyboard means no mic" true.
+          stream.getTracks().forEach((t) => t.stop());
+          deps.state.micSuspended = true;
+          return;
+        }
         const audioCtx = deps.getAudioCtx();
         const gainNode = deps.getGainNode();
         if (!audioCtx || !gainNode) {
@@ -248,6 +263,10 @@ export function createMicLifecycle(deps: MicLifecycleDeps): MicLifecycle {
               }
               deps.setMicSourceNode(null);
             }
+            // No stream any more: resume() and the source switch act on this flag,
+            // and without it the mic stayed dead until the app was restarted.
+            deps.state.micSuspended = true;
+            lost = true;
             deps.state.micPermissionFailed = true;
             deps.refreshIntroHint?.();
             if (deps.micMeterEl) deps.micMeterEl.classList.remove('visible');
@@ -260,6 +279,7 @@ export function createMicLifecycle(deps: MicLifecycleDeps): MicLifecycle {
         gainNode.gain.cancelScheduledValues(audioCtx.currentTime);
         gainNode.gain.setValueAtTime(1.0, audioCtx.currentTime);
         deps.state.micSuspended = false;
+        lost = false;
         // Both "we couldn't get the mic" flags are stale the moment we DO get
         // it, and clearing either has the same UI consequence, so it is one
         // block rather than two identical ones:
@@ -351,6 +371,11 @@ export function createMicLifecycle(deps: MicLifecycleDeps): MicLifecycle {
       deps.refreshIntroHint?.();
       if (deps.micMeterEl) deps.micMeterEl.classList.remove('visible');
     }
+  }
+
+  async function recoverLost(): Promise<void> {
+    if (!lost || deps.isMidiActive?.()) return;
+    await resume();
   }
 
   async function decideInitialInputMode(): Promise<InitialInputMode> {
@@ -469,6 +494,7 @@ export function createMicLifecycle(deps: MicLifecycleDeps): MicLifecycle {
         }),
       ]);
       if (timer !== null) clearT(timer);
+      if (deps.isMidiActive?.()) return { mode: 'midi-detected' };
       // Startup timing, because "the mic takes a while to come up" is a
       // stopwatch question and the device log had no way to answer it. The split
       // matters: a slow MIDI probe is ours to fix, a slow getUserMedia is the OS.
@@ -493,5 +519,5 @@ export function createMicLifecycle(deps: MicLifecycleDeps): MicLifecycle {
     }
   }
 
-  return { acquire, suspend, resume, decideInitialInputMode };
+  return { acquire, suspend, resume, recoverLost, decideInitialInputMode };
 }

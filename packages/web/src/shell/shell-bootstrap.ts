@@ -513,6 +513,7 @@ export function boot(): void {
     getInputSourcePref: () => prefs.inputSource,
     suspendMic: _audio.suspendMic,
     resumeMic: _audio.resumeMic,
+    recoverLostMic: _audio.recoverLostMic,
     recover: _audio.recover,
     refreshIntroHint: () => refreshIntroHint(),
     showHitChip: (kind, msg) => showHitChip(kind, msg),
