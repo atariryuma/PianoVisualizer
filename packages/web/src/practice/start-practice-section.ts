@@ -104,6 +104,8 @@ export interface PracticePartial {
   _completing?: boolean;
   /** 完了猶予タイマー — 再入時に回収する（practice-state-init 参照）。 */
   _completionTimer?: ReturnType<typeof setTimeout> | null;
+  /** See practice-state-init. */
+  _startEpoch?: number;
   _lastProgUpdate?: number;
   _sectionTargetCount?: number;
   _cursorScanIdx?: number;
@@ -311,14 +313,20 @@ const PRE_AUDIO_ANCHOR_SEC = Number.MAX_SAFE_INTEGER;
 
 export function createStartPracticeSection(
   deps: StartPracticeSectionDeps
-): (sectionIdx: number, opts?: { lapLead?: boolean }) => Promise<void> {
+): (sectionIdx: number, opts?: { lapLead?: boolean }) => Promise<boolean> {
+  /** Resolves to false when no section is running afterwards: the player left
+   *  while it was loading, or it cannot start (no score, nothing to play). The
+   *  caller must then make sure a usable screen is showing. */
   return async function startPracticeSection(
     sectionIdx: number,
     startOpts?: { lapLead?: boolean }
-  ): Promise<void> {
+  ): Promise<boolean> {
     deps.hideIntroHint();
     const song = deps.getCurrentSong();
-    if (!song) return;
+    if (!song) return false;
+    const epoch = deps.practice._startEpoch;
+    const playerLeft = (): boolean =>
+      deps.practice._startEpoch !== epoch || deps.getCurrentSong() !== song;
 
     // [DIAG-FULLSONG] Entry snapshot — captures the state right before
     // the fullSongMode branch is read so we can correlate stale flags
@@ -360,9 +368,14 @@ export function createStartPracticeSection(
       try {
         await deps.loadCurrentScore();
       } catch (e) {
-        deps.alert(deps.t('alertScoreLoadFailedFmt', { v: (e as Error).message }));
-        return;
+        if (!playerLeft()) {
+          deps.alert(deps.t('alertScoreLoadFailedFmt', { v: (e as Error).message }));
+        }
+        return false;
       }
+      // The load takes seconds on a slow connection. Starting now would run the
+      // section behind the title screen, or with another song's panel open.
+      if (playerLeft()) return false;
     }
 
     // Lock in count-in / lookahead lengths BEFORE buildSectionNotes
@@ -371,7 +384,7 @@ export function createStartPracticeSection(
     deps.recomputePracticeTimings(sectionIdx);
 
     const sec = song.sections?.[sectionIdx];
-    if (!sec) return;
+    if (!sec) return false;
 
     // 全曲ターゲット: listen の通し再生 + guided/rhythm の 1曲チャレンジ。
     // どのモードでも「タイムライン = 曲全体、バナー/HUD = 曲名」で共通。
@@ -400,10 +413,8 @@ export function createStartPracticeSection(
     // Bug fix (2026-05-08): bail out instead of starting a 0-note
     // session that would re-fire completePracticeSection on the very
     // first tick (the practice loop's "all notes consumed" check
-    // would pass immediately). Caller already showed the song panel /
-    // result card, so disabling practice here just keeps the kid on
-    // the song panel — better than the 1-second flash through the
-    // result card we saw in server.log [DIAG-FULLSONG].
+    // would pass immediately). The caller has already hidden the song
+    // panel / result card and brings the panel back on `false`.
     //
     // 片手フィルタで「演奏対象の音が 0」のセクション（例: 左手練習で右手
     // のみの旋律区間）も同様に中断する。この場合 sectionNotes.length>0 でも
@@ -433,7 +444,7 @@ export function createStartPracticeSection(
       // play — so they can switch hands / section instead of tapping into
       // silence. `onNoPlayableNotes` distinguishes the hand-filter case.
       deps.onNoPlayableNotes?.(deps.practice.handFilter ?? null);
-      return;
+      return false;
     }
 
     if (deps.remoteLogEnabled && deps.practice.sectionNotes.length) {
@@ -550,7 +561,7 @@ export function createStartPracticeSection(
       // playing on the song-panel/title screen. (Quit already ran
       // stopPracticeAudio; the completion-timer + sentinel are guarded too,
       // but `enabled` itself had no post-await recheck.)
-      if (!deps.practice.enabled) return;
+      if (!deps.practice.enabled) return false;
       deps.ensureToneInstruments();
       deps.Tone.Transport.cancel();
       deps.Tone.Transport.stop();
@@ -704,6 +715,7 @@ export function createStartPracticeSection(
       deps.practice.audioOffsetMs =
         deps.prefs.audioOffsetMs != null ? deps.prefs.audioOffsetMs : deps.defaultAudioOffsetMs;
     }
+    return true;
   };
 }
 

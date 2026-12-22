@@ -198,6 +198,10 @@ export interface InitialPracticeState {
    *  practice-flow（quit）と start-practice-section（再入）が回収する。
    *  hidden-class 安定化と型検査のため初期状態で宣言しておく。 */
   _completionTimer: ReturnType<typeof setTimeout> | null;
+  /** Counts up whenever the player leaves for the title or picks a song. A
+   *  section start remembers it and gives up if it changed while the start was
+   *  waiting for the audio or the score. */
+  _startEpoch: number;
   _lastProgUpdate: number;
   /** Dynamically attached at section start by start-practice-section.ts
    *  — pre-declare here so a write doesn't trigger a V8 hidden-class
@@ -210,6 +214,9 @@ export interface InitialPracticeState {
   _lastResult: ResultSnapshot | null;
 }
 
+/** Tempo of a song that has no remembered settings. */
+export const DEFAULT_TEMPO_PCT = 60;
+
 /** Build the cold-start practice state. The `audioOffsetMs` arg lets
  *  the shell seed the saved-override value — pass
  *  `prefs.audioOffsetMs ?? DEFAULT_AUDIO_OFFSET_MS`. */
@@ -218,7 +225,7 @@ export function createInitialPractice(audioOffsetMs: number): InitialPracticeSta
     enabled: false,
     paused: false,
     sectionIdx: 0,
-    tempoPct: 60,
+    tempoPct: DEFAULT_TEMPO_PCT,
     mode: 'guided',
     ghostOn: false,
     metronomeOn: false,
@@ -243,6 +250,7 @@ export function createInitialPractice(audioOffsetMs: number): InitialPracticeSta
     progress: null,
     _completing: false,
     _completionTimer: null,
+    _startEpoch: 0,
     _lastProgUpdate: 0,
     _lastResult: null,
   };

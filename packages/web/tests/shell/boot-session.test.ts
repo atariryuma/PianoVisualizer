@@ -72,7 +72,7 @@ function makeDeps(over: Partial<BootSessionDeps> = {}): {
     initBgStars: vi.fn(),
     loop: vi.fn(),
     alertAudioInitError: vi.fn(),
-    startPracticeSection: vi.fn(async () => undefined),
+    startPracticeSection: vi.fn(async () => true),
     raf: vi.fn(),
   };
   // Patch requestAnimationFrame so we can assert the kick.
@@ -357,5 +357,47 @@ describe('installSongStartButton — optional deps', () => {
     // initAudio still ran, songPanel still hid
     expect(fx.spies.initAudio).toHaveBeenCalledOnce();
     expect(songPanel.classList.contains('visible')).toBe(false);
+  });
+});
+
+// ─── a start that does not lead to a running section ───────────────
+
+describe('installSongStartButton — no section is running afterwards', () => {
+  const click = async (fx: ReturnType<typeof makeDeps>): Promise<void> => {
+    const btn = makeBtn();
+    installSongStartButton(btn, fx.deps);
+    btn.click();
+    await new Promise((r) => setTimeout(r, 0));
+  };
+
+  it('brings the song panel back when the section cannot start', async () => {
+    const songPanel = makeSongPanel();
+    const fx = makeDeps({ songPanel });
+    fx.spies.startPracticeSection.mockResolvedValue(false);
+    await click(fx);
+    expect(songPanel.classList.contains('visible')).toBe(true);
+    expect(fx.state.starting).toBe(false);
+  });
+
+  it('keeps the title screen when the player left while the section was loading', async () => {
+    const songPanel = makeSongPanel();
+    const fx = makeDeps({ songPanel });
+    fx.spies.startPracticeSection.mockImplementation(async () => {
+      fx.practice._startEpoch = 1;
+      return false;
+    });
+    await click(fx);
+    expect(songPanel.classList.contains('visible')).toBe(false);
+  });
+
+  it('does not start at all when the player left while the audio was starting', async () => {
+    const fx = makeDeps({ songPanel: makeSongPanel() });
+    fx.spies.initAudio.mockImplementation(async () => {
+      fx.practice._startEpoch = 1;
+    });
+    await click(fx);
+    expect(fx.spies.showRunningUI).not.toHaveBeenCalled();
+    expect(fx.spies.startPracticeSection).not.toHaveBeenCalled();
+    expect(fx.state).toMatchObject({ running: true, starting: false });
   });
 });

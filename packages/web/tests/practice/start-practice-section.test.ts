@@ -71,7 +71,7 @@ function makeFakeTone(
 }
 
 interface Fixture {
-  start: (idx: number) => Promise<void>;
+  start: (idx: number) => Promise<boolean>;
   deps: StartPracticeSectionDeps;
   state: StatePartial;
   practice: PracticePartial;
@@ -824,5 +824,49 @@ describe('createStartPracticeSection — audio latency source', () => {
     fx.deps.getNativeAudioLatencyMs = probe;
     await fx.start(0);
     expect(probe).not.toHaveBeenCalled();
+  });
+});
+
+// ─── did a section start? ──────────────────────────────────────────
+
+describe('startPracticeSection — reports whether a section is running', () => {
+  const notLoaded = (): CurrentSongRef => ({
+    _loaded: false,
+    titleKey: 'x',
+    sections: [{ id: 'A', nameKey: 'sec.a', startSec: 0, endSec: 10 }],
+  });
+
+  it('true once the section is running', async () => {
+    const fx = makeFixture();
+    expect(await fx.start(0)).toBe(true);
+  });
+
+  it('false when nothing is playable, the section is missing or the score fails', async () => {
+    const empty = makeFixture({ notes: [makeNote({ _filtered: true })] });
+    expect(await empty.start(0)).toBe(false);
+    expect(await makeFixture().start(99)).toBe(false);
+    const broken = makeFixture({ song: notLoaded(), loadCurrentScoreThrows: new Error('x') });
+    expect(await broken.start(0)).toBe(false);
+    expect(broken.spies.alert).toHaveBeenCalled();
+  });
+
+  it('stays off when the player leaves while the score is loading', async () => {
+    const fx = makeFixture({ song: notLoaded(), practice: { _startEpoch: 0 } });
+    fx.spies.loadCurrentScore.mockImplementation(async () => {
+      fx.practice._startEpoch = 1; // Home
+    });
+    expect(await fx.start(0)).toBe(false);
+    expect(fx.practice.enabled).toBe(false);
+    expect(fx.dom.practiceHud.classList.add).not.toHaveBeenCalled();
+  });
+
+  it('does not report a load failure for a song the player has left', async () => {
+    const fx = makeFixture({ song: notLoaded(), practice: { _startEpoch: 0 } });
+    fx.spies.loadCurrentScore.mockImplementation(async () => {
+      fx.practice._startEpoch = 1;
+      throw new Error('offline');
+    });
+    expect(await fx.start(0)).toBe(false);
+    expect(fx.spies.alert).not.toHaveBeenCalled();
   });
 });

@@ -108,7 +108,7 @@ export interface ShellPractice {
   songProg: () => any;
   recordPracticeDay: () => void;
   /** Tone.js audio + start/stop. opts.lapLead = ループ周回の短縮リードイン。 */
-  startPracticeSection: (sectionIdx: number, opts?: { lapLead?: boolean }) => Promise<void>;
+  startPracticeSection: (sectionIdx: number, opts?: { lapLead?: boolean }) => Promise<boolean>;
   stopPracticeAudio: () => void;
   /** Per-frame practice tick — invoked from the render-loop builder. */
   updatePractice: (...args: any[]) => any;
@@ -467,7 +467,9 @@ export function createShellPractice(deps: ShellPracticeDeps): ShellPractice {
   });
 
   const startPracticeSection = async (sectionIdx: number, opts?: { lapLead?: boolean }) => {
-    await _startPracticeSection(sectionIdx, opts);
+    const started = await _startPracticeSection(sectionIdx, opts);
+    // Nothing was practised, and the current song may be another one by now.
+    if (!started) return false;
     // Remember this song's settings so re-selecting it restores tempo /
     // hand / mode instead of resetting to guided (P2-20). Best-effort.
     // Listen is a one-off "just hear it" action, not a practice setting —
@@ -495,6 +497,7 @@ export function createShellPractice(deps: ShellPracticeDeps): ShellPractice {
     } catch {
       /* persistence is non-critical — never block the section start */
     }
+    return true;
   };
   const stopPracticeAudio = () => _practiceToneAudio.stopPracticeAudio();
 
