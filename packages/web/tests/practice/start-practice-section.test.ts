@@ -860,6 +860,15 @@ describe('startPracticeSection — reports whether a section is running', () => 
     expect(fx.dom.practiceHud.classList.add).not.toHaveBeenCalled();
   });
 
+  it('schedules nothing when another section took over while the audio was starting', async () => {
+    const fx = makeFixture({ practice: { _startEpoch: 0 } });
+    vi.mocked(fx.tone!.start).mockImplementation(async () => {
+      fx.practice._startEpoch = 1; // Home, then another song: enabled is true again
+    });
+    expect(await fx.start(0)).toBe(false);
+    expect(fx.tone!.Transport.start).not.toHaveBeenCalled();
+  });
+
   it('does not report a load failure for a song the player has left', async () => {
     const fx = makeFixture({ song: notLoaded(), practice: { _startEpoch: 0 } });
     fx.spies.loadCurrentScore.mockImplementation(async () => {

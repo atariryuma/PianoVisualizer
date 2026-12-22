@@ -142,8 +142,9 @@ export function installSongStartButton(btn: HTMLElement, deps: BootSessionDeps):
     } catch (e) {
       deps.alertAudioInitError(e);
       // Restore the song panel so the user has a path back; without
-      // this a partial-failure path strands them on a blank canvas.
-      deps.songPanel?.classList.add('visible');
+      // this a partial-failure path strands them on a blank canvas. Not over
+      // the title screen, if that is where they are by now.
+      if (!playerLeft()) deps.songPanel?.classList.add('visible');
     } finally {
       deps.state.starting = false;
       setButtonBusy(btn, false);

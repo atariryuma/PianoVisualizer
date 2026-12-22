@@ -561,7 +561,8 @@ export function createStartPracticeSection(
       // playing on the song-panel/title screen. (Quit already ran
       // stopPracticeAudio; the completion-timer + sentinel are guarded too,
       // but `enabled` itself had no post-await recheck.)
-      if (!deps.practice.enabled) return false;
+      // `enabled` may also belong to another song's section by now.
+      if (!deps.practice.enabled || playerLeft()) return false;
       deps.ensureToneInstruments();
       deps.Tone.Transport.cancel();
       deps.Tone.Transport.stop();

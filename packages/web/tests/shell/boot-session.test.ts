@@ -390,6 +390,18 @@ describe('installSongStartButton — no section is running afterwards', () => {
     expect(songPanel.classList.contains('visible')).toBe(false);
   });
 
+  it('keeps the title screen when the audio fails after the player left', async () => {
+    const songPanel = makeSongPanel();
+    const fx = makeDeps({ songPanel });
+    fx.spies.initAudio.mockImplementation(async () => {
+      fx.practice._startEpoch = 1;
+      songPanel.classList.remove('visible'); // Home hides it
+      throw new Error('no audio');
+    });
+    await click(fx);
+    expect(songPanel.classList.contains('visible')).toBe(false);
+  });
+
   it('does not start at all when the player left while the audio was starting', async () => {
     const fx = makeDeps({ songPanel: makeSongPanel() });
     fx.spies.initAudio.mockImplementation(async () => {
