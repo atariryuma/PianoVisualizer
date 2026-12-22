@@ -297,6 +297,11 @@ export function createMicLifecycle(deps: MicLifecycleDeps): MicLifecycle {
         }
 
         console.log('[AUDIO] Mic acquired');
+      } catch (e) {
+        // Refused, so stop trying by ourselves: recoverLost() runs on every
+        // return to the foreground and would bring the question back each time.
+        if ((e as Error)?.name === 'NotAllowedError') lost = false;
+        throw e;
       } finally {
         acquiring = null;
       }

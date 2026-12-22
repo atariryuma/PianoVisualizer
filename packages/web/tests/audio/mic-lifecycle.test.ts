@@ -755,6 +755,21 @@ describe('createMicLifecycle — a mic lost while in use', () => {
     expect(fx.getUserMedia).toHaveBeenCalledTimes(1);
   });
 
+  it('is asked for once more when refused, but tried again after any other failure', async () => {
+    const attempts = async (name: string): Promise<number> => {
+      const fx = makeFixture();
+      await fx.lc.acquire();
+      endTrack(fx);
+      fx.getUserMedia.mockClear();
+      fx.getUserMedia.mockRejectedValue(Object.assign(new Error(name), { name }));
+      await fx.lc.recoverLost();
+      await fx.lc.recoverLost();
+      return fx.getUserMedia.mock.calls.length;
+    };
+    expect(await attempts('NotAllowedError')).toBe(1);
+    expect(await attempts('NotFoundError')).toBe(2);
+  });
+
   it('recoverLost() never asks for a mic that was not lost', async () => {
     const denied = makeFixture({ gumReject: new Error('denied') });
     await denied.lc.resume();
