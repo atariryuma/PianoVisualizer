@@ -195,6 +195,54 @@ describe('createBrokerTransport', () => {
   });
 });
 
+describe('signing out while a token is being renewed', () => {
+  it('clears the cookie only after the renewal, whose token is not used', async () => {
+    const h = harness();
+    const order: string[] = [];
+    let answer!: () => void;
+    const fetchNow = h.env.fetch;
+    h.setRelay(() => TOKEN);
+    h.env.fetch = (async (url: string, init?: RequestInit) => {
+      if (url === RELAY + '/token') {
+        await new Promise<void>((r) => (answer = r));
+        order.push('cookie set by /token');
+      } else if (url === RELAY + '/signout') order.push('cookie cleared');
+      return fetchNow(url, init);
+    }) as unknown as typeof fetch;
+    const transport = createBrokerTransport(RELAY, h.env);
+    const request = transport.request({ method: 'GET', path: '/drive/v3/files' });
+    const out = transport.signOut();
+    await new Promise((r) => setTimeout(r, 0));
+    answer();
+    await out;
+    expect(order).toEqual(['cookie set by /token', 'cookie cleared']);
+    await expect(request).resolves.toEqual({ status: 401, body: '' });
+    expect(h.driveCalls()).toHaveLength(0);
+  });
+
+  it('a request made during the sign-out does not renew the cookie', async () => {
+    const h = harness();
+    h.setRelay(() => TOKEN);
+    const transport = createBrokerTransport(RELAY, h.env);
+    const out = transport.signOut();
+    const request = transport.request({ method: 'GET', path: '/x' });
+    await expect(request).resolves.toEqual({ status: 401, body: '' });
+    await out;
+    expect(h.relayCalls().map((c) => c.url)).toEqual([RELAY + '/signout']);
+  });
+
+  it('a renewal that fails does not stop the sign-out', async () => {
+    const h = harness();
+    h.setRelay((path) => ({ status: path === '/token' ? 503 : 200 }));
+    const transport = createBrokerTransport(RELAY, h.env);
+    const request = transport.request({ method: 'GET', path: '/x' });
+    const failed = expect(request).rejects.toThrow('unavailable');
+    await transport.signOut();
+    await failed;
+    expect(h.relayCalls().map((c) => c.url)).toContain(RELAY + '/signout');
+  });
+});
+
 describe('relay selection', () => {
   it('uses the relay on the web only when one is configured', async () => {
     const fetchMock = vi.fn(async () => new Response('{}', { status: 401 }));
