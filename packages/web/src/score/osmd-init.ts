@@ -71,6 +71,9 @@ export interface OsmdInit {
    *  callers (boot + first selectSong) collapse to one instantiate.
    *  Returns the cached instance on subsequent calls. */
   initOsmd(): Promise<OsmdInstance>;
+  /** The caller emptied the container or cleared the sheet: the next init must
+   *  load again even when the URL has not changed. */
+  invalidate(): void;
   /** Test/teardown hook — clears the cached instance + in-flight
    *  promise so a test can re-init. */
   reset(): void;
@@ -97,19 +100,23 @@ export function createOsmdInit(deps: OsmdInitDeps): OsmdInit {
       throw new Error('OSMD library not loaded');
     }
 
-    // Resolve the URL FIRST so the cache check + the inflight check
-    // both see the same key.
+    // A load is running, possibly for the song the player just left. Wait for
+    // it, whatever its outcome, and only then look at which song is current:
+    // returning its promise here handed the new song the old song's sheet.
+    while (inflight) {
+      try {
+        await inflight;
+      } catch {
+        /* its own caller reports it */
+      }
+    }
+
     const song = deps.getCurrentSong();
     const url = song?.xmlUrl || song?.mxlUrl;
     if (!url) throw new Error('No xmlUrl / mxlUrl on the current song');
 
     // Cache hit: same URL is already fully loaded into the instance.
-    if (instance && loadedUrl === url && !inflight) return instance;
-
-    // In-flight load (for ANY url): wait for it to settle, then retry
-    // — if it loaded a different URL, the next call will re-enter
-    // and trigger our re-load path.
-    if (inflight) return inflight;
+    if (instance && loadedUrl === url) return instance;
 
     inflight = (async () => {
       const lib = deps.opensheetmusicdisplay ?? (await deps.loadLib!());
@@ -287,6 +294,9 @@ export function createOsmdInit(deps: OsmdInitDeps): OsmdInit {
 
   return {
     initOsmd: init,
+    invalidate: () => {
+      loadedUrl = null;
+    },
     reset: () => {
       instance = null;
       inflight = null;

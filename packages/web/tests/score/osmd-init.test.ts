@@ -209,6 +209,36 @@ describe('createOsmdInit — caching', () => {
     expect(fake.lib?.OpenSheetMusicDisplay).toHaveBeenCalledOnce();
   });
 
+  it('a call for another song waits for the running load, then loads its own', async () => {
+    const { lib, instance } = makeFakeOsmdLib();
+    let url = 'a.xml';
+    let release!: () => void;
+    instance.load.mockImplementationOnce((u: string) => new Promise((r) => (release = () => r(u))));
+    const init = createOsmdInit({
+      opensheetmusicdisplay: lib as never,
+      getCurrentSong: () => ({ xmlUrl: url }),
+    });
+    const a = init.initOsmd();
+    await Promise.resolve();
+    url = 'b.xml';
+    const b = init.initOsmd();
+    release();
+    await Promise.all([a, b]);
+    expect(instance.load.mock.calls.map((c) => c[0])).toEqual(['a.xml', 'b.xml']);
+  });
+
+  it('invalidate() makes the next call load the same URL again', async () => {
+    const { lib, instance } = makeFakeOsmdLib();
+    const init = createOsmdInit({
+      opensheetmusicdisplay: lib as never,
+      getCurrentSong: () => ({ xmlUrl: 'a.xml' }),
+    });
+    await init.initOsmd();
+    init.invalidate();
+    await init.initOsmd();
+    expect(instance.load).toHaveBeenCalledTimes(2);
+  });
+
   it('reset() drops the cache so the next call re-instantiates', async () => {
     const fake = makeFakeOsmdLib();
     const init = createOsmdInit({
