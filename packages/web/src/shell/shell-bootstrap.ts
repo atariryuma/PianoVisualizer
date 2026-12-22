@@ -470,7 +470,8 @@ export function boot(): void {
     hideIntroHint: () => hideIntroHint(),
     setInputIndicator: () => _midi.setInputIndicator(),
     loadCurrentScore: () => _osmd.loadCurrentScore(),
-    showHitChip: (kind, text, xPx, yPx) => showHitChip(kind, text, xPx, yPx),
+    // `channel` keeps press and release verdicts from throttling each other.
+    showHitChip: (kind, text, xPx, yPx, channel) => showHitChip(kind, text, xPx, yPx, channel),
     spawnRipple,
     spawnStream,
     // 練習ヒットの色 = フリープレイ/レーンタイルと同じ解決（共感覚 ON なら

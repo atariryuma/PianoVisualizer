@@ -65,7 +65,7 @@ export interface ShellPracticeDeps {
    *  be built before ShellMidiHandlers (which owns midiState). */
   getMidiState: () => any;
   /** Hit-feedback + visual spawners. */
-  showHitChip: (kind: string, text: string, xPx?: number, yPx?: number) => void;
+  showHitChip: (kind: string, text: string, xPx?: number, yPx?: number, channel?: string) => void;
   spawnBurst: any;
   /** Expanding-ring pulse at a note's key (clean-hit pop + length-OK cue). */
   spawnRipple?: (x: number, y: number, color: string, radius: number) => void;

@@ -465,6 +465,10 @@ export function createShellUi(deps: ShellUiDeps): ShellUi {
     renderPracticeRecap();
     resetPracticeRecap();
     renderContinueButton();
+    // Progress may have grown during the session that just ended.
+    _journal.renderLibraryStrip();
+    _songTiles.refresh();
+    refreshFirstRun();
   }
 
   // ── Result-card ──
@@ -529,7 +533,7 @@ export function createShellUi(deps: ShellUiDeps): ShellUi {
     summarizeJudgements: PianoCore.summarizeJudgements,
     // 判定条件のスナップショット（リザルトに表示 + 履歴に記録）。
     getJudgeStrictness: () => deps.prefs.judgeStrictness,
-    isExactInput: () => !!deps.midiInput.enabled,
+    isExactInput: () => deps.isMidiActive(),
     resolveResultTier: PianoCore.resolveResultTier,
     pickSectionFocus: PianoCore.pickSectionFocus,
     planSectionScaffold: PianoCore.planSectionScaffold,
@@ -826,14 +830,7 @@ export function createShellUi(deps: ShellUiDeps): ShellUi {
         });
       });
     },
-    returnToTitle: () => {
-      _returnToTitle();
-      // Refresh the title-screen mastery strip — progress may have
-      // grown during the session that just ended.
-      _journal.renderLibraryStrip();
-      _songTiles.refresh();
-      refreshFirstRun();
-    },
+    returnToTitle: () => _returnToTitle(),
     refreshJournal: () => {
       _journal.renderLibraryStrip();
       _songTiles.refresh();

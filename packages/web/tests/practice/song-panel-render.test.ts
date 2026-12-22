@@ -813,3 +813,42 @@ describe('createSongPanelRender — scaffold apply button', () => {
     expect(deps.dom.songPreflightApply!.style.display).toBe('none');
   });
 });
+
+// ─── keyboard + screen reader ────────────────────────────────────────
+
+describe('createSongPanelRender — sections without a pointer', () => {
+  const rows = (d: SongPanelRenderDeps) => [
+    ...d.dom.sectionList.querySelectorAll<HTMLElement>('.section-row'),
+  ];
+  const press = (el: HTMLElement, key: string) => {
+    const e = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
+    el.dispatchEvent(e);
+    return e;
+  };
+
+  it('rows are focusable buttons that say which one is chosen', () => {
+    const deps = makeDeps();
+    createSongPanelRender(deps).render();
+    const sections = rows(deps).slice(0, 3);
+    expect(sections.map((r) => [r.getAttribute('role'), r.tabIndex])).toEqual(
+      Array(3).fill(['button', 0])
+    );
+    expect(sections.map((r) => r.getAttribute('aria-pressed'))).toEqual(['true', 'false', 'false']);
+  });
+
+  it.each(['Enter', ' '])('%j chooses the section and keeps the focus there', (key) => {
+    const deps = makeDeps();
+    createSongPanelRender(deps).render();
+    expect(press(rows(deps)[1], key).defaultPrevented).toBe(true);
+    expect(deps.practice.sectionIdx).toBe(1);
+    expect(document.activeElement).toBe(rows(deps)[1]);
+  });
+
+  it('other keys do nothing, and a locked challenge row is not a button', () => {
+    const deps = makeDeps();
+    createSongPanelRender(deps).render();
+    press(rows(deps)[1], 'a');
+    expect(deps.practice.sectionIdx).toBe(0);
+    expect(rows(deps)[3].getAttribute('role')).toBeNull();
+  });
+});
