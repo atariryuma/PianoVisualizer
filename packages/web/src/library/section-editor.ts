@@ -10,6 +10,7 @@
 
 import { parseMusicXmlMetadata } from '@piano/core';
 import type { UserSongRecord } from '@piano/core';
+import { editStamp } from './edit-stamp';
 
 /** DOM elements the editor reads + mutates. The shell wires these in
  *  from its DOM_SECEDIT bag at init time. All but the three buttons
@@ -164,7 +165,7 @@ export function createSectionEditor(deps: SectionEditorDeps): SectionEditor {
     ] as const;
     editing.sectionDefs = vals.map((startMeasure, i) => ({ ...defs[i]!, startMeasure }));
     // The clock cloud sync compares: the later edit of the marks wins everywhere.
-    (editing as { updatedAt?: number }).updatedAt = Date.now();
+    editing.updatedAt = editStamp(editing, Date.now());
     await deps.userDbPut(editing);
     deps.onSaved(editing);
     close();
