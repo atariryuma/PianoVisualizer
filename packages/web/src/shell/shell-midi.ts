@@ -465,6 +465,7 @@ export function createShellMidi(deps: ShellMidiDeps): ShellMidi {
     },
     suspendMic: deps.suspendMic,
     resumeMic: deps.resumeMic,
+    isMidiActive,
     setInputIndicator: paintIndicator,
     refreshIntroHint: deps.refreshIntroHint,
     showHitChip: deps.showHitChip,
