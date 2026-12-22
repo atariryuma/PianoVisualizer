@@ -105,6 +105,7 @@ export interface ShellPractice {
   /** practice-progress forwarders. */
   loadPracticeProgress: () => any;
   savePracticeProgress: () => void;
+  adoptOtherTabProgress: () => boolean;
   songProg: () => any;
   recordPracticeDay: () => void;
   /** Tone.js audio + start/stop. opts.lapLead = ループ周回の短縮リードイン。 */
@@ -263,6 +264,7 @@ export function createShellPractice(deps: ShellPracticeDeps): ShellPractice {
       getSongProgress: PianoCore.getSongProgress,
       recordPracticeDay: PianoCore.recordPracticeDay,
       formatDateKey: PianoCore.formatDateKey,
+      mergeProgress: PianoCore.mergeProgress,
     },
     practice,
   });
@@ -555,6 +557,7 @@ export function createShellPractice(deps: ShellPracticeDeps): ShellPractice {
     practiceRealElapsedMs: () => _practiceScoring.practiceRealElapsedMs(),
     loadPracticeProgress: () => _practiceProgress.load(),
     savePracticeProgress: () => _practiceProgress.save(),
+    adoptOtherTabProgress: () => _practiceProgress.adoptOtherTab(),
     songProg: () => _practiceProgress.songProg(deps.getCurrentSong().id),
     recordPracticeDay: () => _practiceProgress.recordPracticeDay(),
     startPracticeSection,
