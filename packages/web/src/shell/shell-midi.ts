@@ -82,6 +82,7 @@ export interface ShellMidiDeps {
   navigator: Navigator;
   suspendMic: () => void;
   resumeMic: () => Promise<unknown>;
+  recoverLostMic: () => Promise<unknown>;
   /** The player's input-source setting (prefs.inputSource). Read at call time,
    *  never captured — it is changed from the settings panel mid-session. */
   getInputSourcePref: () => PianoCore.InputSourcePref;
@@ -425,6 +426,7 @@ export function createShellMidi(deps: ShellMidiDeps): ShellMidi {
     recover: async () => {
       await deps.recover();
     },
+    recoverMic: deps.recoverLostMic,
     isRunning: deps.isRunning,
     requestWakeLock: async () => {
       await deps.requestWakeLock();
@@ -463,6 +465,7 @@ export function createShellMidi(deps: ShellMidiDeps): ShellMidi {
     },
     suspendMic: deps.suspendMic,
     resumeMic: deps.resumeMic,
+    isMidiActive,
     setInputIndicator: paintIndicator,
     refreshIntroHint: deps.refreshIntroHint,
     showHitChip: deps.showHitChip,

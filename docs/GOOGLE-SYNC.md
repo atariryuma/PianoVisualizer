@@ -20,8 +20,11 @@ same Google account. The iOS client ID stays unchanged in `cloud-config.ts`.
    Origins have no path or trailing slash; do not enter `/PianoVisualizer/`
    here. For local interactive tests also add `http://localhost` and
    `http://localhost:8443`.
-5. Leave **Authorized redirect URIs** empty. This app uses the GIS popup token
-   model, with no redirect callback or server token exchange.
+5. Add the sign-in relay's `/callback` address as the only **Authorized redirect
+   URI** (see "Staying signed in on the web" below; the exact address is in the
+   [relay's README](../packages/auth-broker/README.md)). Without it the web
+   sign-in fails. Only when `GOOGLE_AUTH_BROKER_URL` is empty, and the web uses
+   the GIS popup token model, can this list be empty.
 6. Check the existing Branding, Audience, and Data Access settings. Keep the iOS
    consent configuration; the only requested scope is
    `https://www.googleapis.com/auth/drive.appdata`. The audience is External /
@@ -32,7 +35,8 @@ same Google account. The iOS client ID stays unchanged in `cloud-config.ts`.
    website.
 7. Copy the Web **client ID** (`163258338551-….apps.googleusercontent.com`). A
    Web client secret may also be generated: **do not copy it into source,
-   Actions variables, the website, or chat**. The browser does not use it.
+   Actions variables, the website, or chat**. The browser does not use it; its
+   only place is the relay's own secret store.
 
 Google references:
 [GIS setup](https://developers.google.com/identity/oauth2/web/guides/get-google-api-clientid),
@@ -72,8 +76,9 @@ currently only builds; it does not deploy.
 4. Practice on Web, finish the section, and press Sync now. On iOS, sync and
    check the records. Change a synced setting on iOS and check it on Web too.
    Device input, volume, and audio latency must stay device-specific.
-5. Reload Web: its token is memory-only, so Sign in again is expected. Reconnect
-   to the same account and check that records/minutes are not duplicated.
+5. Reload Web: it should sync again without a tap, through the relay. (A browser
+   that refuses partitioned third-party cookies, or a build without the relay,
+   asks to sign in again.) Check that records/minutes are not duplicated.
 6. Verify cancellation and denied Drive permission show a connection failure
    without replacing data. Browser popup blockers may need to allow this site.
 

@@ -47,6 +47,8 @@ export interface PracticeFlowPracticeRef {
   tempoPct?: number;
   _completing: boolean;
   _completionTimer: ReturnType<typeof setTimeout> | null;
+  /** See practice-state-init. */
+  _startEpoch?: number;
   /** Map<midi, OsmdLikeNote> — held notes; cleared on quit. */
   pendingHolds: { clear(): void };
   // Other practice fields exist; we only declare what this module reads.
@@ -112,8 +114,9 @@ export interface PracticeFlowDeps {
   /** Live current-song reference for the Next button's section lookup. */
   getCurrentSong(): PracticeFlowSong | null;
   /** Restart / advance a section. Wraps Tone.Transport reset + OSMD
-   *  cursor + section-notes rebuild. The shell's `startPracticeSection`. */
-  startPracticeSection(sectionIdx: number): Promise<void>;
+   *  cursor + section-notes rebuild. The shell's `startPracticeSection`.
+   *  Resolves to false when no section is running afterwards. */
+  startPracticeSection(sectionIdx: number): Promise<boolean>;
   /** Re-render the song-panel header + section list + tempo row +
    *  ghost/metronome/full-song toggles. */
   renderSongPanel(): void;
@@ -177,6 +180,15 @@ export function createPracticeFlow(deps: PracticeFlowDeps): PracticeFlow {
     btn.setAttribute('aria-label', label);
   }
 
+  function backToSongPanel(): void {
+    deps.stopPracticeAudio();
+    deps.releaseWakeLock();
+    deps.dom.practiceHud.classList.remove('visible');
+    deps.dom.osmdContainer.classList.remove('visible');
+    deps.dom.songPanel.classList.add('visible');
+    deps.renderSongPanel();
+  }
+
   async function transitionToSection(idx: number): Promise<void> {
     if (transitioning) return;
     transitioning = true;
@@ -185,13 +197,19 @@ export function createPracticeFlow(deps: PracticeFlowDeps): PracticeFlow {
       // tick が永久にスキップされる。遷移前に必ずクリアする。
       deps.resumePractice?.();
       syncPauseBtn();
-      await deps.startPracticeSection(idx);
+      const epoch = deps.practice._startEpoch;
+      const started = await deps.startPracticeSection(idx);
+      // Could not start (nothing to play for this hand, say). The result card
+      // is already closed, so without this only the empty HUD would be left.
+      if (started === false && deps.practice._startEpoch === epoch) backToSongPanel();
     } finally {
       transitioning = false;
     }
   }
 
   function returnToTitle(): void {
+    // A section that is still loading must not start behind the title screen.
+    deps.practice._startEpoch = (deps.practice._startEpoch ?? 0) + 1;
     // 明示ポーズのラッチを解除（Transport は直後の stopPracticeAudio が止める）。
     deps.resumePractice?.();
     syncPauseBtn();

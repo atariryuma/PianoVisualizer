@@ -152,6 +152,7 @@ function makeFixture(over: Partial<BleMidiConnectDeps> = {}): Fixture {
     state,
     suspendMic,
     resumeMic,
+    isMidiActive: () => midiInput.enabled, // the 'auto' setting
     setInputIndicator,
     refreshIntroHint,
     showHitChip,
@@ -352,6 +353,30 @@ describe('GATT disconnect handler', () => {
   });
 });
 
+// ─── pinned input source ───────────────────────────────────────────
+
+describe('the pinned input source is respected', () => {
+  it('🎙️ pinned: connecting a keyboard keeps the mic', async () => {
+    const fx = makeFixture({ isMidiActive: () => false });
+    const { device } = makeFakeDevice();
+    fx.setRequestDevice(vi.fn().mockResolvedValue(device));
+    await createBleMidiConnect(fx.deps).connect();
+    expect(fx.bleMidi.connected).toBe(true);
+    expect(fx.suspendMic).not.toHaveBeenCalled();
+  });
+
+  it('🎹 pinned: a dropped keyboard does not open the room mic', async () => {
+    const fx = makeFixture({ isMidiActive: () => true });
+    const { device, disconnectListeners } = makeFakeDevice();
+    fx.setRequestDevice(vi.fn().mockResolvedValue(device));
+    await createBleMidiConnect(fx.deps).connect();
+    (fx.state as { micSuspended: boolean }).micSuspended = true;
+    disconnectListeners[0]?.();
+    expect(fx.midiInput.enabled).toBe(false);
+    expect(fx.resumeMic).not.toHaveBeenCalled();
+  });
+});
+
 // ─── failure paths ─────────────────────────────────────────────────
 
 describe('connect — failure paths', () => {
@@ -388,6 +413,26 @@ describe('connect — failure paths', () => {
     await createBleMidiConnect(fx.deps).connect();
     expect(fx.alert).toHaveBeenCalled();
     expect(gattDisconnect).toHaveBeenCalledOnce();
+  });
+
+  it('a failed handshake leaves a working USB keyboard as the input', async () => {
+    const fx = makeFixture();
+    const usb = { name: 'USB' };
+    fx.midiInput.enabled = true;
+    fx.midiInput.port = usb as never;
+    const { device, disconnectListeners, gattDisconnect } = makeFakeDevice({
+      gattConnected: true,
+      serverThrows: 'service',
+    });
+    // As in a browser: closing the GATT connection fires the event.
+    gattDisconnect.mockImplementation(() => [...disconnectListeners].forEach((l) => l()));
+    fx.setRequestDevice(vi.fn().mockResolvedValue(device));
+    await createBleMidiConnect(fx.deps).connect();
+    expect(fx.alert).toHaveBeenCalled();
+    expect(fx.midiInput).toMatchObject({ enabled: true, port: usb });
+    expect(fx.startMidiAutoRescan).not.toHaveBeenCalled();
+    expect(disconnectListeners).toHaveLength(0);
+    expect(fx.bleMidi.device).toBeNull();
   });
 
   it('no-GATT device throws + alerts', async () => {
@@ -483,6 +528,35 @@ describe('auto-reconnect after GATT drop', () => {
       expect(fx.bleMidi.connected).toBe(true);
     });
     expect(fx.midiInput.enabled).toBe(true);
+  });
+
+  it('失敗し続けても再試行は 1 本だけ（1 回ごとに予約が増えない）', async () => {
+    const delays: number[] = [];
+    const pending: Array<() => void> = [];
+    const fx = makeFixture({
+      handshakeTimeoutMs: 15_000,
+      setTimeout: ((cb: () => void, ms: number) => {
+        if (ms !== 15_000) {
+          delays.push(ms);
+          pending.push(cb);
+        }
+        return 0;
+      }) as never,
+      clearTimeout: vi.fn() as never,
+    });
+    const { device, disconnectListeners, gattDisconnect } = makeFakeDevice({ gattConnected: true });
+    gattDisconnect.mockImplementation(() => [...disconnectListeners].forEach((l) => l()));
+    fx.setRequestDevice(vi.fn().mockResolvedValue(device));
+    await createBleMidiConnect(fx.deps).connect();
+    // From here on the keyboard answers, but its service is gone.
+    const server = await device.gatt!.connect();
+    server.getPrimaryService = vi.fn().mockRejectedValue(new Error('service fail'));
+    disconnectListeners[0]?.();
+    for (let i = 0; i < 10 && pending.length; i++) {
+      pending.shift()!();
+      await new Promise((r) => setTimeout(r, 0));
+    }
+    expect(delays).toEqual([1000, 2000, 4000, 8000, 8000]);
   });
 
   it('再試行前に別入力が確立していたら中止', async () => {

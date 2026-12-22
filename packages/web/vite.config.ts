@@ -59,12 +59,14 @@ export default defineConfig(({ mode }) => ({
         entryFileNames: 'assets/[name]-[hash].js',
         chunkFileNames: 'assets/[name]-[hash].js',
         assetFileNames: 'assets/[name]-[hash][extname]',
-        manualChunks: {
-          // Heavy libs into their own chunks so the entry stays small and
-          // OSMD doesn't bloat first paint (it's only needed in practice mode).
-          osmd: ['opensheetmusicdisplay'],
-          tone: ['tone'],
-        },
+        // Heavy libs into their own chunks so the entry stays small and
+        // OSMD doesn't bloat first paint (it's only needed in practice mode).
+        manualChunks: (id: string) =>
+          /[\\/]node_modules[\\/]opensheetmusicdisplay[\\/]/.test(id)
+            ? 'osmd'
+            : /[\\/]node_modules[\\/]tone[\\/]/.test(id)
+              ? 'tone'
+              : undefined,
       },
     },
     // OSMD's bundled output is ~1.2 MB minified — that's a known fixed

@@ -11,13 +11,6 @@ on:
   pull_request:
   workflow_dispatch:
 
-# Opt the GitHub Actions JS runner into Node 24 ahead of the default flip
-# (currently 2026-06-02). Without this, the runner emits a deprecation
-# warning on every job because actions/checkout @ v4 + actions/setup-node
-# @ v4 still execute their JS shims on Node 20 internally.
-env:
-  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
-
 # Allow only one Pages deploy at a time per ref; cancel in-progress runs
 # of the same ref so the latest push wins instead of stale ones racing.
 concurrency:
@@ -29,12 +22,12 @@ jobs:
     name: Vite shell build
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6
         # Reads version from package.json#packageManager — keep both in sync there.
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: pnpm
@@ -55,7 +48,7 @@ jobs:
         run: pnpm --filter @piano/web build
 
       - name: Upload build artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: web-dist
           path: packages/web/dist/
@@ -77,16 +70,16 @@ jobs:
       url: ${{ steps.deploy3.outputs.page_url || steps.deploy2.outputs.page_url || steps.deploy1.outputs.page_url }}
     steps:
       - name: Download web-dist artifact
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: web-dist
           path: _site
 
       - name: Setup Pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
 
       - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: _site
 
@@ -101,7 +94,7 @@ jobs:
       - name: Deploy to GitHub Pages (attempt 1)
         id: deploy1
         continue-on-error: true
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
 
       - name: Wait before attempt 2
         if: steps.deploy1.outcome == 'failure'
@@ -111,7 +104,7 @@ jobs:
         id: deploy2
         if: steps.deploy1.outcome == 'failure'
         continue-on-error: true
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
 
       - name: Wait before attempt 3
         if: steps.deploy2.outcome == 'failure'
@@ -120,4 +113,4 @@ jobs:
       - name: Deploy to GitHub Pages (attempt 3)
         id: deploy3
         if: steps.deploy2.outcome == 'failure'
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

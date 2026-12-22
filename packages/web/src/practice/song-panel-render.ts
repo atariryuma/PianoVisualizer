@@ -137,6 +137,25 @@ export interface SongPanelRender {
 
 const TEMPO_STEPS = [50, 60, 75, 90, 100] as const;
 
+/** Give a section row the behaviour of a button: click, Enter or Space, and a
+ *  name and state for screen readers. Selecting re-renders the list, so after a
+ *  key press the focus is put back on the row that took the old one's place. */
+function makeRowSelectable(row: HTMLElement, selected: boolean, select: () => void): void {
+  row.style.cursor = 'pointer';
+  row.tabIndex = 0;
+  row.setAttribute('role', 'button');
+  row.setAttribute('aria-pressed', String(selected));
+  row.onclick = select;
+  row.onkeydown = (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    e.preventDefault(); // Space would scroll the panel
+    const list = row.parentElement;
+    const at = list ? Array.prototype.indexOf.call(list.children, row) : -1;
+    select();
+    (list?.children[at] as HTMLElement | undefined)?.focus();
+  };
+}
+
 /** Build the renderer closure. Returns `{ render }` — the shell stores
  *  it under the legacy `renderSongPanel` short name and hands the same
  *  callback into practice-flow + song-panel-controls + user-songs-ui
@@ -204,7 +223,7 @@ export function createSongPanelRender(deps: SongPanelRenderDeps): SongPanelRende
       // disabled state reads as designed UI, not an emoji-pasted suffix.
       btn.textContent = step + '%';
       btn.disabled = isLocked;
-      if (isLocked) btn.setAttribute('aria-label', step + '% locked');
+      if (isLocked) btn.setAttribute('aria-label', deps.t('tempoLockedFmt', { n: step }));
       btn.onclick = () => {
         if (isLocked) return;
         deps.practice.tempoPct = step;
@@ -322,13 +341,12 @@ export function createSongPanelRender(deps: SongPanelRenderDeps): SongPanelRende
         '★'.repeat(stars) +
         '☆'.repeat(3 - stars) +
         '</div>';
-      row.style.cursor = 'pointer';
-      row.onclick = () => {
+      makeRowSelectable(row, i === deps.practice.sectionIdx && !fullSongSelected, () => {
         deps.practice.sectionIdx = i;
         // Picking a section deselects the full-song challenge target.
         deps.practice.fullSongMode = false;
         render();
-      };
+      });
       deps.dom.sectionList.appendChild(row);
       if (i === deps.practice.sectionIdx && !fullSongSelected) {
         row.style.outline = '2px solid rgba(255,200,230,.6)';
@@ -373,11 +391,10 @@ export function createSongPanelRender(deps: SongPanelRenderDeps): SongPanelRende
         '☆'.repeat(3 - challenge.stars) +
         '</div>';
       if (challenge.unlocked) {
-        row.style.cursor = 'pointer';
-        row.onclick = () => {
+        makeRowSelectable(row, fullSongSelected, () => {
           deps.practice.fullSongMode = true;
           render();
-        };
+        });
         if (fullSongSelected) {
           row.style.outline = '2px solid rgba(255,215,0,.65)';
         }

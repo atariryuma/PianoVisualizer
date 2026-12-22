@@ -497,6 +497,11 @@ export const T_STRINGS: TranslationTable = {
     jp: 'すべてのセクションで★1を取ると挑戦できます（あと{n}）',
     de: 'Hol dir ★1 in jedem Teil ({n} fehlen noch)',
   },
+  tempoLockedFmt: {
+    en: '{n}% (locked)',
+    jp: '{n}%（まだ選べません）',
+    de: '{n}% (gesperrt)',
+  },
   fullSongChallengeReady: {
     en: 'Play it start to finish!',
     jp: '最初から最後まで、通して弾いてみましょう！',

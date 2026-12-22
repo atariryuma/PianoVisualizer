@@ -713,3 +713,42 @@ describe('createPracticeTick — diagnostic log', () => {
     expect(deps.remoteLog).toHaveBeenCalledTimes(2);
   });
 });
+
+// ─── the last note rings out ─────────────────────────────────────────
+
+describe('createPracticeTick — the end of the last note', () => {
+  function atEnd(mode: string, elapsed: number, over: Partial<PracticeTickPracticeRef> = {}) {
+    // A long bass note under a short last one: the later END counts.
+    const sectionNotes = [
+      makeNote({ timeMs: 0, durMs: 4000, hit: true }),
+      makeNote({ timeMs: 1000, durMs: 500, hit: true }),
+    ];
+    const practice = { mode, sectionNotes, currentNoteIdx: 2, ...over };
+    return (midi: boolean) => {
+      const deps = makeDeps({
+        practice: practice as PracticeTickDeps['practice'],
+        isMidiActive: () => midi,
+        practiceElapsedMs: () => elapsed,
+      });
+      createPracticeTick(deps)(0, false, null);
+      return deps.practice._completing;
+    };
+  }
+
+  it('listen: waits until the longest note has ended', () => {
+    // Under the general time limit (last note + window + 400 ms = 2100).
+    expect(atEnd('listen', 1600)(false)).toBe(false);
+    expect(atEnd('listen', 4000)(false)).toBe(true);
+  });
+
+  it('rhythm on a keyboard: waits for the held key, but not forever', () => {
+    const held = { pendingHolds: { size: 1 } };
+    expect(atEnd('rhythm', 1200, held)(true)).toBe(false);
+    expect(atEnd('rhythm', 1200, { pendingHolds: { size: 0 } })(true)).toBe(true);
+    expect(atEnd('rhythm', 2101, held)(true)).toBe(true);
+  });
+
+  it('rhythm on the mic: no release is ever heard, so it does not wait', () => {
+    expect(atEnd('rhythm', 1200, { pendingHolds: { size: 1 } })(false)).toBe(true);
+  });
+});

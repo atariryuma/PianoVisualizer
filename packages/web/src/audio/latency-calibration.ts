@@ -26,8 +26,11 @@ import { diag } from '../dev/diag-sink';
 export interface CalibrationToneRef {
   /** ユーザー操作起点の AudioContext resume。 */
   start(): Promise<unknown> | unknown;
-  /** 現在時刻（秒、AudioContext クロック）。 */
+  /** 予約用の時刻（秒）。currentTime に Tone の lookAhead（既定 0.1 秒）を足した値
+   *  なので、「いま」の計測には使わない。 */
   now(): number;
+  /** いま鳴っている時刻（秒）。タップはこちらで測る。 */
+  context: { readonly currentTime: number };
 }
 
 /** クリック音源 — practice-tone-audio の metronome (MembraneSynth)。 */
@@ -302,7 +305,11 @@ export function createLatencyCalibration(deps: LatencyCalibrationDeps): LatencyC
   function recordTap(): void {
     const Tone = deps.getTone();
     if (!Tone) return;
-    const tapSec = Tone.now();
+    // NOT Tone.now(): that is currentTime + lookAhead (0.1 s), so every tap read
+    // 100 ms late and that error was stored in the offset. The clicks sound at
+    // their exact context time and the game clock reads currentTime too
+    // (practice-scoring.practiceRealElapsedMs).
+    const tapSec = Tone.context.currentTime;
     // 最寄りの予定クリックに割り当てる。
     let best = -1;
     let bestAbs = Infinity;

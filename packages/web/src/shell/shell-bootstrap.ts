@@ -14,6 +14,7 @@ import * as DomBag from './dom-bag';
 import * as GameStateInit from '../game/game-state-init';
 import * as PrefsStorage from './prefs-storage';
 import * as ProgressBackup from '../sync/progress-backup';
+import { followOtherTabs } from '../practice/other-tab';
 import * as CloudSync from '../sync/cloud-sync';
 import * as CloudSyncUi from '../sync/cloud-sync-ui';
 import * as LibrarySync from '../sync/library-sync';
@@ -166,12 +167,15 @@ export function boot(): void {
       {
         priority: 20,
         isOpen: () => _isVisible(DOM.sessionSummary),
-        close: () => DOM.sessionSummary?.classList.remove('visible'),
+        // Same as its Close button, which also resets the session.
+        close: () => DOM.sumClose.click(),
       },
       {
         priority: 10,
         isOpen: () => _isVisible(DOM.sectionResult),
-        close: () => DOM.sectionResult?.classList.remove('visible'),
+        // Same as its Quit button. Only hiding the card left the practice HUD
+        // up with every button dead, and no way out but a reload.
+        close: () => DOM.resQuit.click(),
       },
       {
         // a11y (G11): the song panel was the one aria-modal dialog with no
@@ -467,7 +471,8 @@ export function boot(): void {
     hideIntroHint: () => hideIntroHint(),
     setInputIndicator: () => _midi.setInputIndicator(),
     loadCurrentScore: () => _osmd.loadCurrentScore(),
-    showHitChip: (kind, text, xPx, yPx) => showHitChip(kind, text, xPx, yPx),
+    // `channel` keeps press and release verdicts from throttling each other.
+    showHitChip: (kind, text, xPx, yPx, channel) => showHitChip(kind, text, xPx, yPx, channel),
     spawnRipple,
     spawnStream,
     // 練習ヒットの色 = フリープレイ/レーンタイルと同じ解決（共感覚 ON なら
@@ -513,6 +518,7 @@ export function boot(): void {
     getInputSourcePref: () => prefs.inputSource,
     suspendMic: _audio.suspendMic,
     resumeMic: _audio.resumeMic,
+    recoverLostMic: _audio.recoverLostMic,
     recover: _audio.recover,
     refreshIntroHint: () => refreshIntroHint(),
     showHitChip: (kind, msg) => showHitChip(kind, msg),
@@ -889,6 +895,12 @@ export function boot(): void {
   // install ▶ Start button.
   practice.progress = loadPracticeProgress();
   _ui.refreshJournal();
+  followOtherTabs({
+    target: window,
+    isBusy: () => !!practice.enabled,
+    adopt: () => _practice.adoptOtherTabProgress(),
+    onAdopted: () => _ui.refreshJournal(),
+  });
   _ui.installStartButtons();
 
   // ── M1: boot-time MIDI init（業界標準）──────────────────────────

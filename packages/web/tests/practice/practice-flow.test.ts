@@ -90,7 +90,7 @@ function makeDeps(overrides: Partial<PracticeFlowDeps> = {}): PracticeFlowDeps {
     getCurrentSong: () => ({
       sections: [{ id: 'a' }, { id: 'b' }, { id: 'c' }],
     }),
-    startPracticeSection: vi.fn(() => Promise.resolve()),
+    startPracticeSection: vi.fn(() => Promise.resolve(true)),
     renderSongPanel: vi.fn(),
     stopPracticeAudio: vi.fn(),
     releaseWakeLock: vi.fn(),
@@ -511,5 +511,32 @@ describe('createPracticeFlow — resRetrySlow', () => {
     await Promise.resolve();
     expect(deps.practice.tempoPct).toBe(before);
     expect(deps.startPracticeSection).toHaveBeenCalled();
+  });
+});
+
+// ─── a retry that cannot start ───────────────────────────────────────
+
+describe('createPracticeFlow — a section that cannot start', () => {
+  it('Retry falls back to the song panel instead of an empty HUD', async () => {
+    const deps = makeDeps({ startPracticeSection: vi.fn(() => Promise.resolve(false)) });
+    deps.dom.practiceHud.classList.add('visible');
+    const flow = createPracticeFlow(deps);
+    await flow.transitionToSection(0);
+    expect(deps.dom.practiceHud.classList.contains('visible')).toBe(false);
+    expect(deps.dom.songPanel.classList.contains('visible')).toBe(true);
+    expect(deps.renderSongPanel).toHaveBeenCalled();
+  });
+
+  it('leaves the title screen alone when the player went Home meanwhile', async () => {
+    let finish!: (started: boolean) => void;
+    const deps = makeDeps({
+      startPracticeSection: vi.fn(() => new Promise<boolean>((r) => (finish = r))),
+    });
+    const flow = createPracticeFlow(deps);
+    const going = flow.transitionToSection(0);
+    deps.dom.homeBtn.click();
+    finish(false);
+    await going;
+    expect(deps.dom.songPanel.classList.contains('visible')).toBe(false);
   });
 });
