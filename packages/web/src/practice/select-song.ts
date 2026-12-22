@@ -12,6 +12,8 @@
 // can't pollute the prior song's _loadError because the closures
 // guard with `currentSong === song` before re-rendering.
 
+import { DEFAULT_TEMPO_PCT } from './practice-state-init';
+
 export interface SelectSongRecord {
   titleKey: string;
   composerKey: string;
@@ -31,6 +33,10 @@ export interface SelectSongPracticeRef {
    *  buildFullSongNotes on song B before its notes are fully built
    *  and end the run instantly on a 0-note timeline). */
   fullSongMode?: boolean;
+  sectionIdx?: number;
+  handFilter?: 'L' | 'R' | null;
+  tempoPct?: number;
+  _startEpoch?: number;
 }
 
 /** Last-used practice settings for a song (persisted per-song). */
@@ -102,6 +108,7 @@ export function createSelectSong(deps: SelectSongDeps): SelectSong {
     selectSong(songId) {
       const song = deps.songs[songId];
       if (!song) return;
+      deps.practice._startEpoch = (deps.practice._startEpoch ?? 0) + 1;
 
       // [DIAG-FULLSONG] Snapshot at the song-switch boundary. This is
       // the spot where stale practice.fullSongMode (left over from a
@@ -133,8 +140,11 @@ export function createSelectSong(deps: SelectSongDeps): SelectSong {
       // container. osmd.clear() didn't remove the previous song's SVG
       // in our setup, so the new render was hidden underneath the
       // stale children.
-      if (deps.getCurrentSong() !== song) {
+      const switching = deps.getCurrentSong() !== song;
+      if (switching) {
         deps.setCurrentSong(song);
+        // A section number only means something within its own song.
+        deps.practice.sectionIdx = 0;
         if (deps.getOsmd()) {
           try {
             (deps.getOsmd() as { clear?: () => void }).clear?.();
@@ -158,6 +168,12 @@ export function createSelectSong(deps: SelectSongDeps): SelectSong {
       // the FIRST play there's nothing remembered → default to guided.
       const restored = deps.restoreSongSettings?.();
       if (!restored?.mode) deps.practice.mode = 'guided';
+      if (switching && !restored) {
+        // Never played: start from the defaults, not from what the previous
+        // song was left on ("left hand only" may have nothing to play here).
+        deps.practice.handFilter = null;
+        deps.practice.tempoPct = DEFAULT_TEMPO_PCT;
+      }
       // Bug fix (2026-05-08): reset the fullSong toggle on every
       // song switch as a defense in depth against stale state
       // surviving the result-card fix in result-card.ts. A user who

@@ -66,6 +66,10 @@ export function createBrokerTransport(
   let expiresAt = 0;
   /** One renewal at a time: a burst of Drive requests shares it. */
   let renewing: Promise<boolean> | null = null;
+  /** Counts sign-outs, so that a renewal started before one is not used after. */
+  let signOuts = 0;
+  /** A request made meanwhile must not start another renewal. */
+  let signingOut = false;
   /** Cancels the sign-in in flight when the player taps again. */
   let cancelPending: (() => void) | null = null;
 
@@ -93,12 +97,14 @@ export function createBrokerTransport(
    *  sign-in for this browser. Throws when the relay cannot be reached, which
    *  is not the same thing and must not show as "sign in again". */
   function renew(): Promise<boolean> {
+    const before = signOuts;
     renewing ??= (async () => {
       try {
         const res = await post('/token');
         if (res.status === 401) return false;
         if (!res.ok) throw new Error('sign-in relay unavailable: ' + res.status);
-        return accept((await res.json()) as { access_token?: unknown; expires_in?: unknown });
+        const body = (await res.json()) as { access_token?: unknown; expires_in?: unknown };
+        return before === signOuts && accept(body);
       } finally {
         renewing = null;
       }
@@ -144,13 +150,23 @@ export function createBrokerTransport(
     async signOut() {
       token = null;
       expiresAt = 0;
-      // Forget the cookie. Google's grant is left alone: revoking it would also
-      // sign out the player's other devices.
-      await post('/signout');
+      signOuts++;
+      // Every renewal hands the browser the cookie anew. One still under way
+      // would put it back after /signout had cleared it, and the next visit
+      // would be signed in again.
+      signingOut = true;
+      try {
+        await renewing?.catch(() => {});
+        // Forget the cookie. Google's grant is left alone: revoking it would also
+        // sign out the player's other devices.
+        await post('/signout');
+      } finally {
+        signingOut = false;
+      }
     },
     async request(req: DriveRequest): Promise<DriveResponse> {
       if (!token || env.now() >= expiresAt) {
-        if (!(await renew())) return { status: 401, body: '' };
+        if (signingOut || !(await renew())) return { status: 401, body: '' };
       }
       const res = await env.fetch('https://www.googleapis.com' + req.path, {
         method: req.method,

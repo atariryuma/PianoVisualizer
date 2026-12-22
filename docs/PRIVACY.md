@@ -1,6 +1,6 @@
 # Piano Visualizer — Privacy Policy
 
-**Effective: 2026-12-06** · **App version: 1.0**
+**Effective: 2026-12-22** · **App version: 1.0**
 
 This document is the privacy policy required by Apple App Store, Google Play,
 and the UK Children's Code for Piano Visualizer.
@@ -21,8 +21,10 @@ it stores nothing.
 - We do **not** record, transmit, or store microphone audio.
 - We do **not** collect personal information (names, emails, phone numbers,
   addresses).
-- We do **not** use cookies, advertising identifiers (IDFA, AAID), or
-  fingerprinting.
+- We do **not** use cookies to track you, advertising identifiers (IDFA, AAID),
+  or fingerprinting. The one cookie there is keeps you signed in to cloud sync
+  in the web version, and only if you turn sync on (see "Staying signed in on
+  the web").
 - We do **not** use third-party analytics (no Google Analytics, no Firebase, no
   Sentry).
 - We do **not** show advertisements.

@@ -28,8 +28,8 @@ export interface BootSessionDeps {
     lastFrameTimeMs: number;
     sessionStartTimeMs: number;
   };
-  /** Practice ref — only sectionIdx is read here. */
-  practice: { sectionIdx: number };
+  /** Practice ref — read only. `_startEpoch`: see practice-state-init. */
+  practice: { sectionIdx: number; _startEpoch?: number };
   /** Async audio init (idempotent on re-entry — see audio-init.ts header). */
   initAudio: () => Promise<unknown>;
   /** Reveal the HUD + drop the title-screen body class + repaint
@@ -42,8 +42,9 @@ export interface BootSessionDeps {
   loop: (timeMs: number) => void;
   /** Bilingual error alert. */
   alertAudioInitError: (e: unknown) => void;
-  /** Section start (song-panel ▶ Practice path only). */
-  startPracticeSection?: (sectionIdx: number) => Promise<unknown>;
+  /** Section start (song-panel ▶ Practice path only). Resolves to false when
+   *  no section is running afterwards. */
+  startPracticeSection?: (sectionIdx: number) => Promise<boolean>;
   /** Song-panel show/hide (song-panel ▶ Practice path only). */
   songPanel?: HTMLElement;
 }
@@ -106,6 +107,8 @@ export function installSongStartButton(btn: HTMLElement, deps: BootSessionDeps):
     // tap would pass this guard twice and run two startPracticeSection
     // calls in parallel (double count-in, racy Transport scheduling).
     deps.state.starting = true;
+    const epoch = deps.practice._startEpoch;
+    const playerLeft = (): boolean => deps.practice._startEpoch !== epoch;
     // Defer hiding the song panel until initAudio resolves —
     // otherwise an initAudio failure leaves the user on a bare
     // canvas (the previous selectSong has already hidden the title
@@ -113,8 +116,12 @@ export function installSongStartButton(btn: HTMLElement, deps: BootSessionDeps):
     try {
       if (!deps.state.running) {
         await deps.initAudio();
-        deps.songPanel?.classList.remove('visible');
-        deps.showRunningUI();
+        // Back / Home while the audio was starting: keep the audio for later,
+        // but leave the title screen alone.
+        if (!playerLeft()) {
+          deps.songPanel?.classList.remove('visible');
+          deps.showRunningUI();
+        }
         deps.initBgStars();
         deps.state.running = true;
         deps.state.lastFrameTimeMs = 0;
@@ -127,12 +134,17 @@ export function installSongStartButton(btn: HTMLElement, deps: BootSessionDeps):
         // returnToTitle.
         deps.showRunningUI();
       }
-      await deps.startPracticeSection?.(deps.practice.sectionIdx);
+      if (playerLeft()) return;
+      const started = await deps.startPracticeSection?.(deps.practice.sectionIdx);
+      // It said why it could not start; give the player the panel back so they
+      // can choose another hand or section.
+      if (started === false && !playerLeft()) deps.songPanel?.classList.add('visible');
     } catch (e) {
       deps.alertAudioInitError(e);
       // Restore the song panel so the user has a path back; without
-      // this a partial-failure path strands them on a blank canvas.
-      deps.songPanel?.classList.add('visible');
+      // this a partial-failure path strands them on a blank canvas. Not over
+      // the title screen, if that is where they are by now.
+      if (!playerLeft()) deps.songPanel?.classList.add('visible');
     } finally {
       deps.state.starting = false;
       setButtonBusy(btn, false);

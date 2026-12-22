@@ -1043,3 +1043,49 @@ describe('wireAudioCtxDiag', () => {
     consoleSpy.mockRestore();
   });
 });
+
+describe('createAudioLifecycle — reopening a lost mic', () => {
+  const live = { state: 'running' as const, resume: async () => {}, currentTime: 1 };
+
+  it('tries when the page comes back and when the device list changes', async () => {
+    const recoverMic = vi.fn(async () => {});
+    const fx = makeLifecycleFixture({ recoverMic });
+    fx.setAudioCtx(live);
+    fx.install();
+    await fx.fireVisibility('hidden');
+    expect(recoverMic).not.toHaveBeenCalled();
+    await fx.fireVisibility('visible');
+    expect(recoverMic).toHaveBeenCalledTimes(1);
+    fx.fireDeviceChange();
+    fx.flushTimers(300);
+    await new Promise((r) => setImmediate(r));
+    expect(recoverMic).toHaveBeenCalledTimes(2);
+  });
+
+  it('waits for the audio context to be rebuilt first', async () => {
+    const order: string[] = [];
+    const fx = makeLifecycleFixture({
+      recover: async () => void order.push('context'),
+      recoverMic: async () => void order.push('mic'),
+    });
+    fx.setAudioCtx({ state: 'closed', resume: async () => {} } as never);
+    fx.install();
+    fx.fireDeviceChange();
+    fx.flushTimers(300);
+    await new Promise((r) => setImmediate(r));
+    expect(order).toEqual(['context', 'mic']);
+  });
+
+  it('does nothing on the title screen', async () => {
+    const recoverMic = vi.fn(async () => {});
+    const fx = makeLifecycleFixture({ recoverMic });
+    fx.setRunning(false);
+    fx.setAudioCtx(live);
+    fx.install();
+    await fx.fireVisibility('visible');
+    fx.fireDeviceChange();
+    fx.flushTimers(300);
+    await new Promise((r) => setImmediate(r));
+    expect(recoverMic).not.toHaveBeenCalled();
+  });
+});

@@ -65,7 +65,7 @@ export interface ShellPracticeDeps {
    *  be built before ShellMidiHandlers (which owns midiState). */
   getMidiState: () => any;
   /** Hit-feedback + visual spawners. */
-  showHitChip: (kind: string, text: string, xPx?: number, yPx?: number) => void;
+  showHitChip: (kind: string, text: string, xPx?: number, yPx?: number, channel?: string) => void;
   spawnBurst: any;
   /** Expanding-ring pulse at a note's key (clean-hit pop + length-OK cue). */
   spawnRipple?: (x: number, y: number, color: string, radius: number) => void;
@@ -105,10 +105,11 @@ export interface ShellPractice {
   /** practice-progress forwarders. */
   loadPracticeProgress: () => any;
   savePracticeProgress: () => void;
+  adoptOtherTabProgress: () => boolean;
   songProg: () => any;
   recordPracticeDay: () => void;
   /** Tone.js audio + start/stop. opts.lapLead = ループ周回の短縮リードイン。 */
-  startPracticeSection: (sectionIdx: number, opts?: { lapLead?: boolean }) => Promise<void>;
+  startPracticeSection: (sectionIdx: number, opts?: { lapLead?: boolean }) => Promise<boolean>;
   stopPracticeAudio: () => void;
   /** Per-frame practice tick — invoked from the render-loop builder. */
   updatePractice: (...args: any[]) => any;
@@ -263,6 +264,7 @@ export function createShellPractice(deps: ShellPracticeDeps): ShellPractice {
       getSongProgress: PianoCore.getSongProgress,
       recordPracticeDay: PianoCore.recordPracticeDay,
       formatDateKey: PianoCore.formatDateKey,
+      mergeProgress: PianoCore.mergeProgress,
     },
     practice,
   });
@@ -467,7 +469,9 @@ export function createShellPractice(deps: ShellPracticeDeps): ShellPractice {
   });
 
   const startPracticeSection = async (sectionIdx: number, opts?: { lapLead?: boolean }) => {
-    await _startPracticeSection(sectionIdx, opts);
+    const started = await _startPracticeSection(sectionIdx, opts);
+    // Nothing was practised, and the current song may be another one by now.
+    if (!started) return false;
     // Remember this song's settings so re-selecting it restores tempo /
     // hand / mode instead of resetting to guided (P2-20). Best-effort.
     // Listen is a one-off "just hear it" action, not a practice setting —
@@ -495,6 +499,7 @@ export function createShellPractice(deps: ShellPracticeDeps): ShellPractice {
     } catch {
       /* persistence is non-critical — never block the section start */
     }
+    return true;
   };
   const stopPracticeAudio = () => _practiceToneAudio.stopPracticeAudio();
 
@@ -555,6 +560,7 @@ export function createShellPractice(deps: ShellPracticeDeps): ShellPractice {
     practiceRealElapsedMs: () => _practiceScoring.practiceRealElapsedMs(),
     loadPracticeProgress: () => _practiceProgress.load(),
     savePracticeProgress: () => _practiceProgress.save(),
+    adoptOtherTabProgress: () => _practiceProgress.adoptOtherTab(),
     songProg: () => _practiceProgress.songProg(deps.getCurrentSong().id),
     recordPracticeDay: () => _practiceProgress.recordPracticeDay(),
     startPracticeSection,

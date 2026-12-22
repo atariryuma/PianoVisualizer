@@ -278,6 +278,8 @@ export function createCloudSync(deps: CloudSyncDeps): CloudSync {
   let generation = 0;
   /** Our own apply also goes through saveJSON; that is not a new local change. */
   let applying = false;
+  /** "Delete cloud copy" is running: an upload now would recreate the file. */
+  let deleting = false;
   /** Fingerprint of the cloud folder after the last cycle that wrote nothing.
    *  A poll that sees the same one has nothing to do. Memory only. */
   let lastRev: string | null = null;
@@ -359,7 +361,9 @@ export function createCloudSync(deps: CloudSyncDeps): CloudSync {
       return { values: local, updatedAt: now() };
     }
     const changed = canonicalJson(local) !== canonicalJson(meta.prefsBaseline);
-    const localAt = changed ? now() : meta.prefsUpdatedAt;
+    // Always past the value this edit replaced: that one may carry the time of a
+    // device whose clock runs ahead, and would otherwise keep undoing the edit.
+    const localAt = changed ? Math.max(now(), meta.prefsUpdatedAt + 1) : meta.prefsUpdatedAt;
     if (remote && remote.prefs.updatedAt > localAt) return remote.prefs;
     return { values: local, updatedAt: localAt };
   }
@@ -401,7 +405,10 @@ export function createCloudSync(deps: CloudSyncDeps): CloudSync {
     }
 
     meta.ledger = ledger;
-    meta.minutesBaseline = plain.minutesByDay;
+    // A copy: the shell applies `plain` in place, so its minutes map becomes the live
+    // one. Sharing it would move the baseline with every minute practised, and those
+    // minutes would never be credited to this device.
+    meta.minutesBaseline = { ...plain.minutesByDay };
     meta.prefsBaseline = prefs.values;
     meta.prefsUpdatedAt = prefs.updatedAt;
     saveMeta();
@@ -421,11 +428,26 @@ export function createCloudSync(deps: CloudSyncDeps): CloudSync {
     };
   }
 
-  /** Same content, ignoring the upload timestamp. A write that would change
-   *  nothing is skipped, so an idle device is not generating traffic. */
+  /** What a write is for: the document without its timestamp and without the
+   *  fields every device keeps its own value of (see progress-merge.ts). Two open
+   *  devices would otherwise take turns replacing each other's forever. */
+  function comparable(doc: CloudDoc): string {
+    const progress = { ...(doc.progress as PracticeProgress) };
+    delete progress.lastSongId;
+    progress.songs = Object.fromEntries(
+      Object.entries(progress.songs ?? {}).map(([id, song]) => {
+        const rest = { ...song };
+        delete rest.lastSettings;
+        return [id, rest];
+      })
+    );
+    return canonicalJson({ ...doc, updatedAt: 0, progress });
+  }
+
+  /** A write that would change nothing is skipped, so an idle device is not
+   *  generating traffic. */
   function sameContent(a: CloudDoc, b: CloudDoc | null): boolean {
-    if (!b) return false;
-    return canonicalJson({ ...a, updatedAt: 0 }) === canonicalJson({ ...b, updatedAt: 0 });
+    return b !== null && comparable(a) === comparable(b);
   }
 
   async function runCycle(p: CloudProvider, gen: number, poll: boolean): Promise<boolean> {
@@ -501,7 +523,7 @@ export function createCloudSync(deps: CloudSyncDeps): CloudSync {
     }
     const p = provider();
     if (!p) return Promise.resolve(false);
-    if (deps.isBusy()) {
+    if (deleting || deps.isBusy()) {
       dirty = true;
       schedule(SYNC_BUSY_RETRY_MS);
       return Promise.resolve(false);
@@ -581,7 +603,23 @@ export function createCloudSync(deps: CloudSyncDeps): CloudSync {
       if (!p) return;
       // Delete first: on failure the player stays connected and sees the error,
       // rather than believing the data is gone.
-      await p.deleteRemote();
+      deleting = true;
+      try {
+        // Let a cycle in flight end before deleting: its upload could land after
+        // the delete and put the file back.
+        const running = inFlight;
+        generation++;
+        await running;
+        await p.deleteRemote();
+      } catch (e) {
+        // Still connected. The abandoned cycle left its work and state behind.
+        dirty = true;
+        if (state === 'syncing') setState('idle');
+        schedule();
+        throw e;
+      } finally {
+        deleting = false;
+      }
       forget();
       await p.disconnect().catch(() => undefined);
     },

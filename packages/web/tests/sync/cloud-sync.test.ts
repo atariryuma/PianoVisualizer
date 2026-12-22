@@ -30,6 +30,10 @@ class FakeCloud {
   failNext: Error | null = null;
   /** Holds a read open, to simulate a section starting mid-sync. */
   beforeRead: (() => void) | null = null;
+  readGate: Promise<void> | null = null;
+  /** Holds an upload open: it lands when the gate opens. */
+  writeGate: Promise<void> | null = null;
+  deleteGate: Promise<void> | null = null;
 
   provider(): CloudProvider {
     const take = (): void => {
@@ -46,16 +50,19 @@ class FakeCloud {
       read: async () => {
         this.reads++;
         this.beforeRead?.();
+        await this.readGate;
         take();
         return this.doc === null ? null : JSON.parse(JSON.stringify(this.doc));
       },
       write: async (doc: CloudDoc) => {
         take();
+        await this.writeGate;
         this.writes++;
         this.doc = JSON.parse(JSON.stringify(doc));
       },
       deleteRemote: async () => {
         take();
+        await this.deleteGate;
         this.doc = null;
       },
     };
@@ -91,7 +98,10 @@ function makeDevice(cloud: FakeCloud, deviceId: string, progress?: PracticeProgr
       providers: { google: provider },
       getProgress: () => live.progress,
       applyProgress: (m) => {
-        live.progress = m;
+        // In place, as the shell does: whatever the engine keeps of `m` is shared.
+        const target = live.progress as unknown as Record<string, unknown>;
+        for (const key of Object.keys(target)) delete target[key];
+        Object.assign(target, m);
         store.saveJSON('pianoViz_practice_v1', m);
       },
       getPrefs: () => live.prefs,
@@ -202,6 +212,48 @@ describe('two devices', () => {
     await a.sync.syncNow();
     expect(a.live.progress.minutesByDay[DAY]).toBe(15);
     expect(b.live.progress.minutesByDay[DAY]).toBe(15);
+  });
+
+  it('credits minutes practised after a sync that changed progress', async () => {
+    const cloud = new FakeCloud();
+    const p = defaultPracticeProgress();
+    p.minutesByDay[DAY] = 10;
+    const a = makeDevice(cloud, 'a', p);
+    const b = makeDevice(cloud, 'b');
+    await a.sync.connect('google');
+    await b.sync.connect('google');
+    expect(b.live.progress.minutesByDay[DAY]).toBe(10);
+    // Practice adds to the live map in place (recordPracticeMinutes).
+    b.live.progress.minutesByDay[DAY] += 20;
+    await b.sync.syncNow();
+    await a.sync.syncNow();
+    expect(a.live.progress.minutesByDay[DAY]).toBe(30);
+    expect(b.live.progress.minutesByDay[DAY]).toBe(30);
+  });
+
+  it('two idle devices on different songs do not keep rewriting the cloud', async () => {
+    const cloud = new FakeCloud();
+    const pa = songWith(3, 90);
+    pa.lastSongId = 'one';
+    pa.songs.s.lastSettings = { tempoMul: 0.5 } as never;
+    const pb = songWith(3, 90);
+    pb.lastSongId = 'two';
+    pb.songs.s.lastSettings = { tempoMul: 1 } as never;
+    const a = makeDevice(cloud, 'a', pa);
+    const b = makeDevice(cloud, 'b', pb);
+    await a.sync.connect('google');
+    await b.sync.connect('google');
+    await a.sync.syncNow();
+    const writes = cloud.writes;
+    for (let i = 0; i < 3; i++) {
+      await b.sync.syncNow();
+      await a.sync.syncNow();
+    }
+    expect(cloud.writes).toBe(writes);
+    // A real change still goes up.
+    a.live.progress.songs.s.sections.A1.bestPct = 100;
+    await a.sync.syncNow();
+    expect(cloud.writes).toBe(writes + 1);
   });
 
   it('does not inflate minutes or write again when nothing changed', async () => {
@@ -509,6 +561,70 @@ describe('disconnect and delete', () => {
     expect(a.sync.getStatus().state).toBe('off');
   });
 
+  it('delete waits for an upload in flight, which cannot put the copy back', async () => {
+    const cloud = new FakeCloud();
+    const a = makeDevice(cloud, 'a', songWith(3, 90));
+    await a.sync.connect('google');
+    let open!: () => void;
+    cloud.writeGate = new Promise((r) => (open = r));
+    a.live.progress.songs.s.sections.A1.bestPct = 100;
+    const upload = a.sync.syncNow();
+    await vi.advanceTimersByTimeAsync(0);
+    const deletion = a.sync.deleteCloudData();
+    // A save during the deletion must not start another upload either.
+    a.sync.noteSaved('pianoViz_practice_v1');
+    void a.sync.syncNow();
+    await vi.advanceTimersByTimeAsync(0);
+    open();
+    await Promise.all([upload, deletion]);
+    await vi.advanceTimersByTimeAsync(SYNC_BUSY_RETRY_MS * 2);
+    expect(cloud.doc).toBeNull();
+    expect(a.sync.getStatus().state).toBe('off');
+  });
+
+  it('starts no sync while the delete is running', async () => {
+    const cloud = new FakeCloud();
+    const a = makeDevice(cloud, 'a', songWith(3, 90));
+    await a.sync.connect('google');
+    let open!: () => void;
+    cloud.deleteGate = new Promise((r) => (open = r));
+    const deletion = a.sync.deleteCloudData();
+    await vi.advanceTimersByTimeAsync(0);
+    const reads = cloud.reads;
+    a.live.progress.songs.s.sections.A1.bestPct = 100;
+    await a.sync.syncNow();
+    a.sync.noteSaved('pianoViz_practice_v1');
+    await vi.advanceTimersByTimeAsync(SYNC_BUSY_RETRY_MS * 2);
+    expect(cloud.reads).toBe(reads);
+    open();
+    await deletion;
+    await vi.advanceTimersByTimeAsync(SYNC_BUSY_RETRY_MS * 2);
+    expect(cloud.reads).toBe(reads);
+    expect(cloud.doc).toBeNull();
+  });
+
+  it('a delete that fails during a sync leaves syncing on, and it catches up', async () => {
+    const cloud = new FakeCloud();
+    const a = makeDevice(cloud, 'a', songWith(3, 90));
+    await a.sync.connect('google');
+    let open!: () => void;
+    cloud.readGate = new Promise((r) => (open = r));
+    a.live.progress.songs.s.sections.A1.bestPct = 100;
+    const cycle = a.sync.syncNow();
+    const deletion = a.sync.deleteCloudData();
+    const failed = expect(deletion).rejects.toThrow('offline');
+    a.provider.deleteRemote = async () => {
+      throw new Error('offline');
+    };
+    open();
+    await cycle;
+    await failed;
+    expect(a.sync.getStatus()).toMatchObject({ state: 'idle', providerId: 'google' });
+    await vi.advanceTimersByTimeAsync(SYNC_BUSY_RETRY_MS);
+    const doc = cloud.doc as { progress: PracticeProgress };
+    expect(doc.progress.songs.s.sections.A1.bestPct).toBe(100);
+  });
+
   it('stays connected and reports the failure when delete fails', async () => {
     const cloud = new FakeCloud();
     const a = makeDevice(cloud, 'a');
@@ -559,6 +675,26 @@ describe('prefs', () => {
     await a.sync.syncNow();
     expect(a.live.prefs.theme).toBe(2);
     expect(b.live.prefs.theme).toBe(2);
+  });
+
+  it('an edit wins over the value it replaced, even one from a fast clock', async () => {
+    const cloud = new FakeCloud();
+    const a = makeDevice(cloud, 'a');
+    const b = makeDevice(cloud, 'b');
+    await a.sync.connect('google');
+    await b.sync.connect('google');
+    a.live.time = 9_000_000;
+    a.live.prefs.theme = 1;
+    await a.sync.syncNow();
+    await b.sync.syncNow();
+    expect(b.live.prefs.theme).toBe(1);
+    b.live.time = 3000;
+    b.live.prefs.theme = 2;
+    await b.sync.syncNow();
+    await b.sync.syncNow();
+    expect(b.live.prefs.theme).toBe(2);
+    await a.sync.syncNow();
+    expect(a.live.prefs.theme).toBe(2);
   });
 
   it('never syncs device-specific settings', async () => {

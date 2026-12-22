@@ -15,6 +15,7 @@ import {
   type LatencyCalibrationDeps,
 } from '../../src/audio/latency-calibration';
 
+const LOOK_AHEAD_SEC = 0.1;
 const INTERVAL_MS = 600;
 const WARMUP = 2;
 const TARGET = 10;
@@ -24,7 +25,13 @@ function makeFixture(over: Partial<LatencyCalibrationDeps> = {}) {
   let nowSec = 100;
   const tone = {
     start: vi.fn(async () => {}),
-    now: () => nowSec,
+    // As in Tone: scheduling time runs lookAhead ahead of the audible clock.
+    now: () => nowSec + LOOK_AHEAD_SEC,
+    context: {
+      get currentTime() {
+        return nowSec;
+      },
+    },
   };
   const metronome = { triggerAttackRelease: vi.fn() };
   const btn = document.createElement('button');
@@ -76,7 +83,7 @@ describe('createLatencyCalibration — 開始', () => {
     expect(clicks).toHaveLength(TOTAL_CLICKS);
     expect(clicks[1] - clicks[0]).toBeCloseTo(INTERVAL_MS / 1000, 5);
     // 開始猶予 0.8s
-    expect(clicks[0]).toBeCloseTo(100 + 0.8, 5);
+    expect(clicks[0]).toBeCloseTo(100 + LOOK_AHEAD_SEC + 0.8, 5);
     expect(fx.calib.isRunning()).toBe(true);
     expect(fx.btn.textContent).toBe('calibrateTapHere');
     expect(fx.status.textContent).toBe('calibrateListen');

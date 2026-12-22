@@ -106,6 +106,10 @@ export interface BleMidiConnectDeps {
   };
   suspendMic: () => void;
   resumeMic: () => void;
+  /** Is MIDI the input we score (prefs.inputSource × attached)? Same rule as
+   *  midi-ports.ts: a pinned 🎙️ keeps its mic when a keyboard connects, and a
+   *  pinned 🎹 does not fall back to the room mic when it drops. */
+  isMidiActive: () => boolean;
 
   /** "Connect" hooks — same surface as midi-ports.ts attach uses, so
    *  the BLE connect path looks indistinguishable to the rest of
@@ -222,6 +226,18 @@ export function createBleMidiConnect(deps: BleMidiConnectDeps): BleMidiConnect {
     // リロードまで入力ゼロ＋マイク封印のゾンビ状態になった。
     // ハンドラは全て冪等（未フリップ状態で発火しても片付けのみ）。
     const onGattDisconnect = (): void => {
+      if (!deps.bleMidi.connected) {
+        // The handshake failed before Bluetooth took over the input. Whatever is
+        // the input now (a USB keyboard, the mic) must stay as it is, and the
+        // caller decides about a retry: connect() reports the failure,
+        // scheduleReconnect() continues its own backoff.
+        device.removeEventListener('gattserverdisconnected', onGattDisconnect);
+        if (deps.bleMidi._disconnectHandler === onGattDisconnect) {
+          deps.bleMidi._disconnectHandler = null;
+          deps.bleMidi.device = null;
+        }
+        return;
+      }
       deps.bleMidi.connected = false;
       deps.bleMidi.characteristic = null;
       deps.midiInput.enabled = false;
@@ -230,7 +246,7 @@ export function createBleMidiConnect(deps: BleMidiConnectDeps): BleMidiConnect {
       // I1: BLE 切断で note-off が来なくなるので、押下中の鍵の視覚状態を
       // クリア（幽霊点灯防止）。
       deps.clearHeldNotes?.();
-      if (deps.hasAudioCtx() && deps.state.micSuspended) {
+      if (deps.hasAudioCtx() && deps.state.micSuspended && !deps.isMidiActive()) {
         deps.resumeMic();
         // M4: マイクは生き返るのにメーターだけ消えたままだった。
         const st = deps.state as {
@@ -312,7 +328,7 @@ export function createBleMidiConnect(deps: BleMidiConnectDeps): BleMidiConnect {
     // but keeping it consistent simplifies future debug log
     // interpretation.
     deps.midiInput.lastEventTime = 0;
-    if (deps.hasAudioCtx() && !deps.state.micSuspended) {
+    if (deps.hasAudioCtx() && !deps.state.micSuspended && deps.isMidiActive()) {
       deps.suspendMic();
     }
     deps.setInputIndicator();
