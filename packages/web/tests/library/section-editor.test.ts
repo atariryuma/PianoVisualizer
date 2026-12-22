@@ -353,6 +353,12 @@ describe('createSectionEditor — save() validation', () => {
     expect(deps.onSaved).toHaveBeenCalledOnce();
   });
 
+  it('stamps the save later than the marks it replaces, whoever set the time', async () => {
+    const ahead = Date.now() + 9_000_000;
+    const { deps } = await runSaveWith({ ...validRecord, updatedAt: ahead }, ['1', '34', '67']);
+    expect(deps.userDbPut).toHaveBeenCalledWith(expect.objectContaining({ updatedAt: ahead + 1 }));
+  });
+
   it('rejects non-monotonic sections (B <= A1)', async () => {
     const { deps } = await runSaveWith(validRecord, ['1', '1', '50']);
     expect(deps.userDbPut).not.toHaveBeenCalled();

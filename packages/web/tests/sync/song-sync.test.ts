@@ -125,9 +125,19 @@ function makeDevice(cloud: FakeCloud, deviceId: string, seed: UserSongRecord[] =
   let seq = 0;
   const store = createUserSongsStore({
     userDb: {
-      open: async () => {
-        throw new Error('raw IDB not used here');
-      },
+      // Just enough of IndexedDB for rename(): one get by id.
+      open: async () => ({
+        transaction: () => ({
+          objectStore: () => ({
+            get: (id: string) => {
+              const row = db.get(id);
+              const req = { result: row && { ...row }, onsuccess: () => undefined };
+              queueMicrotask(() => req.onsuccess());
+              return req;
+            },
+          }),
+        }),
+      }),
       all: async () => Array.from(db.values()).map((r) => ({ ...r })),
       put: async (r: UserSongRecord) => void db.set(r.id, { ...r }),
       delete: async (id: string) => void db.delete(id),
@@ -486,6 +496,26 @@ describe('edits and deletion', () => {
     expect(a.songs.lib_ode._userTitle).toBe('From B');
     expect(b.songs.lib_ode._userTitle).toBe('From B');
     expect(cloud.index().songs.lib_ode.title).toBe('From B');
+  });
+
+  it('a rename wins over one stamped by a device whose clock runs ahead', async () => {
+    const { cloud, a, b } = await pair();
+    await a.store.applyFromSync(
+      {
+        ...(await entry(a, 'lib_ode')),
+        title: 'From the fast clock',
+        updatedAt: cloud.time + 9_000_000,
+      },
+      null
+    );
+    await a.sync.syncNow();
+    await b.sync.syncNow();
+    expect(b.songs.lib_ode._userTitle).toBe('From the fast clock');
+    await b.store.rename('lib_ode', 'Mine', '');
+    await b.sync.syncNow();
+    await a.sync.syncNow();
+    expect(b.songs.lib_ode._userTitle).toBe('Mine');
+    expect(a.songs.lib_ode._userTitle).toBe('Mine');
   });
 
   it('removes a deleted song from the other device, and its uploaded score later', async () => {
