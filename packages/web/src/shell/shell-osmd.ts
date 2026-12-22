@@ -146,6 +146,10 @@ export function createShellOsmd(deps: ShellOsmdDeps): ShellOsmd {
     getOsmd: () => osmd,
     setOsmd: (next: any) => {
       osmd = next;
+      // select-song passes null after wiping the sheet and its container. The
+      // init cache must forget it too, or coming back to that song would reuse
+      // the wiped instance ("measures array is empty", a blank score).
+      if (!next) _osmdInit.invalidate();
     },
     initOsmd,
     loadCurrentScore: () => _scoreLoader.loadCurrentScore(),

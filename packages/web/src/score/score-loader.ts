@@ -184,6 +184,16 @@ export interface ScoreLoader {
 export function createScoreLoader(deps: ScoreLoaderDeps): ScoreLoader {
   const fetchFn = deps.fetch ?? fetch;
 
+  // All songs share ONE OSMD instance, so loads run one at a time: a song that
+  // is still reading its notes must not have another song's sheet slipped in
+  // underneath it (tap A, back, tap B, back, tap A on a slow connection).
+  let tail: Promise<unknown> = Promise.resolve();
+  function enqueue(job: () => Promise<void>): Promise<void> {
+    const run = tail.then(job);
+    tail = run.catch(() => {});
+    return run;
+  }
+
   async function loadCurrentScore(): Promise<void> {
     const song = deps.getCurrentSong();
     if (!song) return;
@@ -192,11 +202,20 @@ export function createScoreLoader(deps: ScoreLoaderDeps): ScoreLoader {
     // song switch). Re-run initOsmd only to redraw the score; note/
     // section extraction is unnecessary.
     if (song._loaded) {
-      if (!deps.getOsmd()) await deps.initOsmd();
+      if (!deps.getOsmd()) {
+        await enqueue(async () => {
+          // Another song may have drawn its sheet while this waited; init
+          // loads again unless this song's sheet is the one in place.
+          if (deps.getCurrentSong() === song) await deps.initOsmd();
+        });
+      }
       return;
     }
     if (song._loadingPromise) {
       await song._loadingPromise;
+      // That load stops half-way when the player has left the song. If they
+      // are back on it by now, it still has to be loaded.
+      if (!song._loaded && deps.getCurrentSong() === song) await loadCurrentScore();
       return;
     }
 
@@ -204,11 +223,17 @@ export function createScoreLoader(deps: ScoreLoaderDeps): ScoreLoader {
     // can't make the IIFE write its results into the wrong song's
     // record (would null another in-flight song's _loadingPromise,
     // allowing concurrent duplicate loads).
-    const stillCurrent = (): boolean => deps.getCurrentSong() === song;
+    // Leaving a song also wipes its sheet, so being back on it is not enough:
+    // the sheet this load has been reading must still be there.
+    let sheet: unknown = undefined;
+    const stillCurrent = (): boolean =>
+      deps.getCurrentSong() === song && (sheet === undefined || deps.getOsmd() === sheet);
 
-    song._loadingPromise = (async () => {
+    song._loadingPromise = enqueue(async () => {
+      if (!stillCurrent()) return;
       await deps.initOsmd();
       if (!stillCurrent()) return;
+      sheet = deps.getOsmd();
 
       // 練習パート（ピアノ）の XML パート index。initOsmd 後でないと
       // OSMD の Instruments が読めないため、ここで確定して timing /
@@ -436,7 +461,7 @@ export function createScoreLoader(deps: ScoreLoaderDeps): ScoreLoader {
       // dropping the per-song JS-heap copy avoids piling up >5MB
       // strings.
       song._xmlText = undefined;
-    })();
+    });
 
     try {
       await song._loadingPromise;
