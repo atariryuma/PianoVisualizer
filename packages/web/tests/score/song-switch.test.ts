@@ -54,7 +54,11 @@ function setup(held: string[]) {
     opensheetmusicdisplay: undefined,
     loadLib: async () => {
       await gate('library');
-      return { OpenSheetMusicDisplay: vi.fn(() => inst) } as never;
+      return {
+        OpenSheetMusicDisplay: function () {
+          return inst;
+        },
+      } as never;
     },
     getCurrentSong: () => current as never,
   });
