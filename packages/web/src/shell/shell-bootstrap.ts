@@ -14,6 +14,7 @@ import * as DomBag from './dom-bag';
 import * as GameStateInit from '../game/game-state-init';
 import * as PrefsStorage from './prefs-storage';
 import * as ProgressBackup from '../sync/progress-backup';
+import { followOtherTabs } from '../practice/other-tab';
 import * as CloudSync from '../sync/cloud-sync';
 import * as CloudSyncUi from '../sync/cloud-sync-ui';
 import * as LibrarySync from '../sync/library-sync';
@@ -894,6 +895,12 @@ export function boot(): void {
   // install ▶ Start button.
   practice.progress = loadPracticeProgress();
   _ui.refreshJournal();
+  followOtherTabs({
+    target: window,
+    isBusy: () => !!practice.enabled,
+    adopt: () => _practice.adoptOtherTabProgress(),
+    onAdopted: () => _ui.refreshJournal(),
+  });
   _ui.installStartButtons();
 
   // ── M1: boot-time MIDI init（業界標準）──────────────────────────
